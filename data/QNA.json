@@ -1,0 +1,11 @@
+[
+  {
+    "ID": "QNA-001",
+    "Category": "General",
+    "Question": "သင်တန်းများကို ဘယ်လို ပုံစံဖြင့် တက်ရောက်ရပါသလဲ?",
+    "Answer_MD": "သင်တန်းအားလုံးကို Zoom Live ဖြင့် တိုက်ရိုက် သင်ကြားပေးပြီး Class တိုင်းအတွက် Practice Files များနှင့် Class Recordings များကို ပြန်လည်လေ့လာနိုင်ရန် Lifetime Access ပေးအပ်ထားပါသည်။",
+    "Image_Name": "progress.jpg",
+    "Order": 1,
+    "Is_Active": true
+  }
+]

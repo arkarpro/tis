@@ -1,0 +1,14 @@
+[
+  {
+    "Article_ID": "ART-001",
+    "Title": "DAX Functions",
+    "Category": "Power BI",
+    "Author": "Arkar Linn",
+    "Published_Date": "2023-01-01T00:00:00",
+    "Image_Name": "progress.jpg",
+    "Summary": "DAX summary",
+    "Content_Markdown": "DAX content",
+    "Likes_Count": 100,
+    "Is_Active": true
+  }
+]

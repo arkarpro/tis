@@ -1,0 +1,44 @@
+[
+  {
+    "Setting_Key": "hero_title",
+    "Setting_Name": "Main Hero Headline",
+    "Value_Text": "Empowering Your Career with Modern Data Skills",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "hero_subtitle",
+    "Setting_Name": "Subtitle",
+    "Value_Text": "Master Power BI, Excel Automation, SQL & Python with real-world case studies",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "announcement_ticker",
+    "Setting_Name": "Top Bar Announcement",
+    "Value_Text": "📢 Power BI Masterclass Batch-12 ကျောင်းအပ် လက်ခံနေပါပြီ (Early Bird 20% Off)",
+    "Value_URL": "https://arkarpro.github.io/tis/",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "contact_phone",
+    "Setting_Name": "Contact Phone",
+    "Value_Text": "+95 9 425320949",
+    "Value_URL": "tel:+959425320949",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "contact_viber",
+    "Setting_Name": "Viber Contact",
+    "Value_Text": "+95 9 425320949",
+    "Value_URL": "viber://chat?number=%2B959425320949",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "facebook_page",
+    "Setting_Name": "Facebook Page",
+    "Value_Text": "The Insights Solution",
+    "Value_URL": "https://www.facebook.com/insights.arkar",
+    "Is_Active": true
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "Section_ID": "SEC-001",
+    "Headline": "Meet Sayar Arkar Linn",
+    "Subheadline": "Founder & Lead Instructor",
+    "Founder_Bio_MD": "Arkar Linn is a data analytics expert...",
+    "Vision_Mission_MD": "Empowering Your Career with Modern Data Skills",
+    "Image_Name": "arkar_linn.png",
+    "CTA_Text": "Learn More",
+    "CTA_Link": "https://arkarpro.github.io/tis/",
+    "Order": 1,
+    "Is_Active": true
+  }
+]

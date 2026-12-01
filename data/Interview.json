@@ -1,0 +1,164 @@
+[
+  {
+    "ID": "INT-001",
+    "Level": "Junior",
+    "Topic": "Excel",
+    "Question": "VLOOKUP နဲ့ XLOOKUP ဘာကွာခြားသလဲ? လုပ်ငန်းခွင်မှာ ဘာကြောင့် XLOOKUP ကို ပိုသုံးသင့်သလဲ?",
+    "Answer_MD": "✅ VLOOKUP သည် ဘယ်မှညာသို့သာ ရှာနိုင်ပြီး Column Index Number ထည့်ရသဖြင့် Column အသစ်ထည့်လျှင် Formula ပျက်တတ်ပါသည်။\n✅ XLOOKUP သည် ဘယ်/ညာ နှစ်ဖက်လုံး ရှာနိုင်ပြီး IFERROR မလိုဘဲ Not Found Message တိုက်ရိုက်ထည့်နိုင်သဖြင့် Error ကင်းပါသည်။\n\n💡 Interviewer Tip: Column ထည့်လိုက်တိုင်း VLOOKUP Error တက်ဖူးသည့် လက်တွေ့အတွေ့အကြုံကို ဥပမာပေးဖြေပါ။",
+    "Order": 1,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-002",
+    "Level": "Junior",
+    "Topic": "Excel",
+    "Question": "Excel မှာ Absolute Reference ($A$1) နဲ့ Relative Reference (A1) ဘယ်အချိန်မှာ ဘယ်လိုသုံးသလဲ?",
+    "Answer_MD": "✅ Relative Reference (A1) သည် Formula ကို အောက်သို့ဆွဲချတိုင်း Row/Column အလိုက် အလိုအလျောက် ပြောင်းလဲပါသည်။\n✅ Absolute Reference ($A$1) သည် Tax Rate, Exchange Rate သို့မဟုတ် Target Cell တစ်ခုတည်းကို အသေချိတ်တွက်ချင်သည့်အခါ `$` ဖြင့် Lock ချအသုံးပြုပါသည်။\n\n💡 Interviewer Tip: F4 Key နှိပ်၍ Lock ချပုံနှင့် Mixed Reference ($A1 / A$1) ကိုပါ ထည့်ပြောနိုင်လျှင် ပိုကောင်းပါသည်။",
+    "Order": 2,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-003",
+    "Level": "Junior",
+    "Topic": "SQL",
+    "Question": "SQL မှာ WHERE နဲ့ HAVING ဘာကွာခြားသလဲ?",
+    "Answer_MD": "✅ WHERE သည် GROUP BY မလုပ်ခင် Row တစ်ခုချင်းစီ (Raw Data) ကို စစ်ထုတ်ရာတွင် သုံးပါသည်။\n✅ HAVING သည် GROUP BY ဖြင့် Aggregate (SUM, COUNT, AVG) လုပ်ပြီးသား Group Result များကို ထပ်မံစစ်ထုတ်ရာတွင် သုံးပါသည်။\n\n💡 Interviewer Tip: SQL Order of Execution (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY) ကိုပါ တွဲရှင်းပြပါ။",
+    "Order": 3,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-004",
+    "Level": "Junior",
+    "Topic": "SQL",
+    "Question": "INNER JOIN နဲ့ LEFT JOIN ဘယ်လိုကွာခြားသလဲ?",
+    "Answer_MD": "✅ INNER JOIN သည် Table နှစ်ခုလုံးတွင် Key တူညီသော Rows များကိုသာ ပြန်ထုတ်ပေးပါသည်။\n✅ LEFT JOIN သည် ဘယ်ဘက် Table ရှိ Rows အားလုံးကို ချန်ထားပြီး ညာဘက် Table တွင် ကိုက်ညီမှုမရှိပါက NULL ပြပေးပါသည်။\n\n💡 Interviewer Tip: Sales Table တွင် မဝယ်သေးသော Customers များကိုပါ ကြည့်လိုပါက LEFT JOIN သုံးကြောင်း ဥပမာပေးပါ။",
+    "Order": 4,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-005",
+    "Level": "Junior",
+    "Topic": "Power BI",
+    "Question": "Power BI မှာ Calculated Column နဲ့ Measure ဘာကွာခြားသလဲ?",
+    "Answer_MD": "✅ Calculated Column သည် Data Refresh လုပ်ချိန်တွင် Row အလိုက် တွက်ချက်ပြီး RAM ထဲ၌ သိမ်းဆည်းထားသဖြင့် File Size ကြီးစေပါသည်။\n✅ Measure သည် User က Slicer/Filter ရွေးချယ်သည့် Filter Context အပေါ်မူတည်၍ ကြည့်ချိန်မှသာ တွက်ချက်ပေးသဖြင့် RAM မစားဘဲ Performance အကောင်းဆုံး ဖြစ်ပါသည်။\n\n💡 Interviewer Tip: Category ခွဲရန် (Slicer/Axis) အတွက်သာ Column သုံးပြီး၊ Sum/Ratio/KPI အားလုံးကို Measure ရေးသင့်ကြောင်း ပြောပါ။",
+    "Order": 5,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-006",
+    "Level": "Junior",
+    "Topic": "Power BI",
+    "Question": "Power Query မှာ Merge Queries နဲ့ Append Queries ဘာကွာသလဲ?",
+    "Answer_MD": "✅ Merge Queries သည် Table နှစ်ခုကို Common Key (ID) ဖြင့် ဘေးတိုက် ချိတ်ဆက်ခြင်း (VLOOKUP / SQL JOIN ကဲ့သို့) ဖြစ်ပါသည်။\n✅ Append Queries သည် Column ခေါင်းစဉ်တူသော Table များ (ဥပမာ Jan, Feb, Mar Sales) ကို အပေါ်အောက် ထပ်ပေါင်းခြင်း (SQL UNION ALL ကဲ့သို့) ဖြစ်ပါသည်။\n\n💡 Interviewer Tip: Folder ထဲမှ ဖိုင်များစွာကို အလိုအလျောက် Append လုပ်ဖူးကြောင်း ထည့်ပြောပါ။",
+    "Order": 6,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-007",
+    "Level": "Mid-Level",
+    "Topic": "Power BI",
+    "Question": "Power BI မှာ Star Schema ကို ဘာကြောင့် သုံးသင့်သလဲ? Single Flat Table ထက် ဘာပိုကောင်းသလဲ?",
+    "Answer_MD": "✅ Star Schema သည် Fact Table (Transactions) ကို အလယ်တွင်ထားပြီး Dimension Tables (Customer, Product, Date) များနှင့် One-to-Many Single-Direction ချိတ်ဆက်ခြင်း ဖြစ်ပါသည်။\n✅ Flat Table ထက် Text Column ထပ်နေမှုများ လျော့နည်းသဖြင့် VertiPaq Compression ပိုကောင်းကာ DAX တွက်ချက်မှု ပိုမြန်ပြီး Ambiguity ကင်းပါသည်။\n\n💡 Interviewer Tip: Bidirectional relationship ကို အလွန်အကျွံ မသုံးသင့်ကြောင်းပါ ထည့်ပြောနိုင်ပါသည်။",
+    "Order": 7,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-008",
+    "Level": "Mid-Level",
+    "Topic": "Power BI",
+    "Question": "DAX မှာ CALCULATE() Function ရဲ့ အဓိက အစွမ်းက ဘာလဲ? ALL() နဲ့ ALLEXCEPT() ဘယ်လိုကွာသလဲ?",
+    "Answer_MD": "✅ CALCULATE() သည် DAX တွင် Filter Context ကို ပြောင်းလဲပေးနိုင်သော တစ်ခုတည်းသော Function ဖြစ်ပါသည်။\n✅ ALL() သည် Table သို့မဟုတ် Column ပေါ်ရှိ Filter အားလုံးကို ဖယ်ရှားပေးပြီး % of Total တွက်ရာတွင် သုံးပါသည်။\n✅ ALLEXCEPT() သည် သတ်မှတ်ထားသော Column တစ်ခု/နှစ်ခု၏ Filter ကိုသာ ချန်ထားပြီး ကျန် Filter များကို ဖယ်ရှားပေးပါသည်။\n\n💡 Interviewer Tip: `DIVIDE([Sales], CALCULATE([Sales], ALL('Product')))` ဥပမာဖြင့် ရှင်းပြပါ။",
+    "Order": 8,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-009",
+    "Level": "Mid-Level",
+    "Topic": "SQL",
+    "Question": "ROW_NUMBER(), RANK() နဲ့ DENSE_RANK() ဘာကွာခြားသလဲ? Duplicate ဖျက်ဖို့ ဘယ်ဟာသုံးမလဲ?",
+    "Answer_MD": "✅ အမှတ်တူ (Tie: 100, 100, 90) ရှိပါက:\n• ROW_NUMBER(): 1, 2, 3 (အစဉ်လိုက် မတူအောင်ပေး)\n• RANK(): 1, 1, 3 (အဆင့်တူပေးပြီး 2 ကို ကျော်)\n• DENSE_RANK(): 1, 1, 2 (အဆင့်တူပေးပြီး နောက်အဆင့် မကျော်)\n✅ Duplicate Records များကို ဖယ်ရှားရန် `ROW_NUMBER() OVER (PARTITION BY id ORDER BY date DESC)` ဖြင့် `rn = 1` ကိုသာ ရွေးထုတ်ပါသည်။\n\n💡 Interviewer Tip: CTE နှင့် တွဲရေးပြနိုင်လျှင် Senior level impression ရပါသည်။",
+    "Order": 9,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-010",
+    "Level": "Mid-Level",
+    "Topic": "SQL",
+    "Question": "SQL မှာ Subquery ထက် CTE (Common Table Expression) ကို ဘာကြောင့် ပိုသုံးကြသလဲ?",
+    "Answer_MD": "✅ CTE (`WITH cte_name AS (...)`) သည် Query ကို အပိုင်းလိုက် ခွဲရေးနိုင်သဖြင့် Readability အလွန်ကောင်းပြီး Debug လုပ်ရလွယ်ကူပါသည်။\n✅ ထို့အပြင် CTE တစ်ခုတည်းကို Main Query ထဲတွင် အကြိမ်များစွာ ပြန်ခေါ်သုံးနိုင်ပြီး Recursive Hierarchies (Org Charts/BOM) များကိုလည်း ဖြေရှင်းနိုင်ပါသည်။\n\n💡 Interviewer Tip: Subquery ၃–၄ ထပ် ဖြစ်လာလျှင် Team Collaboration အတွက် CTE သို့ ပြောင်းရေးသင့်ကြောင်း ပြောပါ။",
+    "Order": 10,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-011",
+    "Level": "Mid-Level",
+    "Topic": "Excel",
+    "Question": "Dynamic Array Formulas (FILTER, UNIQUE, SORT) တွေက Traditional Pivot Table ထက် ဘယ်နေရာမှာ ပိုအားသာသလဲ?",
+    "Answer_MD": "✅ Pivot Table သည် Source Data ပြောင်းတိုင်း Manual Refresh နှိပ်ရသော်လည်း FILTER / UNIQUE / SORT သည် Source ပြောင်းသည်နှင့် Real-Time အလိုအလျောက် Update ဖြစ်ပါသည်။\n✅ Spill Range (`#`) ဖြင့် Dropdown Lists များ၊ Automated Action Lists များကို Report Layout ထဲတွင် လွတ်လပ်စွာ တည်ဆောက်နိုင်ပါသည်။\n\n💡 Interviewer Tip: Dynamic Spill Array တွင် `#REF! / #SPILL!` error မတက်အောင် အောက်ဘက် Cell များ ရှင်းထားရန် လိုကြောင်း ထည့်ပြောပါ။",
+    "Order": 11,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-012",
+    "Level": "Mid-Level",
+    "Topic": "Data Strategy",
+    "Question": "Cashbook နဲ့ Bank Statement Reconciliation လုပ်တဲ့အခါ Data မကိုက်ညီတဲ့ ပြဿနာတွေကို ဘယ်လို ဖြေရှင်းသလဲ?",
+    "Answer_MD": "✅ ၁။ Date/Time Format နှင့် Leading/Trailing Spaces များကို Power Query (TRIM, Locale Date) ဖြင့် အရင် Standardize လုပ်ပါသည်။\n✅ ၂။ Reference ID သို့မဟုတ် Composite Key (Date + Amount + Normalized Description) ဖန်တီးပြီး Left Anti Join ဖြင့် Unmatched Transactions များကို ၁ မိနစ်အတွင်း ဆွဲထုတ်ပါသည်။\n✅ ၃။ Timing Difference (Cheque/Transfer Pending) နှင့် Bank Charges များကို Category ခွဲ၍ Exception Report ထုတ်ပါသည်။\n\n💡 Interviewer Tip: Manual VLOOKUP ဖြင့် တစ်နေကုန်စစ်ရာမှ Match Rate 96%+ Automation Dashboard သို့ ပြောင်းလဲနိုင်ခဲ့ပုံကို ရှင်းပြပါ။",
+    "Order": 12,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-013",
+    "Level": "Senior",
+    "Topic": "Power BI",
+    "Question": "Import Mode, DirectQuery နဲ့ Composite Model (Dual) တို့ကို Enterprise Project မှာ ဘယ်လို ရွေးချယ်သုံးစွဲသင့်သလဲ?",
+    "Answer_MD": "✅ Import Mode: VertiPaq In-Memory Cache ဖြစ်၍ Performance အမြန်ဆုံးဖြစ်ပြီး DAX Function အားလုံး ရပါသည်။\n✅ DirectQuery: Data အရွယ်အစား Terabyte ချီနေခြင်း သို့မဟုတ် Second-by-Second Real-time လိုအပ်မှသာ သုံးသင့်ပါသည်။\n✅ Composite Model + Aggregation Table: Summary Aggregation များကို Import (Memory) ထဲထားပြီး Drill-down Detail ကိုသာ DirectQuery ထားခြင်းဖြင့် Speed ရော Scale ပါ အကောင်းဆုံး ရရှိပါသည်။\n\n💡 Interviewer Tip: Dimension Tables များကို 'Dual' Storage Mode ထားခြင်းဖြင့် Import ရော DirectQuery နှင့်ပါ ချိတ်ဆက်နိုင်ကြောင်း ပြောပါ။",
+    "Order": 13,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-014",
+    "Level": "Senior",
+    "Topic": "Power BI",
+    "Question": "Dynamic Row-Level Security (RLS) ကို ဘယ်လိုတည်ဆောက်သလဲ? Performance မထိခိုက်အောင် ဘာသတိထားရမလဲ?",
+    "Answer_MD": "✅ User Access Mapping Table (Email ↔ Region/Branch) ကို Dimension Table နှင့် ချိတ်ဆက်ပြီး `Manage Roles` တွင် `[UserEmail] = USERPRINCIPALNAME()` ဖြင့် Dynamic RLS တည်ဆောက်ပါသည်။\n✅ Security Filter သည် Fact Table သို့ ချောမွေ့စွာ စီးဆင်းရန် Relationship နှင့် 'Apply security filter in both directions' (လိုအပ်ပါက) ကို စနစ်တကျ စစ်ဆေးပါသည်။\n\n💡 Interviewer Tip: Fact Table ပေါ်တွင် တိုက်ရိုက် Complex DAX RLS မရေးဘဲ Dimension Bridge မှတစ်ဆင့် စစ်ခြင်းက Performance ပိုကောင်းကြောင်း ပြောပါ။",
+    "Order": 14,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-015",
+    "Level": "Senior",
+    "Topic": "SQL",
+    "Question": "Slow ဖြစ်နေတဲ့ SQL Query တစ်ခုကို Execution Plan ကြည့်ပြီး ဘယ်လို Optimize လုပ်မလဲ?",
+    "Answer_MD": "✅ ၁။ Execution Plan တွင် Cost အများဆုံး Operator (ဥပမာ Full Table Scan 85% သို့မဟုတ် Key Lookup) ကို ရှာဖွေပါသည်။\n✅ ၂။ `SELECT *` ဖြုတ်ပြီး လိုအပ်သော Columns များသာ ယူပါ။\n✅ ၃။ WHERE Clause ထဲရှိ Indexed Column ပေါ်တွင် Function (ဥပမာ `YEAR(order_date) = 2026`) မသုံးဘဲ SARGable Range (`order_date >= '2026-01-01'`) သို့ ပြောင်းရေးပါ။\n✅ ၄။ JOIN/Filter Columns များပေါ်တွင် Covering Non-Clustered Index သို့မဟုတ် Large Fact Tables များအတွက် Columnstore Index & Partitioning ထည့်သွင်းပါ။\n\n💡 Interviewer Tip: 'SARGable Queries' နှင့် 'Table Scan → Index Seek' ဟူသော Technical Terms များကို ထည့်ပြောပါ။",
+    "Order": 15,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-016",
+    "Level": "Senior",
+    "Topic": "SQL",
+    "Question": "Data Warehouse တည်ဆောက်ရာမှာ Medallion Architecture (Bronze, Silver, Gold) ကို ဘာကြောင့် အသုံးပြုကြသလဲ?",
+    "Answer_MD": "✅ Bronze Layer: Source System မှ Raw Data ကို မူရင်းအတိုင်း သိမ်းဆည်းထားသဖြင့် ပြန်လည်စစ်ဆေး (Reprocess) လိုပါက Source ကို ထပ်မနှောင့်ယှက်ဘဲ ပြန် run နိုင်ပါသည်။\n✅ Silver Layer: Deduplication, NULL Handling, Standardization နှင့် Business Rules များကို တစ်နေရာတည်းတွင် သန့်စင်ပေးပါသည်။\n✅ Gold Layer: BI & Analytics အတွက် Star Schema (Fact/Dimension Views) အဖြစ် အသင့်ထုတ်ပေးထားသဖြင့် Report တိုင်းတွင် Single Source of Truth ဖြစ်စေပါသည်။\n\n💡 Interviewer Tip: Incremental Load / Partitioning ဖြင့် Large Batch Processing ကို ထိန်းချုပ်နိုင်ကြောင်း ဖြည့်စွက်ပါ။",
+    "Order": 16,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-017",
+    "Level": "Senior",
+    "Topic": "Data Strategy",
+    "Question": "Power BI Report တစ်ခုကို Company တစ်ခုလုံး (Management, Sales, Finance) သုံးတဲ့အခါ Governance နဲ့ Single Source of Truth ဘယ်လိုထိန်းမလဲ?",
+    "Answer_MD": "✅ ၁။ Gold Semantic Model (Shared Dataset) တစ်ခုတည်းကိုသာ Build Permission/Certify လုပ်ထားပြီး Thin Reports များ ခွဲဆွဲစေပါသည်။\n✅ ၂။ Dev → Test → Prod Deployment Pipelines နှင့် Power BI Apps (Audiences) ဖြင့် ဌာနအလိုက် Access ထိန်းချုပ်ပါသည်။\n✅ ၃။ Endorsed / Certified Badge နှင့် Data Dictionary / Info (i) Modal များဖြင့် KPI Definition တူညီစေပါသည်။\n\n💡 Interviewer Tip: 'Excel Hell' (ဌာနတိုင်း ကိုယ်ပိုင် Excel ဖြင့် ဂဏန်းကွဲနေခြင်း) ကို Shared Semantic Model ဖြင့် ဖြေရှင်းပုံကို ပြောပြပါ။",
+    "Order": 17,
+    "Is_Active": true
+  },
+  {
+    "ID": "INT-018",
+    "Level": "Senior",
+    "Topic": "Data Strategy",
+    "Question": "Credit / Portfolio at Risk (PAR) သို့မဟုတ် Customer Churn ကို ကြိုတင်ကာကွယ်ဖို့ Dashboard တစ်ခုကို ဘယ်လို Design ဆွဲမလဲ?",
+    "Answer_MD": "✅ ၁။ Executive Summary (Opening vs Current Portfolio, PAR 30/90 %, Recovery Rate) ဖြင့် အပေါ်ဆုံးတွင် ခြုံငုံပြသပါသည်။\n✅ ၂။ Revenue/PAR Impact Bridge (Waterfall Chart) ဖြင့် New, Active, Dormant/Delinquent ကြောင့် ငွေဘယ်လောက် တိုး/လျော့သွားသည်ကို ဖော်ပြပါသည်။\n✅ ၃။ Branch/Region Variance Diverging Chart နှင့် Drill-through Customer Action List (Contact & Priority Score ပါဝင်သော) ကို ထည့်သွင်းပြီး Field Team ချက်ချင်း Action ယူနိုင်အောင် တည်ဆောက်ပါသည်။\n\n💡 Interviewer Tip: 'Actionable Insights' — ဂဏန်းပြရုံတင်မက ဘယ်သူ့ကို ဘယ်နေ့ ဘာလုပ်ရမလဲ (Action List) ထွက်အောင် ဆွဲသင့်ကြောင်း အလေးပေးဖြေပါ။",
+    "Order": 18,
+    "Is_Active": true
+  }
+]
