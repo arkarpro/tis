@@ -24,6 +24,22 @@ const TAB_TO_JSON = {
   "Ads": "data/Ads.json"
 };
 
+// Direct Live Power BI Demo Links mapped to specific Power BI Course Modules
+const PBI_MODULE_DEMOS = {
+  "CRS-PBI-04B": {
+    title: "360° Customer Analysis (Join Learning)",
+    url: "https://app.powerbi.com/view?r=eyJrIjoiNjY2ODlmMTUtMDEyNi00NzE0LWFkMzgtYTQ4MjhiNmYwNGU2IiwidCI6ImVmMjkwZjQ4LWNmMDYtNDBiZi1iZjFlLTk0ZmJlNjhiMmNlNSJ9"
+  },
+  "CRS-PBI-05D": {
+    title: "Financial Statement & Reconciliation Dashboard",
+    url: "https://app.powerbi.com/view?r=eyJrIjoiZTVlMDQ2N2QtNTI3NC00YTdmLWE0MzktNmVhMDAxOTE0ZGY1IiwidCI6ImVmMjkwZjQ4LWNmMDYtNDBiZi1iZjFlLTk0ZmJlNjhiMmNlNSJ9"
+  },
+  "CRS-PBI-12": {
+    title: "Executive Sales & Operations Dashboard",
+    url: "https://app.powerbi.com/view?r=eyJrIjoiM2RhYmEwNTgtOWYzZC00MzM2LWJlNTQtM2NlOGIzZjBhYmRjIiwidCI6ImVmMjkwZjQ4LWNmMDYtNDBiZi1iZjFlLTk0ZmJlNjhiMmNlNSJ9"
+  }
+};
+
 function resolveMedia(folder, filename) {
   if (!filename || filename === "" || filename === "null" || filename === "undefined") {
     return "Media_Files/branding/logo1.jpg";
@@ -96,11 +112,18 @@ async function fetchLiveSheetOnly(tabName) {
     const res = await fetch(url);
     const json = await res.json();
     if (json && json.status === "success" && Array.isArray(json.data) && json.data.length > 0) {
+      let rows = json.data;
+      // Preserve new Projects from static JSON if not yet pasted into Google Sheet
+      if (tabName === "Projects" && Array.isArray(DATA_CACHE["Projects"])) {
+        const liveIds = new Set(rows.map((r) => r.Project_ID));
+        const missingStatic = DATA_CACHE["Projects"].filter((r) => r.Project_ID && !liveIds.has(r.Project_ID));
+        if (missingStatic.length > 0) rows = [...rows, ...missingStatic];
+      }
       LIVE_SYNCED_TABS[tabName] = true;
       try {
-        sessionStorage.setItem(`tis_live_${tabName}`, JSON.stringify(json.data));
+        sessionStorage.setItem(`tis_live_${tabName}`, JSON.stringify(rows));
       } catch (_) {}
-      return json.data;
+      return rows;
     }
   } catch (err) {
     console.warn(`Live Sheet sync skipped for [${tabName}]:`, err);
@@ -170,6 +193,8 @@ function createUniversalCardHtml(item, folder, tabName = "") {
 
   const actionUrl = item.Live_Demo_URL || item.Form_Link || item.Download_File_URL || item.CTA_Link || "viber://chat?number=%2B959425320949";
   const actionText = item.Action_Text || item.Button_Text || "အသေးစိတ်ကြည့်ရန်";
+  const isPowerBiAction = String(actionUrl).includes("app.powerbi.com/view");
+  const linkedDemo = PBI_MODULE_DEMOS[id] || null;
 
   return `
     <article class="kpi-card overflow-hidden flex flex-col justify-between group">
@@ -200,8 +225,8 @@ function createUniversalCardHtml(item, folder, tabName = "") {
         </div>
       </div>
 
-      <div class="px-5 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-slate-800/60">
-        <div class="flex items-center gap-2">
+      <div class="px-5 pb-4 pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/60">
+        <div class="flex items-center gap-1.5">
           <button type="button" onclick="handleLike('${escapeHtml(regKey)}', this)"
                   class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${isLiked ? 'bg-[#2F80ED]/20 border-[#38BDF8]/50 text-[#38BDF8]' : 'bg-[#0B1220]/60 border-slate-800 text-slate-400 hover:text-white'}">
             <span>👍</span>
@@ -214,13 +239,28 @@ function createUniversalCardHtml(item, folder, tabName = "") {
               <span>အသေးစိတ်</span>
             </button>
           ` : ""}
+          ${linkedDemo ? `
+            <button type="button" onclick="openPowerBiModal('${escapeHtml(linkedDemo.url)}', '${escapeHtml(linkedDemo.title)}')"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0D9488]/20 border border-[#0D9488]/50 text-[#0D9488] hover:bg-[#0D9488] hover:text-white transition">
+              <span>📊</span>
+              <span>Live Demo</span>
+            </button>
+          ` : ""}
         </div>
 
-        <a href="${escapeHtml(actionUrl)}" ${actionUrl.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}
-           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white border border-[#38BDF8]/40 transition">
-          <span>${escapeHtml(actionText)}</span>
-          <span>➔</span>
-        </a>
+        ${isPowerBiAction ? `
+          <button type="button" onclick="openPowerBiModal('${escapeHtml(actionUrl)}', '${escapeHtml(title)}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white border border-[#38BDF8]/40 transition">
+            <span>📊 Live Demo ကြည့်မည်</span>
+            <span>➔</span>
+          </button>
+        ` : `
+          <a href="${escapeHtml(actionUrl)}" ${actionUrl.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}
+             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white border border-[#38BDF8]/40 transition">
+            <span>${escapeHtml(actionText)}</span>
+            <span>➔</span>
+          </a>
+        `}
       </div>
     </article>
   `;
@@ -252,6 +292,7 @@ function openDetailModal(regKey) {
   const modal = document.getElementById("detailModal");
   if (!modal) return;
 
+  const rawId = String(item.Course_ID || item.Project_ID || "").trim();
   const title = item.Title || item.Headline || item.Question || item.Student_Name || "The Insights Solution";
   const badge = item.Batch_No || item.Category || item.Tech_Stack || item.Topic || (item.Rating_Stars ? "⭐".repeat(Math.min(5, parseInt(item.Rating_Stars, 10) || 5)) : "TIS");
   const subtitle = item.Subtitle || item.Summary || item.Problem_Statement || (item.Role_Company ? `${item.Role_Company} (${item.Course_Taken || ""})` : "");
@@ -281,11 +322,35 @@ function openDetailModal(regKey) {
   metaEl.textContent = metaParts.join("  •  ");
 
   const cta = document.getElementById("detailModalCta");
+  const linkedDemo = PBI_MODULE_DEMOS[rawId] || null;
   const url = item.Live_Demo_URL || item.Form_Link || item.Download_File_URL || "viber://chat?number=%2B959425320949";
-  cta.href = url;
-  if (url.startsWith("http")) cta.setAttribute("target", "_blank");
-  else cta.removeAttribute("target");
-  cta.querySelector("span").textContent = item.Action_Text || item.Button_Text || "Viber ဖြင့် ဆက်သွယ်ရန်";
+  const isPowerBiAction = String(url).includes("app.powerbi.com/view");
+
+  if (isPowerBiAction) {
+    cta.href = "#";
+    cta.removeAttribute("target");
+    cta.onclick = (e) => {
+      e.preventDefault();
+      closeDetailModal();
+      openPowerBiModal(url, title);
+    };
+    cta.querySelector("span").textContent = "📊 Live Demo ကြည့်မည်";
+  } else if (linkedDemo) {
+    cta.href = "#";
+    cta.removeAttribute("target");
+    cta.onclick = (e) => {
+      e.preventDefault();
+      closeDetailModal();
+      openPowerBiModal(linkedDemo.url, linkedDemo.title);
+    };
+    cta.querySelector("span").textContent = "📊 Live Demo စမ်းကြည့်မည်";
+  } else {
+    cta.onclick = null;
+    cta.href = url;
+    if (url.startsWith("http")) cta.setAttribute("target", "_blank");
+    else cta.removeAttribute("target");
+    cta.querySelector("span").textContent = item.Action_Text || item.Button_Text || "Viber ဖြင့် ဆက်သွယ်ရန်";
+  }
 
   modal.classList.remove("hidden");
   modal.classList.add("flex");
@@ -295,6 +360,37 @@ function openDetailModal(regKey) {
 function closeDetailModal() {
   const modal = document.getElementById("detailModal");
   if (!modal) return;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  document.body.style.overflow = "";
+}
+
+// =========================================================================
+// 📊 IN-APP POWER BI INTERACTIVE MODAL VIEWER
+// =========================================================================
+function openPowerBiModal(url, title) {
+  const modal = document.getElementById("pbiDemoModal");
+  const iframe = document.getElementById("pbiModalIframe");
+  const titleEl = document.getElementById("pbiModalTitle");
+  const extEl = document.getElementById("pbiModalExternal");
+  const loader = document.getElementById("pbiModalLoader");
+  if (!modal || !iframe) return;
+
+  if (loader) loader.classList.remove("hidden");
+  if (titleEl) titleEl.textContent = title || "Power BI Interactive Dashboard";
+  if (extEl) extEl.href = url;
+  iframe.src = url;
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  document.body.style.overflow = "hidden";
+}
+
+function closePowerBiModal() {
+  const modal = document.getElementById("pbiDemoModal");
+  const iframe = document.getElementById("pbiModalIframe");
+  if (!modal) return;
+  if (iframe) iframe.src = "";
   modal.classList.add("hidden");
   modal.classList.remove("flex");
   document.body.style.overflow = "";

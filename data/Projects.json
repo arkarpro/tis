@@ -15,6 +15,36 @@
     "Comments": ""
   },
   {
+    "Project_ID": "PRJ-007",
+    "Title": "Financial Statement & Reconciliation Dashboard",
+    "Category": "Power BI Dashboard",
+    "Tech_Stack": "Power BI / Power Query / Dark UI",
+    "Summary": "💰 ငွေအဝင်/အထွက် (49.87M), Net Cash Flow နှင့် စာရင်းတိုက်စစ်မှု Match Rate (96.46%) ကို Dark UI ဖြင့် တည်ဆောက်ထားသော Financial Dashboard",
+    "Detailed_MD": "📊 Enterprise Financial Statement & Cash Flow Reconciliation Dashboard\n\n• Executive KPIs: Total Received (49.87M), Total Cash Outflow (49.47M), Net Cash Flow Sparkline နှင့် Reconciliation Match Rate (96.46% - 327/339) တို့ကို အချိန်နှင့်တပြေးညီ ကြည့်ရှုနိုင်ခြင်း။\n• Cash Inflow & Outflow Distribution: ဝင်ငွေ/ထွက်ငွေ ကဏ္ဍအလိုက် ရာခိုင်နှုန်း ခွဲခြမ်းစိတ်ဖြာမှုနှင့် Monthly Combo Chart။\n• Monthly Account Statement Matrix: ခုနှစ်/လ အလိုက် Account Category တစ်ခုချင်းစီကို Expandable Matrix ဖြင့် စစ်ဆေးနိုင်ခြင်း။\n\n🔗 Live Demo ခလုတ်ကို နှိပ်၍ Dashboard အစစ်ကို ကိုယ်တိုင်စမ်းသပ် ကြည့်ရှုနိုင်ပါသည်။",
+    "Image_Name": "courses/PBI_5.4.png",
+    "Live_Demo_URL": "https://app.powerbi.com/view?r=eyJrIjoiZTVlMDQ2N2QtNTI3NC00YTdmLWE0MzktNmVhMDAxOTE0ZGY1IiwidCI6ImVmMjkwZjQ4LWNmMDYtNDBiZi1iZjFlLTk0ZmJlNjhiMmNlNSJ9",
+    "GitHub_URL": "",
+    "Order": 2,
+    "Is_Active": true,
+    "Likes": 1790,
+    "Comments": ""
+  },
+  {
+    "Project_ID": "PRJ-008",
+    "Title": "360° Customer Analysis (Join Learning)",
+    "Category": "Power BI Dashboard",
+    "Tech_Stack": "Power BI / Full Outer Join / Waterfall",
+    "Summary": "👥 Customer 838 ဦး၏ Active, New & Inactive အခြေအနေနှင့် Revenue Impact Bridge (Waterfall Chart) ကို ခွဲခြမ်းစိတ်ဖြာသော Dashboard",
+    "Detailed_MD": "📊 360° Customer Analysis — Opening Vs. Current Period Snapshot\n\n• Customer Mix & Variance: Total Customers (838), Active (417), New (216), Inactive (205) နှင့် +6.31% Sales Variance ကို ခြုံငုံပြသခြင်း။\n• Revenue Impact Bridge (Waterfall Chart): ဖောက်သည်အသစ် (+760M)၊ Active (+56M) နှင့် Inactive ဖြစ်သွားသူများ (-680M) ကြောင့် ဝင်ငွေအပြောင်းအလဲကို ရှင်းလင်းစွာ မြင်နိုင်ခြင်း။\n• Regional Variance & Customer Action List: ဒေသအလိုက် အတိုးအလျော့နှင့် Follow-up လိုက်ရမည့် ဖောက်သည်စာရင်း ထုတ်ပေးခြင်း။\n\n🔗 Live Demo ခလုတ်ကို နှိပ်၍ Dashboard အစစ်ကို ကိုယ်တိုင်စမ်းသပ် ကြည့်ရှုနိုင်ပါသည်။",
+    "Image_Name": "courses/PBI_4.1.png",
+    "Live_Demo_URL": "https://app.powerbi.com/view?r=eyJrIjoiNjY2ODlmMTUtMDEyNi00NzE0LWFkMzgtYTQ4MjhiNmYwNGU2IiwidCI6ImVmMjkwZjQ4LWNmMDYtNDBiZi1iZjFlLTk0ZmJlNjhiMmNlNSJ9",
+    "GitHub_URL": "",
+    "Order": 3,
+    "Is_Active": true,
+    "Likes": 1610,
+    "Comments": ""
+  },
+  {
     "Project_ID": "PRJ-002",
     "Title": "SQL Data Warehouse & Analytics",
     "Category": "MSSQL Server",
@@ -24,7 +54,7 @@
     "Image_Name": "proj-sql.webp",
     "Live_Demo_URL": "https://github.com/arkarpro/sql-data-warehouse-project",
     "GitHub_URL": "https://github.com/arkarpro",
-    "Order": 2,
+    "Order": 4,
     "Is_Active": true,
     "Likes": 1540,
     "Comments": "Data Modeling သဘောတရားကို ရှင်းရှင်းလင်းလင်း မြင်ရတယ်, Enterprise အဆင့် ဖန်တီးထားတာ မိုက်တယ်, SQL ရဲ့ စွမ်းအားကို အပြည့်အဝပြထားတယ်"
@@ -39,7 +69,7 @@
     "Image_Name": "proj-population.webp",
     "Live_Demo_URL": "https://dynamic-dashboard-filters.streamlit.app/",
     "GitHub_URL": "https://github.com/arkarpro",
-    "Order": 3,
+    "Order": 5,
     "Is_Active": true,
     "Likes": 1250,
     "Comments": "Wow, so cool, အရမ်းအသုံးဝင်တဲ့ Dashboard ပါ, Data တွေက ရှင်းလင်းပြီး ကြည့်ရလွယ်တယ်"
@@ -54,7 +84,7 @@
     "Image_Name": "proj-titanic.jpg",
     "Live_Demo_URL": "https://titanic-eda-dashboard-dkd68fsawayaumwjkkow85.streamlit.app/",
     "GitHub_URL": "https://github.com/arkarpro",
-    "Order": 4,
+    "Order": 6,
     "Is_Active": true,
     "Likes": 980,
     "Comments": "EDA လုပ်ငန်းစဉ်ကို သေချာမြင်ရတယ်, Python စွမ်းအားက အံ့မခန်းပဲ, Data Science စိတ်ဝင်စားသူတိုင်း ကြည့်သင့်တယ်"
@@ -69,7 +99,7 @@
     "Image_Name": "proj-target.webp",
     "Live_Demo_URL": "https://targetvsactual-arkarpro.streamlit.app/",
     "GitHub_URL": "https://github.com/arkarpro",
-    "Order": 5,
+    "Order": 7,
     "Is_Active": true,
     "Likes": 2100,
     "Comments": "လုပ်ငန်းခွင်မှာ တကယ်သုံးလို့ရတဲ့ Project, Sales Manager တွေအတွက် အရမ်းမိုက်တယ်, Forecasting အပိုင်းက အသက်ပဲ"
@@ -84,7 +114,7 @@
     "Image_Name": "proj-pass.webp",
     "Live_Demo_URL": "https://arkarpro.github.io/password_generator/",
     "GitHub_URL": "https://github.com/arkarpro",
-    "Order": 6,
+    "Order": 8,
     "Is_Active": true,
     "Likes": 850,
     "Comments": "ရိုးရှင်းပြီး လုံခြုံမှုအပြည့်ပဲ, အမြဲတမ်း သုံးဖြစ်မယ့် Tool လေးပါ, Cyber Security အတွက် အလွန်ကောင်းတယ်"
