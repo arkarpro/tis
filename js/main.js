@@ -274,7 +274,7 @@ function renderAboutOverview(container) {
             <div class="w-10 h-10 rounded-xl bg-[#2F80ED]/20 border border-[#38BDF8]/40 text-[#38BDF8] flex items-center justify-center text-lg shrink-0">🎓</div>
             <div>
               <span class="text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">Live Zoom Class</span>
-              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Data Analysis Full Package in Excel</h5>
+              <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Excel Automation Full Package</h5>
               <p class="text-xs text-[#94A3B8] mt-1">Excel Master Level Automation Full Package</p>
             </div>
           </button>
@@ -498,12 +498,16 @@ function applyInterviewFilters() {
           ${escapeHtml(item.Answer_MD)}
         </div>
 
-        <div class="flex items-center justify-between pt-2 border-t border-slate-800/60">
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/60">
+          <button type="button" onclick="handleLike('Interview__${id}', this)"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${localStorage.getItem('tis_like_Interview__' + id) === '1' ? 'bg-[#2F80ED]/20 border-[#38BDF8]/50 text-[#38BDF8]' : 'bg-[#0B1220]/60 border-slate-800 text-slate-400 hover:text-white'}">
+            <span>👍</span>
+            <span class="tabular-nums like-count">${((parseInt(String(item.Likes || 0).replace(/,/g, ''), 10) || 1500) + (localStorage.getItem('tis_like_Interview__' + id) === '1' ? 1 : 0)).toLocaleString('en-US')}</span>
+          </button>
           <button type="button" onclick="toggleInterviewAnswer('${id}', this)"
                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white border border-[#38BDF8]/40 transition">
             <span>👁️ အဖြေကြည့်မည် (Show Answer)</span>
           </button>
-          <span class="text-[11px] text-slate-500">Think first!</span>
         </div>
       </article>
     `;
@@ -747,4 +751,73 @@ function toggleQuickNav() {
     modal.classList.remove("flex");
     document.body.style.overflow = "";
   }
+}
+
+
+// =========================================================================
+// 🔥 HOT CLASSES & ANNOUNCEMENTS MODAL (Synced with Ads Tab)
+// =========================================================================
+async function openHotAdsModal() {
+  const modal = document.getElementById("hotAdsModal");
+  const listEl = document.getElementById("hotAdsList");
+  if (!modal || !listEl) return;
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  document.body.style.overflow = "hidden";
+
+  const renderAds = (rows) => {
+    const active = (rows || [])
+      .filter((r) => r.Is_Active === true || String(r.Is_Active).toUpperCase() === "TRUE" || r.Is_Active === "" || r.Is_Active === undefined)
+      .sort((a, b) => (parseInt(a.Order, 10) || 99) - (parseInt(b.Order, 10) || 99));
+
+    if (!active.length) {
+      listEl.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">လက်ရှိ ကြော်ငြာများ မရှိသေးပါခင်ဗျာ။</div>`;
+      return;
+    }
+
+    listEl.innerHTML = active.map((ad) => {
+      const img = resolveMedia("courses", ad.Image_Name || "");
+      const hasImg = ad.Image_Name && ad.Image_Name !== "progress.jpg";
+      const link = ad.Action_Link || "viber://chat?number=%2B959425320949";
+      const btnText = ad.Action_Text || "စုံစမ်းရန်";
+      return `
+        <div class="kpi-card p-4 flex flex-col sm:flex-row gap-4 items-start">
+          ${hasImg ? `
+            <div class="w-full sm:w-40 aspect-video rounded-xl overflow-hidden bg-[#0B1220] border border-slate-800 shrink-0 media-frame">
+              <img src="${escapeHtml(img)}" alt="${escapeHtml(ad.Title)}" onerror="this.src='Media_Files/branding/logo1.jpg'" class="w-full h-full object-contain" />
+            </div>
+          ` : ""}
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-400">🔥 Hot Class</span>
+              ${ad.Location ? `<span class="text-[11px] text-slate-400">📍 ${escapeHtml(ad.Location)}</span>` : ""}
+            </div>
+            <h4 class="text-sm sm:text-base font-bold text-[#F8FAFC] leading-snug">${escapeHtml(ad.Title)}</h4>
+            ${ad.Subtitle ? `<p class="text-xs text-[#94A3B8] leading-relaxed">${escapeHtml(ad.Subtitle)}</p>` : ""}
+            <div class="pt-1">
+              <a href="${escapeHtml(link)}" ${link.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}
+                 class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] text-white border border-[#38BDF8]/40 transition">
+                <span>💬 ${escapeHtml(btnText)}</span>
+                <span>➔</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  };
+
+  const data = await fetchTabData("Ads", false, (liveData) => {
+    if (!modal.classList.contains("hidden")) renderAds(liveData);
+  });
+  renderAds(data);
+}
+
+function closeHotAdsModal() {
+  const modal = document.getElementById("hotAdsModal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  document.body.style.overflow = "";
 }

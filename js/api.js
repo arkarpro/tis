@@ -193,7 +193,7 @@ function createUniversalCardHtml(item, folder, tabName = "") {
 
   const actionUrl = item.Live_Demo_URL || item.Form_Link || item.Download_File_URL || item.CTA_Link || "viber://chat?number=%2B959425320949";
   const actionText = item.Action_Text || item.Button_Text || "အသေးစိတ်ကြည့်ရန်";
-  const isPowerBiAction = String(actionUrl).includes("app.powerbi.com/view");
+  const isPowerBiAction = String(actionUrl).includes("app.powerbi.com/view") || String(actionUrl).includes(".streamlit.app") || (tabName === "Projects" && String(actionUrl).includes("arkarpro.github.io"));
   const linkedDemo = PBI_MODULE_DEMOS[id] || null;
 
   return `
@@ -324,7 +324,7 @@ function openDetailModal(regKey) {
   const cta = document.getElementById("detailModalCta");
   const linkedDemo = PBI_MODULE_DEMOS[rawId] || null;
   const url = item.Live_Demo_URL || item.Form_Link || item.Download_File_URL || "viber://chat?number=%2B959425320949";
-  const isPowerBiAction = String(url).includes("app.powerbi.com/view");
+  const isPowerBiAction = String(url).includes("app.powerbi.com/view") || String(url).includes(".streamlit.app") || String(url).includes("arkarpro.github.io");
 
   if (isPowerBiAction) {
     cta.href = "#";
@@ -379,7 +379,8 @@ function openPowerBiModal(url, title) {
   if (loader) loader.classList.remove("hidden");
   if (titleEl) titleEl.textContent = title || "Power BI Interactive Dashboard";
   if (extEl) extEl.href = url;
-  iframe.src = url;
+  const embedUrl = (url.includes(".streamlit.app") && !url.includes("embed=true")) ? (url + (url.includes("?") ? "&" : "?") + "embed=true") : url;
+  iframe.src = embedUrl;
 
   modal.classList.remove("hidden");
   modal.classList.add("flex");
