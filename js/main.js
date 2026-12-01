@@ -225,12 +225,13 @@ function renderAboutOverview(container) {
           <div class="lg:col-span-7 space-y-4">
             <div class="flex flex-wrap gap-2">
               <span class="px-2.5 py-1 rounded-md bg-[#0D9488]/15 border border-[#0D9488]/30 text-[#0D9488] text-xs font-semibold">Lead Instructor & Founder</span>
-              <span class="px-2.5 py-1 rounded-md bg-[#2F80ED]/15 border border-[#38BDF8]/30 text-[#38BDF8] text-xs font-semibold">Financial Service Analyst</span>
+              <span class="px-2.5 py-1 rounded-md bg-[#2F80ED]/15 border border-[#38BDF8]/30 text-[#38BDF8] text-xs font-semibold">Data Insights Manager (US-Based)</span>
+              <span class="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-400 text-xs font-semibold">Senior Executive Team Member</span>
               <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold">Corporate Data Strategist</span>
             </div>
             <h3 class="text-2xl font-bold text-[#F8FAFC]">Arkar Linn</h3>
             <p class="text-sm text-[#94A3B8] leading-relaxed">
-              ဘဏ္ဍာရေးဝန်ဆောင်မှု လုပ်ငန်းနယ်ပယ်တွင် ၂၀၁၅ ခုနှစ်မှစ၍ Credit Officer, Credit Supervisor, Branch Manager နှင့် Credit Analysis Manager အဖြစ် တာဝန်ယူခဲ့ပြီး PAR Management စနစ်များကို ဒေတာခွဲခြမ်းစိတ်ဖြာမှုဖြင့် အောင်မြင်စွာ ဦးဆောင်ခဲ့သူ ဖြစ်ပါသည်။ ၂၀၁၂ ခုနှစ်မှ စတင်ကာ စုဆောင်းလေ့လာခဲ့သော Data Analysis အသိပညာများကို မြန်မာနိုင်ငံရှိ စီးပွားရေးလုပ်ငန်းများနှင့် လူငယ်များထံ လက်တွေ့ကျကျ မျှဝေပေးလျက်ရှိပါသည်။
+              ဘဏ္ဍာရေးဝန်ဆောင်မှု လုပ်ငန်းနယ်ပယ်တွင် ၂၀၁၅ ခုနှစ်မှစ၍ Credit Officer, Credit Supervisor, Branch Manager နှင့် Credit Analysis Manager အဖြစ် အဆင့်ဆင့် တာဝန်ယူခဲ့ပြီး PAR Management စနစ်များကို ဒေတာခွဲခြမ်းစိတ်ဖြာမှုဖြင့် အောင်မြင်စွာ ဦးဆောင်ခဲ့သူ ဖြစ်ပါသည်။ လက်ရှိတွင် US-Based ကုမ္ပဏီတစ်ခု၌ Data Insights Manager အဖြစ် တာဝန်ထမ်းဆောင်နေသည့်အပြင် Senior Executive Team Member တစ်ဦးအဖြစ်ပါ ပူးတွဲပါဝင်လျက် မဟာဗျူဟာမြောက် Data-Driven ဆုံးဖြတ်ချက်များကို ဦးဆောင်ဖော်ဆောင်နေသူ ဖြစ်ပါသည်။ ၂၀၁၂ ခုနှစ်မှ စတင်စုဆောင်းခဲ့သော နိုင်ငံတကာအဆင့် Data Analytics နှင့် Automation အတွေ့အကြုံများကို မြန်မာနိုင်ငံရှိ စီးပွားရေးလုပ်ငန်းများနှင့် လူငယ်များထံ လက်တွေ့ကျကျ မျှဝေပေးလျက်ရှိပါသည်။
             </p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 tabular-nums">
               <div class="kpi-card p-3.5 text-center">
