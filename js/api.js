@@ -42,12 +42,14 @@ const PBI_MODULE_DEMOS = {
 
 function resolveMedia(folder, filename) {
   if (!filename || filename === "" || filename === "null" || filename === "undefined") {
-    return "Media_Files/branding/logo1.jpg";
+    return "Media_Files/branding/logo1.webp";
   }
-  const cleanName = String(filename).trim();
+  let cleanName = String(filename).trim();
   if (cleanName.startsWith("http://") || cleanName.startsWith("https://") || cleanName.startsWith("data:")) {
     return cleanName;
   }
+  // Normalize all local image extensions (.png, .jpg, .jpeg) to .webp
+  cleanName = cleanName.replace(/\.(png|jpe?g)$/i, ".webp");
   if (cleanName.startsWith("Media_Files/")) return cleanName;
   if (cleanName.startsWith("media_folder/")) return cleanName.replace("media_folder/", "Media_Files/");
   if (cleanName.includes("/")) return "Media_Files/" + cleanName;
@@ -184,7 +186,7 @@ function createUniversalCardHtml(item, folder, tabName = "") {
   const fullContent = item.Review_Text || item.Answer_MD || item.Content_Markdown || item.Detailed_MD || item.Solution_Steps_MD || item.Syllabus_Outline_MD || "";
   const rawImg = item.Photo_Name || item.Image_Name || item.Thumbnail_URL || "";
   const imgSrc = resolveMedia(folder, rawImg);
-  const hasMedia = rawImg && rawImg !== "progress.jpg" && rawImg !== "progress.webp";
+  const hasMedia = rawImg && rawImg !== "progress.webp" && rawImg !== "progress.webp";
 
   const localLikesKey = `tis_like_${regKey}`;
   const isLiked = localStorage.getItem(localLikesKey) === "1";
@@ -202,7 +204,7 @@ function createUniversalCardHtml(item, folder, tabName = "") {
         ${hasMedia ? `
           <div class="relative w-full aspect-video bg-[#0B1220] border-b border-slate-800/80 overflow-hidden cursor-pointer media-frame" onclick="openDetailModal('${escapeHtml(regKey)}')">
             <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title)}" loading="lazy"
-                 onerror="this.src='Media_Files/branding/logo1.jpg'"
+                 onerror="this.src='Media_Files/branding/logo1.webp'"
                  class="w-full h-full object-contain group-hover:scale-[1.02] transition duration-300" />
             <span class="absolute top-3 right-3 text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#0B1220]/85 border border-[#38BDF8]/30 text-[#38BDF8] backdrop-blur-sm">
               ${escapeHtml(badge)}
@@ -298,7 +300,7 @@ function openDetailModal(regKey) {
   const subtitle = item.Subtitle || item.Summary || item.Problem_Statement || (item.Role_Company ? `${item.Role_Company} (${item.Course_Taken || ""})` : "");
   const bodyText = item.Syllabus_Outline_MD || item.Solution_Steps_MD || item.Detailed_MD || item.Content_Markdown || item.Review_Text || item.Answer_MD || "";
   const rawImg = item.Photo_Name || item.Image_Name || item.Thumbnail_URL || "";
-  const hasMedia = rawImg && rawImg !== "progress.jpg" && rawImg !== "progress.webp";
+  const hasMedia = rawImg && rawImg !== "progress.webp" && rawImg !== "progress.webp";
 
   document.getElementById("detailModalBadge").textContent = badge;
   document.getElementById("detailModalTitle").textContent = title;

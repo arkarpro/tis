@@ -218,8 +218,8 @@ function renderAboutOverview(container) {
       <div class="rounded-2xl bg-[#131C31] border border-slate-800/90 p-5 sm:p-7 shadow-xl">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div class="lg:col-span-5 rounded-xl overflow-hidden bg-[#0B1220] border border-slate-800">
-            <img src="Media_Files/about/profile.jpg" alt="Sayar Arkar Linn"
-                 onerror="this.src='Media_Files/profile.jpg'"
+            <img src="Media_Files/about/profile.webp" alt="Sayar Arkar Linn"
+                 onerror="this.src='Media_Files/profile.webp'"
                  class="w-full h-auto object-contain block mx-auto" />
           </div>
           <div class="lg:col-span-7 space-y-4">
@@ -778,14 +778,14 @@ async function openHotAdsModal() {
 
     listEl.innerHTML = active.map((ad) => {
       const img = resolveMedia("courses", ad.Image_Name || "");
-      const hasImg = ad.Image_Name && ad.Image_Name !== "progress.jpg";
+      const hasImg = ad.Image_Name && ad.Image_Name !== "progress.webp";
       const link = ad.Action_Link || "viber://chat?number=%2B959425320949";
       const btnText = ad.Action_Text || "စုံစမ်းရန်";
       return `
         <div class="kpi-card p-4 flex flex-col sm:flex-row gap-4 items-start">
           ${hasImg ? `
             <div class="w-full sm:w-40 aspect-video rounded-xl overflow-hidden bg-[#0B1220] border border-slate-800 shrink-0 media-frame">
-              <img src="${escapeHtml(img)}" alt="${escapeHtml(ad.Title)}" onerror="this.src='Media_Files/branding/logo1.jpg'" class="w-full h-full object-contain" />
+              <img src="${escapeHtml(img)}" alt="${escapeHtml(ad.Title)}" onerror="this.src='Media_Files/branding/logo1.webp'" class="w-full h-full object-contain" />
             </div>
           ` : ""}
           <div class="flex-1 min-w-0 space-y-2">

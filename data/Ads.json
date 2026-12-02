@@ -1,13 +1,57 @@
 [
   {
     "Ad_ID": "AD-001",
-    "Title": "Power BI Masterclass Batch-12",
-    "Subtitle": "Early Bird 20% Off ကျောင်းအပ် လက်ခံနေပါပြီ",
-    "Image_Name": "PBI_1.png",
-    "Action_Text": "စုံစမ်းရန်",
+    "Title": "Power BI Basic to Master (Zoom Live Batch)",
+    "Subtitle": "Sat & Sun 7:00 PM - 9:00 PM • 40 Hours Practical On-Job Training • Promo: 250,000 MMK (Reg: 300,000)",
+    "Image_Name": "courses/PBI_0.webp",
+    "Action_Text": "Viber ဖြင့် အပ်နှံမည်",
     "Action_Link": "viber://chat?number=%2B959425320949",
-    "Location": "progress.jpg",
+    "Location": "Zoom Live + Lifetime Recordings",
     "Order": 1,
+    "Is_Active": true
+  },
+  {
+    "Ad_ID": "AD-002",
+    "Title": "Excel Automation & Data Analysis Full Package",
+    "Subtitle": "Starts Dec 5 • Sat & Sun 1:00 PM - 3:00 PM • Bank Reconciliation, Power Query & Dynamic Reporting • 200,000 MMK",
+    "Image_Name": "courses/progress.webp",
+    "Action_Text": "သင်တန်း စုံစမ်းမည်",
+    "Action_Link": "viber://chat?number=%2B959425320949",
+    "Location": "Zoom Live + Practice Files",
+    "Order": 2,
+    "Is_Active": true
+  },
+  {
+    "Ad_ID": "AD-003",
+    "Title": "SQL for Data Exploration & Data Warehouse (57 Modules)",
+    "Subtitle": "Mon & Wed 7:30 PM - 9:30 PM • Bronze/Silver/Gold Medallion Architecture & Query Tuning • 250,000 MMK",
+    "Image_Name": "courses/SQL_1_1.webp",
+    "Action_Text": "SQL တန်းခွဲ အပ်နှံမည်",
+    "Action_Link": "viber://chat?number=%2B959425320949",
+    "Location": "Zoom Live + Full Code",
+    "Order": 3,
+    "Is_Active": true
+  },
+  {
+    "Ad_ID": "AD-004",
+    "Title": "Excel For Business Management (Video Class)",
+    "Subtitle": "Self-Paced Recorded Video Class • 6 Core Modules • Special Promo: 50,000 MMK (Reg: 100,000)",
+    "Image_Name": "courses/excel-1.webp",
+    "Action_Text": "Video Class ဝယ်ယူမည်",
+    "Action_Link": "viber://chat?number=%2B959425320949",
+    "Location": "Instant Access (Lifetime)",
+    "Order": 4,
+    "Is_Active": true
+  },
+  {
+    "Ad_ID": "AD-005",
+    "Title": "Corporate Data Strategy & Custom Dashboard Consulting",
+    "Subtitle": "Financial Reconciliation, PAR Management & Automated Executive Dashboards for Organizations",
+    "Image_Name": "courses/PBI_5.4.webp",
+    "Action_Text": "Consulting ဆွေးနွေးမည်",
+    "Action_Link": "viber://chat?number=%2B959425320949",
+    "Location": "Yangon / Remote",
+    "Order": 5,
     "Is_Active": true
   }
 ]
