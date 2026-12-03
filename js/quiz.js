@@ -314,6 +314,16 @@ async function submitQuiz() {
 
     const percentage = maxPossibleScore > 0 ? Math.round((score / maxPossibleScore) * 100) : 0;
     const status = percentage >= 70 ? 'Pass' : 'Fail';
+
+    try {
+        const isPl300 = String(currentTestName || '').includes('PL-300');
+        const overallKey = isPl300 ? 'tis_best_pl300_mock' : 'tis_best_excel_quiz';
+        const perTestKey = `${overallKey}_${currentTestNo}`;
+        const prevOverall = parseInt(localStorage.getItem(overallKey) || '0', 10) || 0;
+        const prevPerTest = parseInt(localStorage.getItem(perTestKey) || '0', 10) || 0;
+        if (percentage > prevOverall) localStorage.setItem(overallKey, String(percentage));
+        if (percentage > prevPerTest) localStorage.setItem(perTestKey, String(percentage));
+    } catch (_) {}
     
     let takenM = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
     let takenS = (secondsElapsed % 60).toString().padStart(2, '0');

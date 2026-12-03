@@ -107,6 +107,7 @@ const TAB_MAP = {
 
 let currentPage = "about";
 let currentDataset = [];
+let currentCategoryFilter = "All";
 let interviewDataset = [];
 let interviewLevelFilter = "All";
 let interviewTopicFilter = "All";
@@ -188,6 +189,7 @@ function syncAuthNavbar() {
 async function loadPage(pageName, updateHash = true) {
   if (!VALID_PAGES.includes(pageName)) pageName = "about";
   currentPage = pageName;
+  currentCategoryFilter = "All";
 
   if (updateHash && window.location.hash !== `#${pageName}`) {
     history.pushState(null, "", `#${pageName}`);
@@ -328,8 +330,11 @@ function renderAboutOverview(container) {
 
           <button type="button" onclick="loadPage('mock_excel')" class="kpi-card p-5 text-left flex items-start gap-3.5 group">
             <div class="w-10 h-10 rounded-xl bg-[#2F80ED]/20 border border-[#38BDF8]/40 text-[#38BDF8] flex items-center justify-center text-lg shrink-0">🎯</div>
-            <div>
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">100 Questions</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">100 Questions</span>
+                ${localStorage.getItem('tis_best_excel_quiz') ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-400 tabular-nums">🏆 Best: ${escapeHtml(localStorage.getItem('tis_best_excel_quiz'))}%</span>` : ""}
+              </div>
               <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Excel Skills စစ်ဆေးမယ်</h5>
               <p class="text-xs text-[#94A3B8] mt-1">Level 1 မှ 5 အထိ လက်တွေ့ စစ်ဆေးခြင်း</p>
             </div>
@@ -337,8 +342,11 @@ function renderAboutOverview(container) {
 
           <button type="button" onclick="loadPage('mock_pl300')" class="kpi-card p-5 text-left flex items-start gap-3.5 group sm:col-span-2 lg:col-span-2">
             <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 flex items-center justify-center text-lg shrink-0">🏆</div>
-            <div>
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">145 Questions • Microsoft Certification</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">145 Questions • Microsoft Certification</span>
+                ${localStorage.getItem('tis_best_pl300_mock') ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-400 tabular-nums">🏆 Best: ${escapeHtml(localStorage.getItem('tis_best_pl300_mock'))}%</span>` : ""}
+              </div>
               <h5 class="text-sm font-bold text-[#F8FAFC] group-hover:text-[#38BDF8] transition mt-0.5">Power BI Analysis Skills စစ်ဆေးမယ် (PL-300 Mock Test ၅ စုံ)</h5>
               <p class="text-xs text-[#94A3B8] mt-1">Prepare Data, Model & DAX, Visualize, Deploy & Full Simulator စာမေးပွဲခန်း</p>
             </div>
@@ -611,11 +619,33 @@ function renderListIntoView(container, pageName, cfg, rawData) {
 
   const courseBannerHtml = COURSE_PAGES.has(pageName) ? buildCourseBannerHtml(activeItems[0]) : "";
 
+  let filterPills = [];
+  if (pageName === "qna") {
+    const cats = [...new Set(activeItems.map((it) => String(it.Category || "").trim()).filter(Boolean))];
+    if (cats.length > 1) filterPills = ["All", ...cats];
+  } else if (pageName === "projects") {
+    filterPills = ["All", "Power BI", "SQL", "Python / Web"];
+  }
+
+  const filterBarHtml = filterPills.length ? `
+    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/70">
+      <span class="text-[11px] font-semibold text-slate-400 mr-1">${pageName === "projects" ? "Tech Stack:" : "Category:"}</span>
+      ${filterPills.map((fp) => {
+        const active = currentCategoryFilter === fp;
+        return `<button type="button" data-filter="${escapeHtml(fp)}" onclick="setDynamicCategoryFilter('${escapeHtml(fp)}', '${cfg.folder}', '${cfg.tab}', '${cfg.action}')"
+                  class="dyn-filter-pill px-3 py-1 rounded-lg text-xs font-semibold border transition ${active ? 'bg-[#2F80ED] border-[#38BDF8] text-white' : 'bg-[#0B1220]/70 border-slate-800 text-slate-400 hover:text-white'}">
+                  ${escapeHtml(fp)}
+                </button>`;
+      }).join("")}
+    </div>
+  ` : "";
+
   container.innerHTML = `
     <div class="space-y-5">
       ${courseBannerHtml}
 
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#131C31] border border-slate-800/90 p-3.5 rounded-xl">
+      <div class="bg-[#131C31] border border-slate-800/90 p-3.5 rounded-xl space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="relative flex-1 max-w-md">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
@@ -631,6 +661,8 @@ function renderListIntoView(container, pageName, cfg, rawData) {
             🔄 Sync DB
           </button>
         </div>
+        </div>
+        ${filterBarHtml}
       </div>
 
       <div id="dynamicCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -670,13 +702,36 @@ async function refreshCurrentTabFromSheet(pageName) {
   renderListIntoView(view, pageName, cfg, data);
 }
 
+function setDynamicCategoryFilter(val, folder, tabName, defaultAction) {
+  currentCategoryFilter = val;
+  document.querySelectorAll(".dyn-filter-pill").forEach((b) => {
+    const active = b.dataset.filter === val;
+    b.className = `dyn-filter-pill px-3 py-1 rounded-lg text-xs font-semibold border transition ${active ? 'bg-[#2F80ED] border-[#38BDF8] text-white' : 'bg-[#0B1220]/70 border-slate-800 text-slate-400 hover:text-white'}`;
+  });
+  const q = document.getElementById("instantSearchInput")?.value || "";
+  filterCurrentGrid(q, folder, tabName, defaultAction);
+}
+
 function filterCurrentGrid(query, folder, tabName, defaultAction) {
   const q = String(query || "").trim().toLowerCase();
   const grid = document.getElementById("dynamicCardsGrid");
   const countEl = document.getElementById("visibleCount");
   if (!grid) return;
 
-  const filtered = !q ? currentDataset : currentDataset.filter((item) => {
+  const filtered = currentDataset.filter((item) => {
+    let catMatch = true;
+    if (currentCategoryFilter !== "All") {
+      if (currentPage === "projects") {
+        const tech = `${item.Tech_Stack || ""} ${item.Category || ""} ${item.Title || ""}`.toLowerCase();
+        if (currentCategoryFilter === "Power BI") catMatch = tech.includes("power bi");
+        else if (currentCategoryFilter === "SQL") catMatch = tech.includes("sql");
+        else if (currentCategoryFilter === "Python / Web") catMatch = tech.includes("python") || tech.includes("streamlit") || tech.includes("web");
+      } else {
+        catMatch = String(item.Category || "").trim().toLowerCase() === currentCategoryFilter.toLowerCase();
+      }
+    }
+    if (!catMatch) return false;
+    if (!q) return true;
     const hay = [
       item.Title, item.Subtitle, item.Summary, item.Batch_No,
       item.Category, item.Tech_Stack, item.Student_Name,
@@ -798,7 +853,7 @@ async function openHotAdsModal() {
 
     listEl.innerHTML = active.map((ad) => {
       const img = resolveMedia("courses", ad.Image_Name || "");
-      const hasImg = ad.Image_Name && ad.Image_Name !== "progress.webp";
+      const hasImg = ad.Image_Name && !String(ad.Image_Name).toLowerCase().includes("progress.webp");
       const link = ad.Action_Link || "viber://chat?number=%2B959425320949";
       const btnText = ad.Action_Text || "စုံစမ်းရန်";
       return `

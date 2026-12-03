@@ -8,7 +8,10 @@
   <meta property="og:title" content="The Insights Solution | Data, BI &amp; Excel Academy" />
   <meta property="og:description" content="Empowering Myanmar's workforce with Excel Automation, Power Query, Power BI, and SQL Analytics practical training." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="Media_Files/branding/logo1.webp" />
+  <meta property="og:url" content="https://arkarpro.github.io/tis/" />
+  <meta property="og:image" content="https://arkarpro.github.io/tis/Media_Files/branding/logo.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://arkarpro.github.io/tis/Media_Files/branding/logo.webp" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230B1220'/%3E%3Cstop offset='100%25' stop-color='%23131C31'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)' stroke='%2338BDF8' stroke-opacity='0.35' stroke-width='2'/%3E%3Crect x='14' y='34' width='8' height='16' rx='2' fill='%232F80ED'/%3E%3Crect x='28' y='24' width='8' height='26' rx='2' fill='%2338BDF8'/%3E%3Crect x='42' y='14' width='8' height='36' rx='2' fill='%23F59E0B'/%3E%3C/svg%3E" />
   <link rel="alternate icon" type="image/webp" href="Media_Files/branding/logo1.webp" />
   <link rel="apple-touch-icon" href="Media_Files/branding/logo1.webp" />
@@ -457,11 +460,14 @@
         </div>
         <div id="detailModalBody" class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line bg-[#0B1220]/60 border border-slate-800/80 rounded-xl p-4"></div>
       </div>
-      <div class="px-6 py-4 border-t border-slate-800 flex items-center justify-end gap-3 bg-[#0B1220]/40">
-        <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">ပိတ်မည်</button>
-        <a id="detailModalCta" href="viber://chat?number=%2B959425320949" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] text-white text-xs font-semibold border border-[#38BDF8]/40 transition">
-          <span>သင်တန်း အပ်နှံရန်</span>
-        </a>
+      <div class="px-6 py-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-[#0B1220]/40">
+        <button type="button" onclick="copyDetailShareLink(this)" class="px-3.5 py-2 rounded-xl bg-[#0B1220]/80 hover:bg-[#18243E] border border-slate-700 text-xs font-semibold text-slate-300 hover:text-[#38BDF8] transition">🔗 Copy Link</button>
+        <div class="flex items-center gap-3 ml-auto">
+          <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">ပိတ်မည်</button>
+          <a id="detailModalCta" href="viber://chat?number=%2B959425320949" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] text-white text-xs font-semibold border border-[#38BDF8]/40 transition">
+            <span>သင်တန်း အပ်နှံရန်</span>
+          </a>
+        </div>
       </div>
     </div>
   </div>

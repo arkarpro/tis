@@ -200,8 +200,8 @@ function createUniversalCardHtml(item, folder, tabName = "") {
   const fullContent = item.Review_Text || item.Answer_MD || item.Content_Markdown || item.Detailed_MD || item.Solution_Steps_MD || item.Syllabus_Outline_MD || "";
   const rawImg = item.Photo_Name || item.Image_Name || item.Thumbnail_URL || "";
   const imgSrc = resolveMedia(folder, rawImg);
-  const isProgressPlaceholder = String(rawImg).trim().toLowerCase() === "progress.webp";
-  const hasMedia = Boolean(imgSrc) && !isProgressPlaceholder;
+  const isProgressPlaceholder = String(rawImg).trim().toLowerCase() === "progress.webp" && tabName !== "Q&A" && tabName !== "QNA";
+  const hasMedia = Boolean(imgSrc) && !isProgressPlaceholder && tabName !== "Q&A" && tabName !== "QNA";
 
   const localLikesKey = `tis_like_${regKey}`;
   const isLiked = localStorage.getItem(localLikesKey) === "1";
@@ -421,4 +421,20 @@ function closePowerBiModal() {
   modal.classList.add("hidden");
   modal.classList.remove("flex");
   document.body.style.overflow = "";
+}
+
+
+function copyDetailShareLink(btn) {
+  const shareUrl = `https://arkarpro.github.io/tis/#${typeof currentPage !== "undefined" ? currentPage : "about"}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      const orig = btn.innerHTML;
+      btn.innerHTML = "✅ Link Copied!";
+      setTimeout(() => { btn.innerHTML = orig; }, 1800);
+    }).catch(() => {
+      prompt("Copy this link:", shareUrl);
+    });
+  } else {
+    prompt("Copy this link:", shareUrl);
+  }
 }
