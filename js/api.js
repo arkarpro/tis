@@ -40,9 +40,23 @@ const PBI_MODULE_DEMOS = {
   }
 };
 
+function getMinimalPlaceholderHtml(label = "Preview Coming Soon") {
+  return `
+    <div class="tis-media-fallback w-full h-full flex flex-col items-center justify-center gap-1.5 px-4 text-center select-none">
+      <svg class="w-8 h-8 opacity-40 text-slate-400" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="34" width="9" height="18" rx="2.5" fill="currentColor" opacity="0.6"/>
+        <rect x="27" y="22" width="9" height="30" rx="2.5" fill="currentColor" opacity="0.8"/>
+        <rect x="44" y="12" width="9" height="40" rx="2.5" fill="#38BDF8" opacity="0.75"/>
+      </svg>
+      <span class="text-[11px] font-medium tracking-wide text-slate-400/75">${escapeHtml(label)}</span>
+      <span class="text-[9px] uppercase tracking-widest text-slate-500/60">The Insights Solution</span>
+    </div>
+  `;
+}
+
 function resolveMedia(folder, filename) {
-  if (!filename || filename === "" || filename === "null" || filename === "undefined") {
-    return "Media_Files/branding/logo1.webp";
+  if (!filename || filename === "" || filename === "null" || filename === "undefined" || String(filename).trim().toLowerCase() === "progress.webp") {
+    return "";
   }
   let cleanName = String(filename).trim();
   if (cleanName.startsWith("http://") || cleanName.startsWith("https://") || cleanName.startsWith("data:")) {
@@ -186,7 +200,8 @@ function createUniversalCardHtml(item, folder, tabName = "") {
   const fullContent = item.Review_Text || item.Answer_MD || item.Content_Markdown || item.Detailed_MD || item.Solution_Steps_MD || item.Syllabus_Outline_MD || "";
   const rawImg = item.Photo_Name || item.Image_Name || item.Thumbnail_URL || "";
   const imgSrc = resolveMedia(folder, rawImg);
-  const hasMedia = rawImg && rawImg !== "progress.webp" && rawImg !== "progress.webp";
+  const isProgressPlaceholder = String(rawImg).trim().toLowerCase() === "progress.webp";
+  const hasMedia = Boolean(imgSrc) && !isProgressPlaceholder;
 
   const localLikesKey = `tis_like_${regKey}`;
   const isLiked = localStorage.getItem(localLikesKey) === "1";
@@ -204,8 +219,16 @@ function createUniversalCardHtml(item, folder, tabName = "") {
         ${hasMedia ? `
           <div class="relative w-full aspect-video bg-[#0B1220] border-b border-slate-800/80 overflow-hidden cursor-pointer media-frame" onclick="openDetailModal('${escapeHtml(regKey)}')">
             <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(title)}" loading="lazy"
-                 onerror="this.src='Media_Files/branding/logo1.webp'"
+                 onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');"
                  class="w-full h-full object-contain group-hover:scale-[1.02] transition duration-300" />
+            <div class="hidden w-full h-full">${getMinimalPlaceholderHtml("Preview Coming Soon")}</div>
+            <span class="absolute top-3 right-3 text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#0B1220]/85 border border-[#38BDF8]/30 text-[#38BDF8] backdrop-blur-sm">
+              ${escapeHtml(badge)}
+            </span>
+          </div>
+        ` : (isProgressPlaceholder ? `
+          <div class="relative w-full aspect-video bg-[#0B1220] border-b border-slate-800/80 overflow-hidden cursor-pointer media-frame" onclick="openDetailModal('${escapeHtml(regKey)}')">
+            ${getMinimalPlaceholderHtml("Content Updating...")}
             <span class="absolute top-3 right-3 text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#0B1220]/85 border border-[#38BDF8]/30 text-[#38BDF8] backdrop-blur-sm">
               ${escapeHtml(badge)}
             </span>
@@ -217,7 +240,7 @@ function createUniversalCardHtml(item, folder, tabName = "") {
             </span>
             ${item.Duration ? `<span class="text-[11px] text-slate-400 tabular-nums">${escapeHtml(item.Duration)}</span>` : ""}
           </div>
-        `}
+        `)}
 
         <div class="p-5">
           <h4 class="text-base font-bold text-[#F8FAFC] leading-snug mb-2 group-hover:text-[#38BDF8] transition cursor-pointer" onclick="openDetailModal('${escapeHtml(regKey)}')">
@@ -300,7 +323,8 @@ function openDetailModal(regKey) {
   const subtitle = item.Subtitle || item.Summary || item.Problem_Statement || (item.Role_Company ? `${item.Role_Company} (${item.Course_Taken || ""})` : "");
   const bodyText = item.Syllabus_Outline_MD || item.Solution_Steps_MD || item.Detailed_MD || item.Content_Markdown || item.Review_Text || item.Answer_MD || "";
   const rawImg = item.Photo_Name || item.Image_Name || item.Thumbnail_URL || "";
-  const hasMedia = rawImg && rawImg !== "progress.webp" && rawImg !== "progress.webp";
+  const resolvedModalImg = resolveMedia(folder, rawImg);
+  const hasMedia = Boolean(resolvedModalImg);
 
   document.getElementById("detailModalBadge").textContent = badge;
   document.getElementById("detailModalTitle").textContent = title;
@@ -310,7 +334,7 @@ function openDetailModal(regKey) {
   const imgWrap = document.getElementById("detailModalImageWrap");
   const imgEl = document.getElementById("detailModalImage");
   if (hasMedia) {
-    imgEl.src = resolveMedia(folder, rawImg);
+    imgEl.src = resolvedModalImg;
     imgWrap.classList.remove("hidden");
   } else {
     imgWrap.classList.add("hidden");

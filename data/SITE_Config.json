@@ -40,5 +40,82 @@
     "Value_Text": "The Insights Solution",
     "Value_URL": "https://www.facebook.com/insights.arkar",
     "Is_Active": true
+  },
+  {
+    "Setting_Key": "scope_course_excel_biz",
+    "Setting_Name": "Scope: Excel Biz",
+    "Value_Text": "လုပ်ငန်းခွင်သုံး Excel အခြေခံမှ လက်တွေ့အသုံးချမှုအထိ — Bank Statement ရှင်းလင်းခြင်း၊ Table Structure များ စနစ်တကျ တည်ဆောက်ခြင်းနှင့် Pivot Tables သုံး၍ Report ဆွဲနည်းများကို လုပ်ငန်းခွင်တွင် တိုက်ရိုက်အသုံးတည့်စေမည့် Video Class ဖြင့် အချိန်မရွေး လေ့လာနိုင်ပါသည်။",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "scope_course_data_analysis",
+    "Setting_Name": "Scope: Excel Automation",
+    "Value_Text": "နေ့စဉ် Manual အလုပ်များကို ခလုတ်တစ်ချက်နှိပ်ရုံ (One-Click Automation) ဖြင့် Raw Data စုစည်းခြင်း၊ Auto Reconciliation နှင့် Management Dashboard များ အလိုအလျောက် ထွက်လာအောင် တည်ဆောက်တတ်စေပြီး သင့် Career နှင့် လုပ်ငန်းခွင်တိုးတက်မှုအတွက် တန်ဖိုးမဖြတ်နိုင်သော အချိန်နှင့် စွမ်းဆောင်ရည်ကို Zoom Live ဖြင့် လက်တွေ့သင်ကြားပေးပါသည်။",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "scope_course_powerbi",
+    "Setting_Name": "Scope: Power BI",
+    "Value_Text": "End-to-End Business Intelligence စနစ် တည်ဆောက်နိုင်ရန် — Power Query Data Prep၊ Star Schema Modeling၊ Time Intelligence & Advanced DAX နှင့် Executive Live Dashboards (Sales, Finance, 360° Customer) များကို Basic မှ Master အထိ သင်ကြားပေးပါသည်။",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "scope_course_sql",
+    "Setting_Name": "Scope: SQL",
+    "Value_Text": "Enterprise Database နှင့် Data Warehouse ကိုင်တွယ်နိုင်ရန် — SQL Querying, Joins, CTEs, Window Functions, Query Performance Tuning နှင့် Bronze/Silver/Gold Medallion Architecture တို့ကို Module ၅၇ ခုဖြင့် စနစ်တကျ လေ့လာနိုင်ပါသည်။",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "scope_excel_hacks",
+    "Setting_Name": "Scope: 100+ Hacks",
+    "Value_Text": "လုပ်ငန်းခွင်တွင် အချိန်ကုန်သက်သာပြီး စွမ်းဆောင်ရည် တိုးတက်စေလိုသော စေတနာဖြင့် Excel Formulas, Shortcuts နှင့် Pro Tricks ၁၀၀ ကျော်ကို လက်တွေ့လေ့ကျင့်ရန် ဖိုင်များနှင့်တကွ အခမဲ့ Download ချ အသုံးပြုလေ့လာနိုင်ရန် မျှဝေပေးထားပါသည်။",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "scope_mock_excel",
+    "Setting_Name": "Scope: Excel Quiz",
+    "Value_Text": "မိမိ၏ Excel ကျွမ်းကျင်မှုအဆင့် (Level 1 မှ 5 အထိ) ကို မေးခွန်း ၁၀၀ ဖြင့် ကိုယ်တိုင်စစ်ဆေးနိုင်ရန်နှင့် အောင်မြင်ပါက TIS Digital Certificate ရယူကာ Career အတွက် အထောက်အကူပြုစေရန် အခမဲ့ စီစဉ်ပေးထားပါသည်။",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "scope_mock_pl300",
+    "Setting_Name": "Scope: PL-300 Mock",
+    "Value_Text": "Microsoft Power BI Data Analyst (PL-300) စာမေးပွဲအတွက် ကြိုတင်ပြင်ဆင်ရာတွင် အထောက်အကူဖြစ်စေရန် Prepare Data, Model, DAX, Visualize နှင့် Deploy အပိုင်းများကို Mock Test ၅ စုံ (မေးခွန်း ၁၄၅ ခု) ဖြင့် အခမဲ့ လေ့ကျင့်နိုင်ပါသည်။",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "scope_projects",
+    "Setting_Name": "Scope: Projects",
+    "Value_Text": "TIS သင်တန်းများတွင် သင်ကြားရင်း လက်တွေ့တည်ဆောက် အသုံးပြုထားသော Power BI Live Dashboards, SQL Data Warehouse, Python EDA နှင့် Streamlit Web App Project များကို ကိုယ်တိုင် နှိပ်ကြည့်စမ်းသပ် လေ့လာနိုင်ပါသည်။",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "scope_review",
+    "Setting_Name": "Scope: Reviews",
+    "Value_Text": "TIS သင်တန်းသား/သူ ၁,၅၀၀+ ကျော်ထဲမှ လုပ်ငန်းခွင်အသုံးချမှု အတွေ့အကြုံများနှင့် စစ်မှန်သော သုံးသပ်ချက် (Testimonials) များကို ဖတ်ရှုလေ့လာနိုင်ပါသည်။",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "scope_qna",
+    "Setting_Name": "Scope: Q&A",
+    "Value_Text": "လုပ်ငန်းခွင် Data အခက်အခဲများကို အတူတကွ ဖြေရှင်းနိုင်စေရန် Excel, Power BI နှင့် SQL ဆိုင်ရာ အမေးများသော မေးခွန်းများနှင့် လက်တွေ့ဖြေရှင်းနည်းများကို အခမဲ့ စုစည်းမျှဝေပေးထားပါသည်။",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
+    "Setting_Key": "scope_interview",
+    "Setting_Name": "Scope: Interview",
+    "Value_Text": "Data Analyst, BI Developer နှင့် Reporting Specialist အလုပ်အင်တာဗျူးများတွင် ယုံကြည်မှုရှိရှိ ဖြေဆိုနိုင်စေရန် Junior မှ Senior အဆင့်အထိ Technical Question များနှင့် ဖြေဆိုနည်းများကို အခမဲ့ လေ့လာနိုင်ပါသည်။",
+    "Value_URL": "",
+    "Is_Active": true
   }
 ]

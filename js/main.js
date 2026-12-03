@@ -34,42 +34,42 @@ const PAGE_META = {
   course_excel_biz: {
     tag: "Video Class",
     heading: "Excel For Business Management",
-    subtitle: "စီးပွားရေးလုပ်ငန်းမရှိမဖြစ် လက်တွေ့ သင်ကြားစနစ် — Bank Statements, Payroll, Inventory & Dynamic Reporting."
+    subtitle: "လုပ်ငန်းခွင်သုံး Excel အခြေခံမှ လက်တွေ့အသုံးချမှုအထိ — Bank Statement ရှင်းလင်းခြင်း၊ Table Structure များ စနစ်တကျ တည်ဆောက်ခြင်းနှင့် Pivot Tables သုံး၍ Report ဆွဲနည်းများကို လုပ်ငန်းခွင်တွင် တိုက်ရိုက်အသုံးတည့်စေမည့် Video Class ဖြင့် အချိန်မရွေး လေ့လာနိုင်ပါသည်။"
   },
   course_data_analysis: {
     tag: "Live Zoom Class",
     heading: "Data Analysis Full Package in Excel",
-    subtitle: "Excel Master Level Automation Full Package — Power Query, Data Modeling, Pivot Automation & Financial Reconciliation."
+    subtitle: "နေ့စဉ် Manual အလုပ်များကို ခလုတ်တစ်ချက်နှိပ်ရုံ (One-Click Automation) ဖြင့် Raw Data စုစည်းခြင်း၊ Auto Reconciliation နှင့် Management Dashboard များ အလိုအလျောက် ထွက်လာအောင် တည်ဆောက်တတ်စေပြီး သင့် Career နှင့် လုပ်ငန်းခွင်တိုးတက်မှုအတွက် တန်ဖိုးမဖြတ်နိုင်သော အချိန်နှင့် စွမ်းဆောင်ရည်ကို Zoom Live ဖြင့် လက်တွေ့သင်ကြားပေးပါသည်။"
   },
   course_powerbi: {
     tag: "Master Class • 22 Modules",
     heading: "Power BI Basic to Master",
-    subtitle: "Basic မှ Master Level Automated Dashboard တည်ဆောက်သင်တန်း — Power Query, Galaxy Schema, DAX & Enterprise Portals."
+    subtitle: "End-to-End Business Intelligence စနစ် တည်ဆောက်နိုင်ရန် — Power Query Data Prep၊ Star Schema Modeling၊ Time Intelligence & Advanced DAX နှင့် Executive Live Dashboards (Sales, Finance, 360° Customer) များကို Basic မှ Master အထိ သင်ကြားပေးပါသည်။"
   },
   course_sql: {
     tag: "Database & Analytics • 57 Modules",
     heading: "SQL for Data Exploration & Data Warehouse",
-    subtitle: "Relational Database နှင့် SQL Queries များဖြင့် Enterprise Data Warehouse & Business Analytics စနစ် တည်ဆောက်ခြင်း။"
+    subtitle: "Enterprise Database နှင့် Data Warehouse ကိုင်တွယ်နိုင်ရန် — SQL Querying, Joins, CTEs, Window Functions, Query Performance Tuning နှင့် Bronze/Silver/Gold Medallion Architecture တို့ကို Module ၅၇ ခုဖြင့် စနစ်တကျ လေ့လာနိုင်ပါသည်။"
   },
   excel_hacks: {
     tag: "Free Resource • 100+ Tips",
     heading: "Excel 100+ Hacks & Formulas",
-    subtitle: "လုပ်ငန်းခွင်သုံး လက်တွေ့ အသုံးဝင်ဆုံး Excel Hacks & Formula Tips များကို အခမဲ့ လေ့လာပါ။"
+    subtitle: "လုပ်ငန်းခွင်တွင် အချိန်ကုန်သက်သာပြီး စွမ်းဆောင်ရည် တိုးတက်စေလိုသော စေတနာဖြင့် Excel Formulas, Shortcuts နှင့် Pro Tricks ၁၀၀ ကျော်ကို လက်တွေ့လေ့ကျင့်ရန် ဖိုင်များနှင့်တကွ အခမဲ့ Download ချ အသုံးပြုလေ့လာနိုင်ရန် မျှဝေပေးထားပါသည်။"
   },
   mock_excel: {
     tag: "Skills Evaluation • 100 Questions",
     heading: "Excel Skills စစ်ဆေးမယ်",
-    subtitle: "Level 1 (Elementary) မှ Level 5 (Professional Master) အထိ မိမိ၏ Excel စွမ်းရည်ကို လက်တွေ့ စစ်ဆေးပါ။"
+    subtitle: "မိမိ၏ Excel ကျွမ်းကျင်မှုအဆင့် (Level 1 မှ 5 အထိ) ကို မေးခွန်း ၁၀၀ ဖြင့် ကိုယ်တိုင်စစ်ဆေးနိုင်ရန်နှင့် အောင်မြင်ပါက TIS Digital Certificate ရယူကာ Career အတွက် အထောက်အကူပြုစေရန် အခမဲ့ စီစဉ်ပေးထားပါသည်။"
   },
   mock_pl300: {
     tag: "Certification Simulator • 145 Questions",
     heading: "Power BI Analysis Skills (PL-300 Mock)",
-    subtitle: "Microsoft Certified: Power BI Data Analyst (PL-300) Domain များအတိုင်း စာမေးပွဲပုံစံ ၅ စုံ ဖြေဆိုစစ်ဆေးပါ။"
+    subtitle: "Microsoft Power BI Data Analyst (PL-300) စာမေးပွဲအတွက် ကြိုတင်ပြင်ဆင်ရာတွင် အထောက်အကူဖြစ်စေရန် Prepare Data, Model, DAX, Visualize နှင့် Deploy အပိုင်းများကို Mock Test ၅ စုံ (မေးခွန်း ၁၄၅ ခု) ဖြင့် အခမဲ့ လေ့ကျင့်နိုင်ပါသည်။"
   },
   projects: {
     tag: "Portfolio & Case Studies",
     heading: "Featured Live Data Projects",
-    subtitle: "လက်တွေ့ တည်ဆောက်ထားသော Interactive Web Applications များနှင့် Executive Dashboards များ။"
+    subtitle: "TIS သင်တန်းများတွင် သင်ကြားရင်း လက်တွေ့တည်ဆောက် အသုံးပြုထားသော Power BI Live Dashboards, SQL Data Warehouse, Python EDA နှင့် Streamlit Web App Project များကို ကိုယ်တိုင် နှိပ်ကြည့်စမ်းသပ် လေ့လာနိုင်ပါသည်။"
   },
   articles: {
     tag: "Knowledge Hub",
@@ -79,17 +79,17 @@ const PAGE_META = {
   review: {
     tag: "Student Testimonials • 60+ Reviews",
     heading: "Student Reviews & Feedback",
-    subtitle: "သင်တန်းသား/သူများ၏ ရင်ဖွင့်သုံးသပ်ချက်များနှင့် လုပ်ငန်းခွင် အောင်မြင်မှုများ။"
+    subtitle: "TIS သင်တန်းသား/သူ ၁,၅၀၀+ ကျော်ထဲမှ လုပ်ငန်းခွင်အသုံးချမှု အတွေ့အကြုံများနှင့် စစ်မှန်သော သုံးသပ်ချက် (Testimonials) များကို ဖတ်ရှုလေ့လာနိုင်ပါသည်။"
   },
   qna: {
     tag: "Help & FAQ",
     heading: "Frequently Asked Questions",
-    subtitle: "သင်တန်းတက်ရောက်မှုနှင့် ပတ်သက်၍ အမေးများသော မေးခွန်းများနှင့် အဖြေများ။"
+    subtitle: "လုပ်ငန်းခွင် Data အခက်အခဲများကို အတူတကွ ဖြေရှင်းနိုင်စေရန် Excel, Power BI နှင့် SQL ဆိုင်ရာ အမေးများသော မေးခွန်းများနှင့် လက်တွေ့ဖြေရှင်းနည်းများကို အခမဲ့ စုစည်းမျှဝေပေးထားပါသည်။"
   },
   interview: {
     tag: "Career Prep • Interview Q&A",
     heading: "Data & BI Workplace Interview Questions",
-    subtitle: "Junior မှ Senior Level အထိ လုပ်ငန်းခွင် အင်တာဗျူး မေးခွန်းများနှင့် စံပြအဖြေများကို Level အလိုက် လေ့လာပါ။"
+    subtitle: "Data Analyst, BI Developer နှင့် Reporting Specialist အလုပ်အင်တာဗျူးများတွင် ယုံကြည်မှုရှိရှိ ဖြေဆိုနိုင်စေရန် Junior မှ Senior အဆင့်အထိ Technical Question များနှင့် ဖြေဆိုနည်းများကို အခမဲ့ လေ့လာနိုင်ပါသည်။"
   }
 };
 
@@ -111,9 +111,29 @@ let interviewDataset = [];
 let interviewLevelFilter = "All";
 let interviewTopicFilter = "All";
 
+function applySiteConfigScopes(rows) {
+  if (!Array.isArray(rows)) return;
+  rows.forEach((row) => {
+    const active = row.Is_Active === true || String(row.Is_Active).toUpperCase() === "TRUE";
+    if (!active) return;
+    const key = String(row.Setting_Key || "").trim();
+    if (key.startsWith("scope_") && row.Value_Text) {
+      const pageKey = key.replace("scope_", "");
+      if (PAGE_META[pageKey]) {
+        PAGE_META[pageKey].subtitle = String(row.Value_Text).trim();
+        if (currentPage === pageKey) {
+          const subEl = document.getElementById("moduleSubtitle");
+          if (subEl) subEl.textContent = PAGE_META[pageKey].subtitle;
+        }
+      }
+    }
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initTheme();
   syncAuthNavbar();
+  fetchTabData("SITE_Config", false, applySiteConfigScopes).then(applySiteConfigScopes).catch(() => {});
   const initialHash = window.location.hash.replace("#", "").trim();
   const target = VALID_PAGES.includes(initialHash) ? initialHash : "about";
   loadPage(target, false);
@@ -785,7 +805,8 @@ async function openHotAdsModal() {
         <div class="kpi-card p-4 flex flex-col sm:flex-row gap-4 items-start">
           ${hasImg ? `
             <div class="w-full sm:w-40 aspect-video rounded-xl overflow-hidden bg-[#0B1220] border border-slate-800 shrink-0 media-frame">
-              <img src="${escapeHtml(img)}" alt="${escapeHtml(ad.Title)}" onerror="this.src='Media_Files/branding/logo1.webp'" class="w-full h-full object-contain" />
+              <img src="${escapeHtml(img)}" alt="${escapeHtml(ad.Title)}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-contain" />
+              <div class="hidden w-full h-full">${getMinimalPlaceholderHtml("Preview Coming Soon")}</div>
             </div>
           ` : ""}
           <div class="flex-1 min-w-0 space-y-2">
