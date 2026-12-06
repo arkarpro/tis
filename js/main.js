@@ -561,7 +561,7 @@ async function refreshInterviewFromSheet() {
 // =========================================================================
 // 📚 COURSE & DYNAMIC TAB RENDERERS
 // =========================================================================
-function buildCourseBannerHtml(firstItem) {
+function buildCourseBannerHtml(firstItem, pageName = "") {
   if (!firstItem) return "";
   const promoFee = formatMMK(firstItem.Promo_Fee_MMK);
   const regFee = formatMMK(firstItem.Regular_Fee_MMK);
@@ -596,11 +596,27 @@ function buildCourseBannerHtml(firstItem) {
         ` : ""}
       </div>
 
-      <a href="${escapeHtml(formLink)}" ${formLink.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}
-         class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white text-xs sm:text-sm font-bold border border-[#38BDF8]/50 shadow-lg shadow-[#2F80ED]/25 transition shrink-0">
-        <span>💬 ${escapeHtml(btnText)}</span>
-        <span>➔</span>
-      </a>
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        ${pageName === "course_data_analysis" ? `
+          <a href="slides/dae_slide.html" target="_blank" rel="noopener"
+             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1220]/80 hover:bg-[#18243E] text-[#38BDF8] text-xs sm:text-sm font-bold border border-[#38BDF8]/40 hover:border-[#38BDF8] transition shrink-0">
+            <span>🔄 Interactive Automation Workflow</span>
+            <span>↗</span>
+          </a>
+        ` : ""}
+        ${pageName === "course_powerbi" ? `
+          <a href="slides/pbi_slide.html" target="_blank" rel="noopener"
+             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1220]/80 hover:bg-[#18243E] text-amber-400 text-xs sm:text-sm font-bold border border-amber-400/40 hover:border-amber-400 transition shrink-0">
+            <span>📊 Interactive Power BI Workflow</span>
+            <span>↗</span>
+          </a>
+        ` : ""}
+        <a href="${escapeHtml(formLink)}" ${formLink.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}
+           class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white text-xs sm:text-sm font-bold border border-[#38BDF8]/50 shadow-lg shadow-[#2F80ED]/25 transition shrink-0">
+          <span>💬 ${escapeHtml(btnText)}</span>
+          <span>➔</span>
+        </a>
+      </div>
     </div>
   `;
 }
@@ -617,7 +633,7 @@ function renderListIntoView(container, pageName, cfg, rawData) {
     return;
   }
 
-  const courseBannerHtml = COURSE_PAGES.has(pageName) ? buildCourseBannerHtml(activeItems[0]) : "";
+  const courseBannerHtml = COURSE_PAGES.has(pageName) ? buildCourseBannerHtml(activeItems[0], pageName) : "";
 
   let filterPills = [];
   if (pageName === "qna") {
@@ -654,8 +670,14 @@ function renderListIntoView(container, pageName, cfg, rawData) {
                  placeholder="ခေါင်းစဉ် သို့မဟုတ် Keyword ဖြင့် ချက်ချင်းရှာဖွေပါ..."
                  class="w-full pl-10 pr-4 py-2 rounded-lg bg-[#0B1220] border border-slate-700/80 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#38BDF8] transition" />
         </div>
-        <div class="flex items-center gap-3 text-xs text-slate-400 tabular-nums px-1">
+        <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-400 tabular-nums px-1">
           <span>Showing <strong id="visibleCount" class="text-[#38BDF8]">${activeItems.length}</strong> of ${activeItems.length} items</span>
+          ${(pageName === "course_data_analysis" || pageName === "course_powerbi" || pageName === "excel_hacks") ? `
+            <a href="slides/onedrive_dataset_guide.html" target="_blank" rel="noopener" title="OneDrive Dataset Download & Shortcut Guide"
+               class="px-2.5 py-1 rounded-lg bg-[#0D9488]/15 border border-[#0D9488]/40 hover:border-[#0D9488] text-[11px] font-semibold text-[#0D9488] hover:text-white hover:bg-[#0D9488] transition">
+              📂 OneDrive Dataset Guide ↗
+            </a>
+          ` : ""}
           <button type="button" onclick="refreshCurrentTabFromSheet('${pageName}')" title="Sync latest from Google Sheet"
                   class="px-2.5 py-1 rounded-lg bg-[#0B1220] border border-slate-700 hover:border-[#38BDF8] text-[11px] text-slate-300 hover:text-white transition">
             🔄 Sync DB

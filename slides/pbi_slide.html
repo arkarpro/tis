@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power BI Enterprise Analytics (Data to Web Service & Mobile App) — TIS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-navy: #0B1220;
+      --pbi-gold: #F2C811;
+      --pbi-amber: #F59E0B;
+      --elec-cyan: #38BDF8;
+      --neon-green: #00E676;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-navy);
+      color: #F8FAFC;
+      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Animated Tech Grid Background with Power BI Gold + Cyan Ambient Glow */
+    .tech-grid-bg {
+      background-color: #0B1220;
+      background-image:
+        radial-gradient(circle at 16% 24%, rgba(242, 200, 17, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 84% 76%, rgba(56, 189, 248, 0.13) 0%, transparent 45%),
+        linear-gradient(rgba(242, 200, 17, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      animation: gridShift 42s linear infinite;
+    }
+
+    @keyframes gridShift {
+      0% { background-position: 0 0, 0 0, 0 0, 0 0; }
+      100% { background-position: 0 0, 0 0, 44px 44px, 44px 44px; }
+    }
+
+    /* Glassmorphic n8n Node Card */
+    .n8n-node {
+      background: linear-gradient(145deg, rgba(22, 33, 58, 0.94), rgba(13, 20, 36, 0.96));
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(242, 200, 17, 0.25);
+      box-shadow:
+        0 14px 34px -8px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+    }
+
+    .n8n-node.node-hidden {
+      opacity: 0;
+      transform: translateY(22px) scale(0.92);
+      pointer-events: none;
+    }
+
+    .n8n-node.node-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .n8n-node:hover {
+      border-color: var(--pbi-gold);
+      transform: translateY(-4px) scale(1.02);
+      box-shadow:
+        0 20px 42px -10px rgba(242, 200, 17, 0.24),
+        0 0 22px rgba(56, 189, 248, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .n8n-node.node-active-focus {
+      border-color: var(--pbi-gold);
+      box-shadow:
+        0 0 0 2px rgba(242, 200, 17, 0.26),
+        0 20px 44px -8px rgba(242, 200, 17, 0.25);
+    }
+
+    /* n8n Input/Output Ports */
+    .n8n-port {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #0F172A;
+      border: 2.5px solid #F2C811;
+      box-shadow: 0 0 10px rgba(242, 200, 17, 0.75);
+      transition: all 0.25s ease;
+    }
+
+    .n8n-output-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #F59E0B, #F2C811);
+      color: #06101D;
+      font-weight: 800;
+      border: 2px solid #0B1220;
+      box-shadow: 0 0 14px rgba(242, 200, 17, 0.85);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: pulsePortGold 2s infinite;
+    }
+
+    .n8n-output-btn:hover {
+      transform: scale(1.22);
+      box-shadow: 0 0 22px rgba(242, 200, 17, 1);
+    }
+
+    .n8n-output-btn.connected {
+      background: linear-gradient(135deg, #0EA5E9, #00E676);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+      animation: none;
+    }
+
+    @keyframes pulsePortGold {
+      0%, 100% { box-shadow: 0 0 10px rgba(242, 200, 17, 0.65); }
+      50% { box-shadow: 0 0 22px rgba(242, 200, 17, 1), 0 0 30px rgba(56, 189, 248, 0.45); }
+    }
+
+    /* Dual Responsive Layout: Vertical (< 960px) vs 6-Col Staggered Horizontal (>= 960px) */
+    .workflow-stage-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 64px;
+      padding: 12px 4px 28px;
+      width: 100%;
+    }
+
+    .workflow-stage-layout .n8n-node {
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .port-in {
+      position: absolute;
+      left: 50%;
+      top: -8px;
+      transform: translateX(-50%);
+    }
+
+    .port-out {
+      position: absolute;
+      left: 50%;
+      bottom: -14px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (min-width: 960px) {
+      .workflow-stage-layout {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 24px;
+        align-items: start;
+        min-width: 1320px;
+        max-width: 1560px;
+        height: 560px;
+        padding: 0 4px;
+      }
+
+      .workflow-stage-layout .n8n-node {
+        max-width: none;
+      }
+
+      .node-row-top { margin-top: 24px; }
+      .node-row-bottom { margin-top: 230px; }
+      .node-row-bottom-lg { margin-top: 214px; }
+
+      .port-in {
+        left: -8px;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+
+      .port-out {
+        left: auto;
+        right: -14px;
+        bottom: auto;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+    }
+
+    /* SVG Connector Wire Animations */
+    .wire-base {
+      fill: none;
+      stroke: rgba(242, 200, 17, 0.14);
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+
+    .wire-active {
+      fill: none;
+      stroke: url(#pbiWireGrad);
+      stroke-width: 3.2;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 6px rgba(242, 200, 17, 0.6));
+      transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wire-flow-dash {
+      fill: none;
+      stroke: #FEF08A;
+      stroke-width: 2;
+      stroke-dasharray: 6 14;
+      stroke-linecap: round;
+      opacity: 0;
+      transition: opacity 0.4s ease 0.5s;
+      animation: dashFlow 1.4s linear infinite;
+    }
+
+    .wire-flow-dash.visible {
+      opacity: 0.9;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -20; }
+    }
+
+    /* Icon Micro-Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    @keyframes spinGearSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinGearReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .gear-cw {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: spinGearSlow 9s linear infinite;
+    }
+    .gear-ccw {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: spinGearReverse 7s linear infinite;
+    }
+
+    /* Modal Backdrop & Entrance */
+    .modal-backdrop {
+      background: rgba(5, 9, 18, 0.8);
+      backdrop-filter: blur(10px);
+      transition: opacity 0.28s ease;
+    }
+    .modal-panel {
+      background: linear-gradient(160deg, rgba(19, 29, 52, 0.97), rgba(10, 16, 30, 0.98));
+      border: 1.5px solid rgba(242, 200, 17, 0.38);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 42px rgba(242, 200, 17, 0.16);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+  </style>
+</head>
+<body class="tech-grid-bg flex flex-col justify-between min-h-screen">
+
+  <!-- TOP PRESENTATION HEADER -->
+  <header class="w-full px-4 sm:px-8 pt-4 pb-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 z-20">
+    <div class="flex items-center gap-3.5">
+      <!-- Power BI Bar Emblem -->
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#F2C811] via-[#F59E0B] to-[#38BDF8] p-[1.5px] shadow-lg shadow-amber-500/20 shrink-0">
+        <div class="w-full h-full bg-[#0B1220] rounded-[10px] flex items-center justify-center">
+          <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+            <rect x="6" y="17" width="5" height="9" rx="1.5" fill="#FDE047"/>
+            <rect x="13.5" y="12" width="5" height="14" rx="1.5" fill="#F2C811"/>
+            <rect x="21" y="6" width="5" height="20" rx="1.5" fill="#F59E0B"/>
+          </svg>
+        </div>
+      </div>
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 text-[11px] font-mono-code font-bold tracking-wider uppercase rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/35">
+            The Insights Solution (TIS)
+          </span>
+          <span class="px-2.5 py-0.5 text-[11px] font-mono-code font-semibold rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
+            Enterprise Power BI Ecosystem
+          </span>
+        </div>
+        <h1 class="text-lg sm:text-2xl lg:text-[26px] font-extrabold tracking-tight bg-gradient-to-r from-white via-amber-100 to-[#F2C811] bg-clip-text text-transparent mt-0.5">
+          Power BI Enterprise Analytics <span class="text-sky-400 font-bold">(Data to Web Service & Mobile App)</span>
+        </h1>
+      </div>
+    </div>
+
+    <!-- Right Header Controls: Course Outline Link & Presentation Hint -->
+    <div class="flex flex-wrap items-center gap-2.5 self-start lg:self-center">
+      <a href="https://arkarpro.github.io/tis/#course_powerbi" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 shadow-sm shadow-amber-500/10 transition">
+        <span>📊</span>
+        <span>course outline အသေးစိတ်ကြည့်ရန်</span>
+        <span class="font-mono-code">↗</span>
+      </a>
+      <div class="flex items-center gap-2 text-xs text-slate-300 bg-slate-900/75 border border-slate-700/70 px-3.5 py-2 rounded-xl backdrop-blur-md">
+        <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span>Node ကိုနှိပ်၍ ရှင်းလင်းချက်ကြည့်ပါ • <strong class="text-amber-300 font-mono-code">+</strong> သို့မဟုတ် <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-[11px] font-mono-code">Space / →</kbd> နှိပ်၍ ချိတ်ဆက်ပါ</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN INTERACTIVE N8N WORKFLOW STAGE -->
+  <main class="relative flex-1 w-full flex items-start lg:items-center justify-center px-4 sm:px-8 py-4 overflow-x-auto">
+    <div id="workflow-stage" class="workflow-stage-layout relative">
+
+      <!-- SVG LAYER FOR N8N CURVED RELATIONSHIP WIRES (Desktop Horizontal & Mobile Vertical) -->
+      <svg id="wires-svg" class="block absolute inset-0 w-full h-full pointer-events-none z-0">
+        <defs>
+          <linearGradient id="pbiWireGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#F59E0B" />
+            <stop offset="50%" stop-color="#F2C811" />
+            <stop offset="100%" stop-color="#38BDF8" />
+          </linearGradient>
+          <radialGradient id="packetGlowGold">
+            <stop offset="0%" stop-color="#FFFFFF" />
+            <stop offset="45%" stop-color="#F2C811" />
+            <stop offset="100%" stop-color="rgba(242,200,17,0)" />
+          </radialGradient>
+        </defs>
+        <g id="wires-group"></g>
+        <g id="packets-group"></g>
+      </svg>
+
+      <!-- NODE 1: MULTI-SOURCE DATA (Cloud, SQL, Excel & APIs — Top Row, Col 1) -->
+      <div id="node-1" data-step="1"
+           class="n8n-node node-visible node-row-top relative rounded-2xl p-4 cursor-pointer z-10 group"
+           onclick="openNodeModal(1)">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-400/30">
+            01 • SOURCES
+          </span>
+          <span class="text-[10px] font-mono-code text-amber-300 font-semibold">100+ Connectors</span>
+        </div>
+
+        <div class="h-24 w-full rounded-xl bg-[#09101E]/90 border border-sky-500/20 flex items-center justify-center relative overflow-hidden mb-3">
+          <svg class="w-40 h-22 animate-float" viewBox="0 0 180 96" fill="none">
+            <g transform="translate(14, 14)">
+              <rect width="26" height="30" rx="4" fill="#064E3B" stroke="#00E676" stroke-width="1.4"/>
+              <text x="13" y="19" text-anchor="middle" fill="#00E676" font-size="7" font-family="JetBrains Mono" font-weight="bold">XLSX</text>
+            </g>
+            <g transform="translate(140, 14)">
+              <rect width="26" height="30" rx="4" fill="#1E1B4B" stroke="#818CF8" stroke-width="1.4"/>
+              <text x="13" y="19" text-anchor="middle" fill="#A5B4FC" font-size="7" font-family="JetBrains Mono" font-weight="bold">SQL</text>
+            </g>
+            <g transform="translate(14, 54)">
+              <rect width="26" height="28" rx="4" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.3"/>
+              <text x="13" y="17" text-anchor="middle" fill="#38BDF8" font-size="7" font-family="JetBrains Mono" font-weight="bold">API</text>
+            </g>
+            <g transform="translate(140, 54)">
+              <rect width="26" height="28" rx="4" fill="#451A03" stroke="#F2C811" stroke-width="1.3"/>
+              <text x="13" y="17" text-anchor="middle" fill="#FDE047" font-size="6.8" font-family="JetBrains Mono" font-weight="bold">ERP</text>
+            </g>
+            <path d="M40 29 L64 44 M140 29 L116 44 M40 66 L64 56 M140 66 L116 56" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.75"/>
+            <path d="M67 62H115C122.7 62 129 55.7 129 48C129 40.9 123.7 35 116.8 34.1C114.2 24.8 105.7 18 95.5 18C86.3 18 78.4 23.6 75.1 31.6C73.8 31.2 72.4 31 71 31C62.7 31 56 37.7 56 46C56 54.8 60.8 62 67 62Z"
+                  fill="rgba(56, 189, 248, 0.25)" stroke="#38BDF8" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <h2 class="text-[15px] font-bold text-white group-hover:text-sky-300 transition-colors">Cloud & Enterprise Data</h2>
+        <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">OneDrive, SQL, Excel & Web API</p>
+        <div class="mt-2.5 pt-2 border-t border-slate-700/60 flex items-center justify-between text-[11px] text-sky-300 font-medium">
+          <span>Click for details</span>
+          <span class="font-mono-code opacity-80">Connect ↗</span>
+        </div>
+
+        <button id="port-out-1" type="button" title="Connect to Power Query"
+                onclick="event.stopPropagation(); triggerNextStep(1)"
+                class="n8n-output-btn port-out z-20 text-sm">
+          +
+        </button>
+      </div>
+
+      <!-- NODE 2: POWER QUERY (ETL ROBOT — Bottom Row, Col 2) -->
+      <div id="node-2" data-step="2"
+           class="n8n-node node-hidden node-row-bottom relative rounded-2xl p-4 cursor-pointer z-10 group"
+           onclick="openNodeModal(2)">
+        <div class="n8n-port port-in"></div>
+
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            02 • ETL BOT
+          </span>
+          <span class="text-[10px] font-mono-code text-sky-300 font-semibold">M-Code Auto</span>
+        </div>
+
+        <div class="h-24 w-full rounded-xl bg-[#09101E]/90 border border-emerald-500/25 flex items-center justify-center relative overflow-hidden mb-3">
+          <svg class="w-40 h-22 animate-float" viewBox="0 0 180 96" fill="none">
+            <rect x="14" y="24" width="22" height="16" rx="2" transform="rotate(-12 14 24)" fill="#1E293B" stroke="#F87171" stroke-width="1.3"/>
+            <rect x="16" y="52" width="22" height="16" rx="2" transform="rotate(9 16 52)" fill="#1E293B" stroke="#F2C811" stroke-width="1.3"/>
+            <path d="M38 34 L64 44 M38 60 L64 52" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M116 48 L138 48" stroke="#00E676" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="90" y1="12" x2="90" y2="22" stroke="#00E676" stroke-width="2"/>
+            <circle cx="90" cy="10" r="3.5" fill="#00E676"/>
+            <rect x="64" y="22" width="52" height="48" rx="11" fill="#0F172A" stroke="#00E676" stroke-width="2"/>
+            <rect x="72" y="32" width="36" height="14" rx="7" fill="#064E3B" stroke="#38BDF8" stroke-width="1.2"/>
+            <circle cx="82" cy="39" r="3" fill="#00E676"/>
+            <circle cx="98" cy="39" r="3" fill="#00E676"/>
+            <rect x="76" y="53" width="28" height="9" rx="4.5" fill="#1E293B" stroke="#38BDF8" stroke-width="1"/>
+            <line x1="81" y1="57.5" x2="99" y2="57.5" stroke="#00E676" stroke-width="2" stroke-dasharray="3 2"/>
+            <rect x="140" y="26" width="28" height="44" rx="4" fill="#064E3B" stroke="#00E676" stroke-width="1.6"/>
+            <line x1="140" y1="36" x2="168" y2="36" stroke="#00E676" stroke-width="1.2"/>
+            <line x1="140" y1="46" x2="168" y2="46" stroke="#38BDF8" stroke-width="1" opacity="0.7"/>
+            <line x1="140" y1="56" x2="168" y2="56" stroke="#38BDF8" stroke-width="1" opacity="0.7"/>
+          </svg>
+        </div>
+
+        <h2 class="text-[15px] font-bold text-white group-hover:text-emerald-300 transition-colors">Power Query ETL</h2>
+        <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">Auto-Clean, Shape & Transform</p>
+        <div class="mt-2.5 pt-2 border-t border-slate-700/60 flex items-center justify-between text-[11px] text-emerald-300 font-medium">
+          <span>Click for details</span>
+          <span class="font-mono-code opacity-80">ETL ↗</span>
+        </div>
+
+        <button id="port-out-2" type="button" title="Connect to Star Schema Data Model"
+                onclick="event.stopPropagation(); triggerNextStep(2)"
+                class="n8n-output-btn port-out z-20 text-sm">
+          +
+        </button>
+      </div>
+
+      <!-- NODE 3: STAR SCHEMA DATA MODEL (Top Row, Col 3) -->
+      <div id="node-3" data-step="3"
+           class="n8n-node node-hidden node-row-top relative rounded-2xl p-4 cursor-pointer z-10 group"
+           onclick="openNodeModal(3)">
+        <div class="n8n-port port-in"></div>
+
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30">
+            03 • MODEL
+          </span>
+          <span class="text-[10px] font-mono-code text-amber-300 font-semibold">Star Schema</span>
+        </div>
+
+        <div class="h-24 w-full rounded-xl bg-[#09101E]/90 border border-sky-500/25 flex items-center justify-center relative overflow-hidden mb-3">
+          <svg class="w-42 h-22" viewBox="0 0 180 96" fill="none">
+            <path d="M52 24 H70 V44 H74" stroke="#38BDF8" stroke-width="1.6"/>
+            <path d="M52 72 H70 V52 H74" stroke="#38BDF8" stroke-width="1.6"/>
+            <path d="M128 24 H110 V44 H106" stroke="#38BDF8" stroke-width="1.6"/>
+            <path d="M128 72 H110 V52 H106" stroke="#38BDF8" stroke-width="1.6"/>
+            <rect x="14" y="12" width="38" height="22" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="1.4"/>
+            <text x="33" y="26" text-anchor="middle" fill="#BAE6FD" font-size="7" font-family="JetBrains Mono">Date</text>
+            <rect x="14" y="62" width="38" height="22" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="1.4"/>
+            <text x="33" y="76" text-anchor="middle" fill="#BAE6FD" font-size="7" font-family="JetBrains Mono">Region</text>
+            <rect x="128" y="12" width="38" height="22" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="1.4"/>
+            <text x="147" y="26" text-anchor="middle" fill="#BAE6FD" font-size="7" font-family="JetBrains Mono">Product</text>
+            <rect x="128" y="62" width="38" height="22" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="1.4"/>
+            <text x="147" y="76" text-anchor="middle" fill="#BAE6FD" font-size="7" font-family="JetBrains Mono">Client</text>
+            <rect x="72" y="30" width="36" height="36" rx="6" fill="#451A03" stroke="#F2C811" stroke-width="2"/>
+            <text x="90" y="46" text-anchor="middle" fill="#FDE047" font-size="7.5" font-family="JetBrains Mono" font-weight="bold">FACT</text>
+            <text x="90" y="57" text-anchor="middle" fill="#F2C811" font-size="6.5" font-family="JetBrains Mono">1 : *</text>
+          </svg>
+        </div>
+
+        <h2 class="text-[15px] font-bold text-white group-hover:text-sky-300 transition-colors">Data Model</h2>
+        <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">Star Schema & Relationships</p>
+        <div class="mt-2.5 pt-2 border-t border-slate-700/60 flex items-center justify-between text-[11px] text-sky-300 font-medium">
+          <span>Click for details</span>
+          <span class="font-mono-code opacity-80">Schema ↗</span>
+        </div>
+
+        <button id="port-out-3" type="button" title="Connect to Advanced DAX"
+                onclick="event.stopPropagation(); triggerNextStep(3)"
+                class="n8n-output-btn port-out z-20 text-sm">
+          +
+        </button>
+      </div>
+
+      <!-- NODE 4: ADVANCED DAX & TIME INTELLIGENCE (Bottom Row, Col 4) -->
+      <div id="node-4" data-step="4"
+           class="n8n-node node-hidden node-row-bottom relative rounded-2xl p-4 cursor-pointer z-10 group"
+           onclick="openNodeModal(4)">
+        <div class="n8n-port port-in"></div>
+
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-400/30">
+            04 • DAX ENGINE
+          </span>
+          <span class="text-[10px] font-mono-code text-emerald-400 font-semibold">YTD / YoY</span>
+        </div>
+
+        <div class="h-24 w-full rounded-xl bg-[#09101E]/90 border border-purple-500/25 flex items-center justify-center relative overflow-hidden mb-3">
+          <svg class="w-40 h-22" viewBox="0 0 180 96" fill="none">
+            <path d="M68 72 C52 72, 44 60, 48 47 C43 40, 46 27, 57 24 C61 15, 76 13, 86 20 C95 13, 111 15, 115 24 C126 27, 129 40, 124 47 C128 60, 120 72, 104 72 Z"
+                  fill="rgba(242, 200, 17, 0.08)" stroke="#F2C811" stroke-width="2"/>
+            <path d="M88 21 V71" stroke="#F2C811" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+            <g class="gear-cw">
+              <circle cx="71" cy="45" r="10" fill="#0F172A" stroke="#00E676" stroke-width="2.2" stroke-dasharray="4 2.5"/>
+              <circle cx="71" cy="45" r="4" fill="#00E676"/>
+            </g>
+            <g class="gear-ccw">
+              <circle cx="103" cy="43" r="8.5" fill="#0F172A" stroke="#38BDF8" stroke-width="2" stroke-dasharray="3.5 2"/>
+              <circle cx="103" cy="43" r="3.2" fill="#38BDF8"/>
+            </g>
+            <rect x="132" y="20" width="36" height="18" rx="4" fill="#451A03" stroke="#F2C811" stroke-width="1.2"/>
+            <text x="150" y="32" text-anchor="middle" fill="#FDE047" font-size="8" font-family="JetBrains Mono" font-weight="bold">fx DAX</text>
+            <rect x="12" y="56" width="32" height="16" rx="4" fill="#1E1B4B" stroke="#818CF8" stroke-width="1.2"/>
+            <text x="28" y="67" text-anchor="middle" fill="#C7D2FE" font-size="7" font-family="JetBrains Mono">YoY %</text>
+          </svg>
+        </div>
+
+        <h2 class="text-[15px] font-bold text-white group-hover:text-purple-300 transition-colors">DAX & Intelligence</h2>
+        <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">Dynamic Measures & Time Logic</p>
+        <div class="mt-2.5 pt-2 border-t border-slate-700/60 flex items-center justify-between text-[11px] text-purple-300 font-medium">
+          <span>Click for details</span>
+          <span class="font-mono-code opacity-80">DAX ↗</span>
+        </div>
+
+        <button id="port-out-4" type="button" title="Connect to Power BI Desktop Report"
+                onclick="event.stopPropagation(); triggerNextStep(4)"
+                class="n8n-output-btn port-out z-20 text-sm">
+          +
+        </button>
+      </div>
+
+      <!-- NODE 5: POWER BI DESKTOP INTERACTIVE REPORT (Top Row, Col 5) -->
+      <div id="node-5" data-step="5"
+           class="n8n-node node-hidden node-row-top relative rounded-2xl p-4 cursor-pointer z-10 group"
+           onclick="openNodeModal(5)">
+        <div class="n8n-port port-in"></div>
+
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/35">
+            05 • DESKTOP BI
+          </span>
+          <span class="text-[10px] font-mono-code text-emerald-300 font-semibold">Interactive</span>
+        </div>
+
+        <div class="h-24 w-full rounded-xl bg-[#09101E]/95 border border-amber-400/30 p-2 flex items-center justify-between gap-2 relative overflow-hidden mb-3">
+          <div class="flex-1 h-full flex flex-col justify-between">
+            <div class="grid grid-cols-2 gap-1">
+              <div class="bg-slate-800/90 border border-amber-500/30 rounded px-1.5 py-0.5">
+                <div class="text-[6.5px] text-slate-400">REVENUE</div>
+                <div class="text-[9px] font-mono-code font-bold text-amber-300">4,789M</div>
+              </div>
+              <div class="bg-slate-800/90 border border-emerald-500/30 rounded px-1.5 py-0.5">
+                <div class="text-[6.5px] text-slate-400">GROWTH</div>
+                <div class="text-[9px] font-mono-code font-bold text-emerald-400">+24.6%</div>
+              </div>
+            </div>
+            <svg class="w-full h-11" viewBox="0 0 100 40" fill="none">
+              <rect x="6" y="20" width="10" height="18" rx="2" fill="#38BDF8"/>
+              <rect x="22" y="13" width="10" height="25" rx="2" fill="#F2C811"/>
+              <rect x="38" y="17" width="10" height="21" rx="2" fill="#38BDF8"/>
+              <rect x="54" y="8" width="10" height="30" rx="2" fill="#00E676"/>
+              <rect x="70" y="11" width="10" height="27" rx="2" fill="#F59E0B"/>
+              <rect x="86" y="4" width="10" height="34" rx="2" fill="#F2C811"/>
+            </svg>
+          </div>
+          <svg class="w-14 h-20 shrink-0" viewBox="0 0 64 100" fill="none">
+            <path d="M33 4 L41 13 L39 22 L49 28 L46 41 L38 46 L37 58 L41 68 L44 86 L41 96 L37 82 L35 66 L26 63 L21 53 L23 39 L17 31 L23 20 L29 14 Z"
+                  fill="rgba(242, 200, 17, 0.22)" stroke="#F2C811" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="33" cy="36" r="3" fill="#38BDF8"/>
+            <circle cx="33" cy="46" r="2.8" fill="#F2C811"/>
+            <circle cx="31" cy="60" r="3.5" fill="#00E676"/>
+          </svg>
+        </div>
+
+        <h2 class="text-[15px] font-bold text-white group-hover:text-amber-300 transition-colors">Power BI Report</h2>
+        <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">Cross-Filter, Drill-Through & Map</p>
+        <div class="mt-2.5 pt-2 border-t border-slate-700/60 flex items-center justify-between text-[11px] text-amber-300 font-medium">
+          <span>Interactive Map Demo</span>
+          <span class="font-mono-code opacity-80">Report ↗</span>
+        </div>
+
+        <button id="port-out-5" type="button" title="Publish to Power BI Web Service & Mobile App"
+                onclick="event.stopPropagation(); triggerNextStep(5)"
+                class="n8n-output-btn port-out z-20 text-sm">
+          +
+        </button>
+      </div>
+
+      <!-- NODE 6: POWER BI WEB SERVICE & MOBILE APP (Bottom Row, Col 6) -->
+      <div id="node-6" data-step="6"
+           class="n8n-node node-hidden node-row-bottom-lg relative rounded-2xl p-4 cursor-pointer z-10 group border-amber-400/50"
+           onclick="openNodeModal(6)">
+        <div class="n8n-port port-in"></div>
+
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-md bg-amber-500/25 text-amber-300 border border-amber-400/45">
+            06 • CLOUD & APP
+          </span>
+          <span class="text-[10px] font-mono-code text-emerald-300 font-bold">Auto-Refresh</span>
+        </div>
+
+        <!-- Custom Web Service Browser + Mobile App Phone SVG -->
+        <div class="h-28 w-full rounded-xl bg-[#09101E]/95 border border-amber-400/35 p-2 flex items-center justify-center relative overflow-hidden mb-3">
+          <svg class="w-44 h-24 animate-float" viewBox="0 0 190 100" fill="none">
+            <!-- Web Service Browser Window -->
+            <rect x="8" y="14" width="112" height="72" rx="7" fill="#0F172A" stroke="#38BDF8" stroke-width="1.8"/>
+            <line x1="8" y1="27" x2="120" y2="27" stroke="#38BDF8" stroke-width="1.2" opacity="0.7"/>
+            <circle cx="17" cy="20.5" r="2.2" fill="#F87171"/>
+            <circle cx="24" cy="20.5" r="2.2" fill="#F2C811"/>
+            <circle cx="31" cy="20.5" r="2.2" fill="#00E676"/>
+            <text x="68" y="23" text-anchor="middle" fill="#BAE6FD" font-size="6.5" font-family="JetBrains Mono">app.powerbi.com</text>
+            <!-- Mini Web Dashboard Bars & Sync -->
+            <rect x="16" y="34" width="44" height="16" rx="3" fill="#1E293B" stroke="#F2C811" stroke-width="1"/>
+            <text x="38" y="45" text-anchor="middle" fill="#FDE047" font-size="7" font-family="JetBrains Mono" font-weight="bold">RLS SAFE</text>
+            <rect x="66" y="34" width="46" height="16" rx="3" fill="#064E3B" stroke="#00E676" stroke-width="1"/>
+            <text x="89" y="45" text-anchor="middle" fill="#A7F3D0" font-size="6.5" font-family="JetBrains Mono">SYNC LIVE</text>
+            <rect x="18" y="66" width="12" height="14" rx="2" fill="#38BDF8"/>
+            <rect x="36" y="58" width="12" height="22" rx="2" fill="#F2C811"/>
+            <rect x="54" y="62" width="12" height="18" rx="2" fill="#00E676"/>
+            <rect x="72" y="55" width="12" height="25" rx="2" fill="#F59E0B"/>
+            <rect x="90" y="60" width="12" height="20" rx="2" fill="#38BDF8"/>
+
+            <!-- Sync Signal Arc between Web & Mobile -->
+            <path d="M122 46 Q131 38 139 46" stroke="#00E676" stroke-width="1.6" stroke-dasharray="2 2"/>
+            <path d="M122 54 Q131 62 139 54" stroke="#F2C811" stroke-width="1.6" stroke-dasharray="2 2"/>
+
+            <!-- Mobile App Phone Frame -->
+            <rect x="140" y="10" width="42" height="80" rx="8" fill="#0F172A" stroke="#F2C811" stroke-width="2"/>
+            <rect x="154" y="14" width="14" height="2.5" rx="1.25" fill="#475569"/>
+            <rect x="146" y="23" width="30" height="14" rx="3" fill="#064E3B" stroke="#00E676" stroke-width="1"/>
+            <text x="161" y="32" text-anchor="middle" fill="#00E676" font-size="6.5" font-family="JetBrains Mono" font-weight="bold">4.78B</text>
+            <!-- Mini Mobile Bars -->
+            <rect x="148" y="52" width="6" height="16" rx="1.5" fill="#38BDF8"/>
+            <rect x="158" y="45" width="6" height="23" rx="1.5" fill="#F2C811"/>
+            <rect x="168" y="48" width="6" height="20" rx="1.5" fill="#00E676"/>
+            <!-- Alert Dot -->
+            <circle cx="177" cy="14" r="4" fill="#EF4444" stroke="#0B1220" stroke-width="1.2"/>
+            <rect x="148" y="75" width="26" height="8" rx="3" fill="#1E293B"/>
+            <text x="161" y="81" text-anchor="middle" fill="#FDE047" font-size="5.5" font-family="JetBrains Mono">MOBILE</text>
+          </svg>
+        </div>
+
+        <h2 class="text-[15px] font-bold text-white group-hover:text-amber-300 transition-colors">Web Service & Mobile</h2>
+        <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">Cloud Publish, RLS & Mobile App</p>
+        <div class="mt-2.5 pt-2 border-t border-slate-700/60 flex items-center justify-between text-[11px] text-amber-300 font-semibold">
+          <span>Web & Mobile Preview</span>
+          <span class="font-mono-code">Live ↗</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- BOTTOM PRESENTATION CONTROL BAR -->
+  <footer class="w-full px-4 sm:px-8 py-3 bg-[#080E1A]/90 border-t border-slate-800/90 backdrop-blur-md flex flex-wrap items-center justify-between gap-3 z-20">
+    <div class="flex items-center gap-2.5">
+      <span class="text-xs font-mono-code text-slate-400">POWER BI PIPELINE:</span>
+      <div id="step-indicators" class="flex items-center gap-1.5"></div>
+      <span id="step-counter-text" class="text-xs font-mono-code font-bold text-amber-300 ml-1">1 / 6</span>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <button type="button" onclick="resetWorkflow()"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+        ↺ Reset (R)
+      </button>
+      <button type="button" onclick="revealAllSteps()"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/35 transition">
+        ⚡ Show All Flows
+      </button>
+      <button id="btn-next-flow" type="button" onclick="advanceWorkflow()"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-[#F59E0B] via-[#F2C811] to-[#38BDF8] text-[#05101F] shadow-lg shadow-amber-500/20 hover:brightness-110 transition flex items-center gap-1.5">
+        <span>Connect Next Flow</span>
+        <span class="font-mono-code">➔</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- DETAILED EXPLANATION POPUP MODAL -->
+  <div id="detail-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 opacity-0" onclick="closeModalOnBackdrop(event)">
+    <div id="modal-panel" class="modal-panel w-full max-w-3xl rounded-3xl overflow-hidden transform scale-95 opacity-0 max-h-[92vh] overflow-y-auto">
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#F59E0B] via-[#F2C811] to-[#38BDF8]"></div>
+
+      <div class="p-6 sm:p-8">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5 mb-2">
+              <span id="modal-stage-badge" class="px-3 py-1 rounded-full text-xs font-mono-code font-bold bg-amber-500/20 text-amber-300 border border-amber-400/35">
+                STAGE 01 / 06
+              </span>
+              <span id="modal-tag-badge" class="px-3 py-1 rounded-full text-xs font-mono-code font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                DATA SOURCES
+              </span>
+            </div>
+            <h3 id="modal-title-en" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+              Cloud & Enterprise Data Sources
+            </h3>
+            <p id="modal-title-mm" class="text-sm sm:text-base font-semibold text-amber-300 mt-1">
+              OneDrive, SQL Database, ERP နှင့် Web API များမှ Data များ တိုက်ရိုက်ချိတ်ဆက်ခြင်း
+            </p>
+          </div>
+
+          <button type="button" onclick="closeDetailModal()"
+                  class="w-9 h-9 rounded-xl bg-slate-800/90 hover:bg-rose-500/20 hover:text-rose-300 text-slate-400 border border-slate-700 flex items-center justify-center text-lg transition shrink-0">
+            ✕
+          </button>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <!-- Left Visual / Live Interactive Demo Box -->
+          <div id="modal-visual-box" class="md:col-span-5 rounded-2xl bg-[#080F1E] border border-amber-500/25 p-4 flex flex-col items-center justify-center min-h-[230px]">
+          </div>
+
+          <!-- Right Teaching Points -->
+          <div class="md:col-span-7 space-y-3">
+            <div class="text-xs font-mono-code uppercase tracking-wider text-slate-400">
+              Key Capabilities & Power BI Role
+            </div>
+            <ul id="modal-bullets" class="space-y-2.5 text-sm text-slate-200 leading-relaxed">
+            </ul>
+            <div id="modal-pro-tip" class="mt-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 leading-relaxed">
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-7 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <button id="modal-prev-btn" type="button" onclick="navigateModal(-1)"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            ← Previous Stage
+          </button>
+
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="closeDetailModal()"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              Close (ESC)
+            </button>
+            <button id="modal-next-flow-btn" type="button" onclick="connectNextFromModal()"
+                    class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-[#F59E0B] via-[#F2C811] to-[#38BDF8] text-[#04101E] shadow-lg shadow-amber-500/25 hover:brightness-110 transition">
+              Connect Next Flow ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Power BI 6-Stage Curriculum & Workflow Content
+    const STAGES = {
+      1: {
+        stageLabel: "STAGE 01 / 06",
+        tag: "100+ DATA CONNECTORS",
+        titleEn: "Cloud, SQL, Excel & Web API Sources",
+        titleMm: "OneDrive, SharePoint, SQL Server, ERP နှင့် Excel ဖိုင်များကို တိုက်ရိုက်ချိတ်ဆက်ခြင်း",
+        bullets: [
+          "Excel, CSV Folder များသာမက SQL Server, Azure Cloud, SharePoint, Google Sheets နှင့် Live Web API များမှ Data များကို တစ်ပြိုင်နက် ချိတ်ဆက်နိုင်ခြင်း။",
+          "Import Mode နှင့် DirectQuery Mode များကို လုပ်ငန်းလိုအပ်ချက်အလိုက် ရွေးချယ်အသုံးပြုနိုင်ခြင်း။",
+          "Cloud Folder တစ်ခုတည်းတွင် ဖိုင်အသစ်ထည့်ရုံဖြင့် Power BI System တစ်ခုလုံးသို့ Data အလိုအလျောက် စီးဝင်လာစေခြင်း။"
+        ],
+        proTip: "💡 Enterprise Scalability: Excel ဖိုင်ပေါင်းရာချီမှသည် Company Database ကြီးများအထိ Power BI Connector တစ်ခုတည်းဖြင့် စနစ်တကျ စုစည်းနိုင်ပါသည်။",
+        visualHtml: `
+          <svg class="w-44 h-36 animate-float" viewBox="0 0 200 150" fill="none">
+            <circle cx="100" cy="75" r="58" fill="rgba(56,189,248,0.1)" stroke="#38BDF8" stroke-dasharray="4 4"/>
+            <path d="M62 94H138C150 94 159 84.5 159 73C159 62.3 151.1 53.5 140.7 52.1C136.8 38.2 124.1 28 108.8 28C95 28 83.2 36.4 78.2 48.4C76.2 47.8 74.1 47.5 72 47.5C59.6 47.5 49.5 57.6 49.5 70C49.5 83.2 54.5 94 62 94Z"
+                  fill="rgba(56,189,248,0.22)" stroke="#38BDF8" stroke-width="2.5"/>
+            <rect x="20" y="18" width="42" height="24" rx="5" fill="#064E3B" stroke="#00E676" stroke-width="1.5"/>
+            <text x="41" y="33" text-anchor="middle" fill="#00E676" font-size="8.5" font-family="JetBrains Mono" font-weight="bold">EXCEL</text>
+            <rect x="138" y="18" width="42" height="24" rx="5" fill="#1E1B4B" stroke="#818CF8" stroke-width="1.5"/>
+            <text x="159" y="33" text-anchor="middle" fill="#A5B4FC" font-size="8.5" font-family="JetBrains Mono" font-weight="bold">SQL DB</text>
+            <rect x="64" y="108" width="72" height="22" rx="5" fill="#451A03" stroke="#F2C811" stroke-width="1.5"/>
+            <text x="100" y="122" text-anchor="middle" fill="#FDE047" font-size="8.5" font-family="JetBrains Mono" font-weight="bold">CLOUD GATEWAY</text>
+          </svg>
+        `
+      },
+      2: {
+        stageLabel: "STAGE 02 / 06",
+        tag: "AUTOMATED ETL",
+        titleEn: "Power Query (M-Code Cleaning Pipeline)",
+        titleMm: "ရှုပ်ပွနေသော Raw Data များကို စက်ရုပ်ကဲ့သို့ အလိုအလျောက် သန့်စင်ပြင်ဆင်ခြင်း",
+        bullets: [
+          "Unpivot, Merge Queries, Append Queries နှင့် Custom Column များဖြင့် ERP/System ထွက် Raw Data များကို Clean Table အဖြစ် ပြောင်းလဲခြင်း။",
+          "Applied Steps များအဖြစ် တစ်ကြိမ်တည်း တည်ဆောက်ထားရုံဖြင့် နောက်လ/နောက်ရက် Data များအတွက် လုံးဝ ပြန်လုပ်စရာမလိုတော့ခြင်း။",
+          "Data Quality Profiling (Column Quality, Distribution, Empty/Error Check) ဖြင့် Data မှန်ကန်မှုကို ၁၀၀% စစ်ဆေးထိန်းချုပ်ခြင်း။"
+        ],
+        proTip: "💡 Build Once, Run Forever: Power Query ETL Pipeline သည် သင်၏ နေ့စဉ် Manual Data Cleaning အချိန် ၈၀% ကျော်ကို လျှော့ချပေးပါသည်။",
+        visualHtml: `
+          <svg class="w-44 h-36 animate-float" viewBox="0 0 200 150" fill="none">
+            <line x1="100" y1="14" x2="100" y2="28" stroke="#00E676" stroke-width="2.5"/>
+            <circle cx="100" cy="11" r="5" fill="#00E676"/>
+            <rect x="62" y="28" width="76" height="68" rx="14" fill="#0F172A" stroke="#00E676" stroke-width="2.5"/>
+            <rect x="74" y="42" width="52" height="20" rx="10" fill="#064E3B" stroke="#38BDF8" stroke-width="1.5"/>
+            <circle cx="88" cy="52" r="4.5" fill="#00E676"/>
+            <circle cx="112" cy="52" r="4.5" fill="#00E676"/>
+            <path d="M22 58 H62 M138 58 H178" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="44" y="108" width="112" height="24" rx="6" fill="#064E3B" stroke="#00E676" stroke-width="1.5"/>
+            <text x="100" y="123" text-anchor="middle" fill="#A7F3D0" font-size="9" font-family="JetBrains Mono" font-weight="bold">M-CODE AUTO ETL</text>
+          </svg>
+        `
+      },
+      3: {
+        stageLabel: "STAGE 03 / 06",
+        tag: "RELATIONAL MODELING",
+        titleEn: "Star Schema & Multi-Fact Data Model",
+        titleMm: "Fact & Dimension Table များကို One-to-Many Relationship ဖြင့် စနစ်တကျ ချိတ်ဆက်ခြင်း",
+        bullets: [
+          "Sales, Target, Expense စသော Fact Tables များကို Date, Product, Customer, Region Dimension Tables များနှင့် Star/Galaxy Schema အတိုင်း တည်ဆောက်ခြင်း။",
+          "Row သန်းပေါင်းများစွာကို VertiPaq Columnar Engine ဖြင့် ချုံ့သိမ်းထားသဖြင့် Report များ အလွန်ပေါ့ပါးမြန်ဆန်ခြင်း။",
+          "Filter Propagation Direction ကို တိကျစွာ ထိန်းချုပ်နိုင်သဖြင့် KPI ဂဏန်းများ လွဲမှားမှု မရှိစေခြင်း။"
+        ],
+        proTip: "💡 Golden Rule of BI: ကောင်းမွန်သော Star Schema Data Model ရှိမှသာ DAX Formula များ ရိုးရှင်းပြီး Dashboard Performance အမြန်ဆုံး ဖြစ်ပါမည်။",
+        visualHtml: `
+          <svg class="w-48 h-36" viewBox="0 0 210 150" fill="none">
+            <path d="M60 35 H82 V68 H86" stroke="#38BDF8" stroke-width="2"/>
+            <path d="M60 112 H82 V82 H86" stroke="#38BDF8" stroke-width="2"/>
+            <path d="M150 35 H128 V68 H124" stroke="#38BDF8" stroke-width="2"/>
+            <path d="M150 112 H128 V82 H124" stroke="#38BDF8" stroke-width="2"/>
+            <rect x="14" y="20" width="46" height="28" rx="6" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6"/>
+            <text x="37" y="37" text-anchor="middle" fill="#BAE6FD" font-size="8.5" font-family="JetBrains Mono">Calendar</text>
+            <rect x="14" y="98" width="46" height="28" rx="6" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6"/>
+            <text x="37" y="115" text-anchor="middle" fill="#BAE6FD" font-size="8.5" font-family="JetBrains Mono">Region</text>
+            <rect x="150" y="20" width="46" height="28" rx="6" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6"/>
+            <text x="173" y="37" text-anchor="middle" fill="#BAE6FD" font-size="8.5" font-family="JetBrains Mono">Product</text>
+            <rect x="150" y="98" width="46" height="28" rx="6" fill="#0F172A" stroke="#38BDF8" stroke-width="1.6"/>
+            <text x="173" y="115" text-anchor="middle" fill="#BAE6FD" font-size="8.5" font-family="JetBrains Mono">Customer</text>
+            <rect x="84" y="50" width="42" height="50" rx="8" fill="#451A03" stroke="#F2C811" stroke-width="2.4"/>
+            <text x="105" y="73" text-anchor="middle" fill="#FDE047" font-size="9" font-family="JetBrains Mono" font-weight="bold">FACT</text>
+            <text x="105" y="86" text-anchor="middle" fill="#F2C811" font-size="7.5" font-family="JetBrains Mono">1 : *</text>
+          </svg>
+        `
+      },
+      4: {
+        stageLabel: "STAGE 04 / 06",
+        tag: "BUSINESS INTELLIGENCE LOGIC",
+        titleEn: "DAX Measures & Time Intelligence",
+        titleMm: "Executive KPI, YoY Growth, Running Total နှင့် Dynamic Logic များ တွက်ချက်ခြင်း",
+        bullets: [
+          "CALCULATE, SUMX, DIVIDE, ALL, FILTER တို့ကို အသုံးပြု၍ အဆင့်မြင့် Business KPI များကို Dynamic Measure များအဖြစ် ရေးသားခြင်း။",
+          "Time Intelligence (YTD, MTD, QTD, MoM %, YoY Growth %, Rolling 12 Months) တို့ကို Calendar Table နှင့် တွဲဖက်တွက်ချက်ခြင်း။",
+          "What-If Parameters များ ထည့်သွင်း၍ Price Change သို့မဟုတ် Discount Scenario များကို Real-time ခန့်မှန်းတွက်ချက်နိုင်ခြင်း။"
+        ],
+        proTip: "💡 Dynamic Context: DAX Measure များသည် User နှိပ်လိုက်သော မည်သည့် Slicer, Chart သို့မဟုတ် Map Region အပေါ်မဆို ချက်ချင်း ပြောင်းလဲတွက်ချက်ပေးပါသည်။",
+        visualHtml: `
+          <svg class="w-44 h-36" viewBox="0 0 200 150" fill="none">
+            <path d="M74 108 C52 108, 40 90, 46 72 C38 62, 43 42, 58 38 C64 24, 86 21, 100 32 C114 21, 136 24, 142 38 C157 42, 162 62, 154 72 C160 90, 148 108, 126 108 Z"
+                  fill="rgba(242,200,17,0.1)" stroke="#F2C811" stroke-width="2.4"/>
+            <g class="gear-cw">
+              <circle cx="80" cy="68" r="15" fill="#0F172A" stroke="#00E676" stroke-width="2.8" stroke-dasharray="5 3"/>
+              <circle cx="80" cy="68" r="5.5" fill="#00E676"/>
+            </g>
+            <g class="gear-ccw">
+              <circle cx="122" cy="65" r="12.5" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="4.5 2.5"/>
+              <circle cx="122" cy="65" r="4.5" fill="#38BDF8"/>
+            </g>
+            <rect x="34" y="118" width="132" height="22" rx="6" fill="#451A03" stroke="#F2C811" stroke-width="1.4"/>
+            <text x="100" y="132" text-anchor="middle" fill="#FDE047" font-size="8.2" font-family="JetBrains Mono" font-weight="bold">SAMEPERIODLASTYEAR()</text>
+          </svg>
+        `
+      },
+      5: {
+        stageLabel: "STAGE 05 / 06",
+        tag: "INTERACTIVE VISUALIZATION",
+        titleEn: "Power BI Desktop Interactive Report",
+        titleMm: "Myanmar Map, Cross-Filtering, Drill-Through နှင့် Dynamic Tooltip များ ဖန်တီးခြင်း",
+        bullets: [
+          "Chart တစ်ခုကို နှိပ်လိုက်ရုံဖြင့် ကျန် Chart များနှင့် KPI များအားလုံး တစ်ပြိုင်နက် လိုက်လံပြောင်းလဲသော Cross-Filtering & Cross-Highlighting။",
+          "Summary View မှ Detail Transaction အထိ တိုက်ရိုက် ဝင်ကြည့်နိုင်သော Drill-Through Pages နှင့် Custom Hover Tooltips များ တည်ဆောက်ခြင်း။",
+          "Bookmarks & Navigation Buttons များဖြင့် Web Application တစ်ခုကဲ့သို့ အဆင့်မြင့် UI/UX Executive Report ဒီဇိုင်းဆွဲခြင်း။"
+        ],
+        proTip: "🎯 Try Live Cross-Filter Left: ဘယ်ဘက်ရှိ Myanmar Map ပေါ်မှ မြို့/တိုင်းဒေသကြီးများကို နှိပ်၍ Power BI Cross-Filtering အလုပ်လုပ်ပုံကို စမ်းကြည့်ပါ။",
+        isInteractiveReport: true
+      },
+      6: {
+        stageLabel: "STAGE 06 / 06",
+        tag: "CLOUD SERVICE & MOBILE BI",
+        titleEn: "Power BI Web Service & Mobile App",
+        titleMm: "Cloud ပေါ်သို့ Publish တင်ခြင်း၊ Auto-Refresh၊ RLS Security နှင့် Mobile App မှ တိုက်ရိုက်ကြည့်ရှုခြင်း",
+        bullets: [
+          "Power BI Web Service (app.powerbi.com): Desktop မှ ခလုတ်တစ်ချက်တည်း Publish တင်ပြီး Browser မှတစ်ဆင့် Executive များထံ မျှဝေခြင်း။",
+          "Scheduled Auto-Refresh & Row-Level Security (RLS): နေ့စဉ် အလိုအလျောက် Data Update ဖြစ်နေပြီး Branch Manager တစ်ဦးချင်းစီအား မိမိဒေသ Data ကိုသာ မြင်ခွင့်ပေးခြင်း။",
+          "Power BI Mobile App (iOS & Android): ဖုန်းအတွက် သီးသန့် Mobile Layout စီစဉ်ထားနိုင်ပြီး Target ကျဆင်းပါက ဖုန်းထဲသို့ Real-Time Data Alert ချက်ချင်း ဝင်ရောက်ခြင်း။"
+        ],
+        proTip: "📱 Toggle Web / Mobile Preview Left: ဘယ်ဘက်ရှိ 'Web Service' နှင့် 'Mobile App' ခလုတ်နှစ်ခုကို ပြောင်းနှိပ်၍ Executive များ မည်သို့အသုံးပြုသည်ကို ကြည့်ရှုပါ။",
+        isCloudMobileDemo: true
+      }
+    };
+
+    // Interactive Myanmar City Data for Stage 5 Report Preview
+    const MYANMAR_REGIONS = {
+      ALL: { name: "All Myanmar (14 States/Regions)", rev: "4,789M", growth: "+24.6%", target: "99.7%", customers: "943", bars: [68, 84, 76, 95] },
+      YGN: { name: "Yangon Region (Lower Hub)", rev: "1,845M", growth: "+29.1%", target: "102.4%", customers: "412", bars: [92, 88, 96, 100] },
+      MDY: { name: "Mandalay Region (Upper Hub)", rev: "1,320M", growth: "+21.8%", target: "98.5%", customers: "285", bars: [75, 82, 79, 89] },
+      NPT: { name: "Naypyitaw Union Territory", rev: "890M", growth: "+19.4%", target: "97.2%", customers: "148", bars: [64, 70, 74, 81] },
+      SHN: { name: "Shan State (Eastern Hub)", rev: "420M", growth: "+26.3%", target: "100.2%", customers: "54", bars: [58, 65, 72, 78] }
+    };
+
+    let unlockedStep = 1;
+    let activeModalStep = null;
+    const TOTAL_STEPS = 6;
+
+    // Render bottom step progress indicators and update action button state
+    function renderIndicators() {
+      const container = document.getElementById('step-indicators');
+      const counterText = document.getElementById('step-counter-text');
+      const nextBtn = document.getElementById('btn-next-flow');
+      if (!container) return;
+
+      container.innerHTML = '';
+      for (let i = 1; i <= TOTAL_STEPS; i++) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.title = `Stage 0${i}`;
+        dot.onclick = () => {
+          if (i <= unlockedStep) {
+            openNodeModal(i);
+          } else {
+            for (let s = unlockedStep + 1; s <= i; s++) {
+              revealStep(s, s === i);
+            }
+          }
+        };
+        dot.className = `h-2.5 rounded-full transition-all duration-300 ${
+          i <= unlockedStep
+            ? 'w-6 bg-gradient-to-r from-[#F59E0B] via-[#F2C811] to-[#38BDF8] shadow-sm shadow-amber-400/50'
+            : 'w-2.5 bg-slate-700 hover:bg-slate-600'
+        }`;
+        container.appendChild(dot);
+      }
+
+      if (counterText) {
+        counterText.textContent = `${unlockedStep} / ${TOTAL_STEPS}`;
+      }
+
+      if (nextBtn) {
+        if (unlockedStep >= TOTAL_STEPS) {
+          nextBtn.innerHTML = '<span>Preview Web & Mobile</span><span class="font-mono-code">↗</span>';
+        } else {
+          nextBtn.innerHTML = '<span>Connect Next Flow</span><span class="font-mono-code">➔</span>';
+        }
+      }
+    }
+
+    // Calculate & Draw n8n Cubic-Bezier SVG Wires (Horizontal Desktop & Vertical Mobile)
+    function drawN8nWires(animateIndex = null) {
+      const svg = document.getElementById('wires-svg');
+      const stage = document.getElementById('workflow-stage');
+      const wiresGroup = document.getElementById('wires-group');
+      const packetsGroup = document.getElementById('packets-group');
+      const grad = document.getElementById('pbiWireGrad');
+
+      if (!svg || !stage) return;
+
+      const isMobile = window.innerWidth < 960;
+      const stageRect = stage.getBoundingClientRect();
+
+      if (grad) {
+        grad.setAttribute('x2', isMobile ? '0%' : '100%');
+        grad.setAttribute('y2', isMobile ? '100%' : '0%');
+      }
+
+      wiresGroup.innerHTML = '';
+      packetsGroup.innerHTML = '';
+
+      for (let i = 1; i < TOTAL_STEPS; i++) {
+        const fromEl = document.getElementById(`node-${i}`);
+        const toEl = document.getElementById(`node-${i + 1}`);
+        if (!fromEl || !toEl) continue;
+
+        const r1 = fromEl.getBoundingClientRect();
+        const r2 = toEl.getBoundingClientRect();
+
+        let x1, y1, x2, y2, pathData;
+        if (isMobile) {
+          x1 = r1.left + r1.width / 2 - stageRect.left;
+          y1 = r1.bottom - stageRect.top;
+          x2 = r2.left + r2.width / 2 - stageRect.left;
+          y2 = r2.top - stageRect.top;
+          const dy = Math.max(Math.abs(y2 - y1) * 0.5, 24);
+          pathData = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+        } else {
+          x1 = r1.right - stageRect.left;
+          y1 = r1.top + r1.height / 2 - stageRect.top;
+          x2 = r2.left - stageRect.left;
+          y2 = r2.top + r2.height / 2 - stageRect.top;
+          const dx = Math.max(Math.abs(x2 - x1) * 0.55, 36);
+          pathData = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+        }
+
+        const isConnected = unlockedStep >= i + 1;
+
+        const basePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        basePath.setAttribute('d', pathData);
+        basePath.setAttribute('class', 'wire-base');
+        wiresGroup.appendChild(basePath);
+
+        if (isConnected) {
+          const activePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          activePath.setAttribute('d', pathData);
+          activePath.setAttribute('class', 'wire-active');
+          wiresGroup.appendChild(activePath);
+
+          const length = activePath.getTotalLength();
+          activePath.style.strokeDasharray = length;
+
+          if (animateIndex === i) {
+            activePath.style.strokeDashoffset = length;
+            requestAnimationFrame(() => {
+              activePath.style.strokeDashoffset = '0';
+            });
+          } else {
+            activePath.style.strokeDashoffset = '0';
+          }
+
+          const dashPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          dashPath.setAttribute('d', pathData);
+          dashPath.setAttribute('class', 'wire-flow-dash visible');
+          wiresGroup.appendChild(dashPath);
+
+          const packet = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          packet.setAttribute('r', '5.5');
+          packet.setAttribute('fill', 'url(#packetGlowGold)');
+
+          const animateMotion = document.createElementNS('http://www.w3.org/2000/svg', 'animateMotion');
+          animateMotion.setAttribute('dur', '2.2s');
+          animateMotion.setAttribute('repeatCount', 'indefinite');
+          animateMotion.setAttribute('path', pathData);
+
+          packet.appendChild(animateMotion);
+          packetsGroup.appendChild(packet);
+        }
+      }
+    }
+
+    function revealStep(stepNum, shouldAnimate = true) {
+      if (stepNum > TOTAL_STEPS || stepNum <= unlockedStep) return;
+      unlockedStep = stepNum;
+
+      const nodeEl = document.getElementById(`node-${stepNum}`);
+      if (nodeEl) {
+        nodeEl.classList.remove('node-hidden');
+        nodeEl.classList.add('node-visible');
+      }
+
+      const prevPort = document.getElementById(`port-out-${stepNum - 1}`);
+      if (prevPort) {
+        prevPort.classList.add('connected');
+        prevPort.textContent = '✓';
+      }
+
+      document.querySelectorAll('.n8n-node').forEach(n => n.classList.remove('node-active-focus'));
+      if (nodeEl) nodeEl.classList.add('node-active-focus');
+
+      drawN8nWires(shouldAnimate ? stepNum - 1 : null);
+      renderIndicators();
+
+      if (shouldAnimate && window.innerWidth < 960 && nodeEl) {
+        setTimeout(() => {
+          nodeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+      }
+    }
+
+    function triggerNextStep(fromStep) {
+      if (unlockedStep === fromStep && fromStep < TOTAL_STEPS) {
+        revealStep(fromStep + 1, true);
+      } else if (fromStep < TOTAL_STEPS) {
+        openNodeModal(fromStep + 1);
+      }
+    }
+
+    function advanceWorkflow() {
+      if (unlockedStep < TOTAL_STEPS) {
+        revealStep(unlockedStep + 1, true);
+      } else {
+        openNodeModal(TOTAL_STEPS);
+      }
+    }
+
+    function revealAllSteps() {
+      for (let i = unlockedStep + 1; i <= TOTAL_STEPS; i++) {
+        revealStep(i, true);
+      }
+    }
+
+    function resetWorkflow() {
+      closeDetailModal();
+      unlockedStep = 1;
+      for (let i = 2; i <= TOTAL_STEPS; i++) {
+        const nodeEl = document.getElementById(`node-${i}`);
+        if (nodeEl) {
+          nodeEl.classList.remove('node-visible', 'node-active-focus');
+          nodeEl.classList.add('node-hidden');
+        }
+      }
+      for (let i = 1; i < TOTAL_STEPS; i++) {
+        const port = document.getElementById(`port-out-${i}`);
+        if (port) {
+          port.classList.remove('connected');
+          port.textContent = '+';
+        }
+      }
+      document.getElementById('node-1').classList.add('node-active-focus');
+      drawN8nWires();
+      renderIndicators();
+    }
+
+    // Stage 5 Interactive Report Widget (Myanmar Cross-Filtering)
+    function renderInteractiveReportWidget(regionKey = 'ALL') {
+      const data = MYANMAR_REGIONS[regionKey];
+      const box = document.getElementById('modal-visual-box');
+      box.innerHTML = `
+        <div class="w-full space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono-code font-bold text-amber-300">CROSS-FILTER PREVIEW</span>
+            <button type="button" onclick="renderInteractiveReportWidget('ALL')"
+                    class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600">
+              All Regions
+            </button>
+          </div>
+          <div class="text-[11px] font-semibold text-white truncate">${data.name}</div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <div class="bg-slate-900/95 border border-amber-500/30 rounded-lg p-1.5">
+              <div class="text-[8px] text-slate-400">REVENUE</div>
+              <div class="text-[11px] font-mono-code font-bold text-amber-300">${data.rev}</div>
+            </div>
+            <div class="bg-slate-900/95 border border-emerald-500/30 rounded-lg p-1.5">
+              <div class="text-[8px] text-slate-400">YoY GROWTH</div>
+              <div class="text-[11px] font-mono-code font-bold text-emerald-400">${data.growth}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
+            <div class="flex-1 space-y-1.5">
+              <div class="text-[9px] text-slate-400 font-mono-code">Click region to cross-filter:</div>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" onclick="renderInteractiveReportWidget('YGN')"
+                        class="px-2 py-0.5 rounded text-[10px] font-semibold ${regionKey === 'YGN' ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-amber-300 border border-amber-500/30'}">
+                  Yangon
+                </button>
+                <button type="button" onclick="renderInteractiveReportWidget('MDY')"
+                        class="px-2 py-0.5 rounded text-[10px] font-semibold ${regionKey === 'MDY' ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-sky-300 border border-sky-500/30'}">
+                  Mandalay
+                </button>
+                <button type="button" onclick="renderInteractiveReportWidget('NPT')"
+                        class="px-2 py-0.5 rounded text-[10px] font-semibold ${regionKey === 'NPT' ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-emerald-300 border border-emerald-500/30'}">
+                  Naypyitaw
+                </button>
+                <button type="button" onclick="renderInteractiveReportWidget('SHN')"
+                        class="px-2 py-0.5 rounded text-[10px] font-semibold ${regionKey === 'SHN' ? 'bg-purple-400 text-slate-950' : 'bg-slate-800 text-purple-300 border border-purple-500/30'}">
+                  Shan
+                </button>
+              </div>
+              <div class="flex items-end gap-1.5 h-12 pt-2">
+                ${data.bars.map((h, idx) => `
+                  <div class="flex-1 bg-gradient-to-t from-[#F59E0B] to-[#F2C811] rounded-t transition-all duration-300" style="height: ${h}%" title="Q${idx + 1}"></div>
+                `).join('')}
+              </div>
+            </div>
+
+            <svg class="w-16 h-24 shrink-0" viewBox="0 0 64 100" fill="none">
+              <path d="M33 4 L41 13 L39 22 L49 28 L46 41 L38 46 L37 58 L41 68 L44 86 L41 96 L37 82 L35 66 L26 63 L21 53 L23 39 L17 31 L23 20 L29 14 Z"
+                    fill="rgba(242, 200, 17, 0.2)" stroke="#F2C811" stroke-width="1.6"/>
+              <circle class="cursor-pointer" onclick="renderInteractiveReportWidget('MDY')" cx="33" cy="36" r="${regionKey === 'MDY' ? 6 : 4}" fill="#38BDF8"/>
+              <circle class="cursor-pointer" onclick="renderInteractiveReportWidget('NPT')" cx="33" cy="47" r="${regionKey === 'NPT' ? 6 : 4}" fill="#00E676"/>
+              <circle class="cursor-pointer" onclick="renderInteractiveReportWidget('YGN')" cx="31" cy="60" r="${regionKey === 'YGN' ? 6.5 : 4.5}" fill="#F2C811"/>
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    // Stage 6 Interactive Web Service vs Mobile App Switcher
+    function renderCloudMobileWidget(mode = 'WEB') {
+      const box = document.getElementById('modal-visual-box');
+      const isWeb = mode === 'WEB';
+
+      const contentHtml = isWeb
+        ? `
+          <!-- Power BI Web Service Preview -->
+          <div class="w-full rounded-xl bg-slate-950 border border-sky-500/35 overflow-hidden">
+            <div class="px-2.5 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <span class="text-[9px] font-mono-code text-sky-300">app.powerbi.com/tis-exec</span>
+            </div>
+            <div class="p-2.5 space-y-2">
+              <div class="flex items-center justify-between text-[9px] font-mono-code">
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">● Auto-Refresh: 08:00 AM</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">🔒 RLS Active</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <div class="bg-slate-900 rounded p-1.5 border border-slate-800">
+                  <div class="text-[7px] text-slate-400">WORKSPACE</div>
+                  <div class="text-[9.5px] font-bold text-white">Executive</div>
+                </div>
+                <div class="bg-slate-900 rounded p-1.5 border border-slate-800">
+                  <div class="text-[7px] text-slate-400">VIEWERS</div>
+                  <div class="text-[9.5px] font-mono-code font-bold text-sky-300">48 Users</div>
+                </div>
+                <div class="bg-slate-900 rounded p-1.5 border border-slate-800">
+                  <div class="text-[7px] text-slate-400">STATUS</div>
+                  <div class="text-[9.5px] font-mono-code font-bold text-emerald-400">Synced</div>
+                </div>
+              </div>
+              <div class="h-12 bg-slate-900/90 rounded-lg p-2 flex items-end gap-1.5 border border-slate-800">
+                <div class="flex-1 bg-sky-500 rounded-t" style="height: 55%"></div>
+                <div class="flex-1 bg-amber-400 rounded-t" style="height: 75%"></div>
+                <div class="flex-1 bg-sky-400 rounded-t" style="height: 62%"></div>
+                <div class="flex-1 bg-emerald-400 rounded-t" style="height: 92%"></div>
+                <div class="flex-1 bg-amber-300 rounded-t" style="height: 85%"></div>
+              </div>
+            </div>
+          </div>
+        `
+        : `
+          <!-- Power BI Mobile App Preview -->
+          <div class="w-40 mx-auto rounded-2xl bg-slate-950 border-2 border-amber-400/60 p-2 shadow-lg shadow-amber-500/15 space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[8px] font-mono-code text-slate-400">9:41 AM</span>
+              <span class="w-8 h-1 rounded-full bg-slate-700"></span>
+              <span class="text-[8px] font-mono-code text-emerald-400">5G</span>
+            </div>
+            <!-- Live Push Notification Alert -->
+            <div class="rounded-lg bg-rose-500/15 border border-rose-400/40 px-2 py-1 text-[8px] text-rose-200 leading-tight">
+              🔔 <strong class="text-rose-300">KPI Alert:</strong> Yangon Target reached 102.4%!
+            </div>
+            <div class="rounded-lg bg-slate-900 border border-slate-800 p-1.5">
+              <div class="text-[7px] text-slate-400">MOBILE KPI CARD</div>
+              <div class="text-sm font-mono-code font-extrabold text-amber-300">4,789M MMK</div>
+              <div class="text-[8px] text-emerald-400">▲ +24.6% vs Last Year</div>
+            </div>
+            <div class="flex items-end gap-1 h-9 px-1">
+              <div class="flex-1 bg-sky-400 rounded-t" style="height: 50%"></div>
+              <div class="flex-1 bg-amber-400 rounded-t" style="height: 80%"></div>
+              <div class="flex-1 bg-emerald-400 rounded-t" style="height: 95%"></div>
+              <div class="flex-1 bg-amber-300 rounded-t" style="height: 70%"></div>
+            </div>
+          </div>
+        `;
+
+      box.innerHTML = `
+        <div class="w-full space-y-3">
+          <div class="flex items-center justify-center gap-2">
+            <button type="button" onclick="renderCloudMobileWidget('WEB')"
+                    class="px-3 py-1 rounded-lg text-[11px] font-bold transition ${isWeb ? 'bg-sky-400 text-slate-950 shadow' : 'bg-slate-800 text-sky-300 border border-sky-500/30'}">
+              🌐 Web Service
+            </button>
+            <button type="button" onclick="renderCloudMobileWidget('MOBILE')"
+                    class="px-3 py-1 rounded-lg text-[11px] font-bold transition ${!isWeb ? 'bg-amber-400 text-slate-950 shadow' : 'bg-slate-800 text-amber-300 border border-amber-500/30'}">
+              📱 Mobile App
+            </button>
+          </div>
+          ${contentHtml}
+        </div>
+      `;
+    }
+
+    function openNodeModal(stepNum) {
+      const data = STAGES[stepNum];
+      if (!data) return;
+      activeModalStep = stepNum;
+
+      document.querySelectorAll('.n8n-node').forEach(n => n.classList.remove('node-active-focus'));
+      const currentEl = document.getElementById(`node-${stepNum}`);
+      if (currentEl) currentEl.classList.add('node-active-focus');
+
+      document.getElementById('modal-stage-badge').textContent = data.stageLabel;
+      document.getElementById('modal-tag-badge').textContent = data.tag;
+      document.getElementById('modal-title-en').textContent = data.titleEn;
+      document.getElementById('modal-title-mm').textContent = data.titleMm;
+
+      const bulletsEl = document.getElementById('modal-bullets');
+      bulletsEl.innerHTML = data.bullets.map(b => `
+        <li class="flex items-start gap-2.5">
+          <span class="text-amber-400 font-bold mt-0.5">✔</span>
+          <span>${b}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('modal-pro-tip').textContent = data.proTip;
+
+      if (data.isInteractiveReport) {
+        renderInteractiveReportWidget('ALL');
+      } else if (data.isCloudMobileDemo) {
+        renderCloudMobileWidget('WEB');
+      } else {
+        document.getElementById('modal-visual-box').innerHTML = data.visualHtml;
+      }
+
+      const prevBtn = document.getElementById('modal-prev-btn');
+      prevBtn.disabled = stepNum === 1;
+      prevBtn.classList.toggle('opacity-40', stepNum === 1);
+
+      const nextFlowBtn = document.getElementById('modal-next-flow-btn');
+      if (stepNum === TOTAL_STEPS) {
+        nextFlowBtn.textContent = "Complete Power BI Flow ✓";
+      } else {
+        nextFlowBtn.textContent = `Connect Stage 0${stepNum + 1} ➔`;
+      }
+
+      const backdrop = document.getElementById('detail-modal');
+      const panel = document.getElementById('modal-panel');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('scale-95', 'opacity-0');
+        panel.classList.add('scale-100', 'opacity-100');
+      });
+    }
+
+    function closeDetailModal() {
+      const backdrop = document.getElementById('detail-modal');
+      const panel = document.getElementById('modal-panel');
+      backdrop.classList.add('opacity-0');
+      panel.classList.remove('scale-100', 'opacity-100');
+      panel.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+        activeModalStep = null;
+      }, 240);
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'detail-modal') {
+        closeDetailModal();
+      }
+    }
+
+    function navigateModal(delta) {
+      if (!activeModalStep) return;
+      const target = activeModalStep + delta;
+      if (target >= 1 && target <= TOTAL_STEPS) {
+        if (target > unlockedStep) revealStep(target, true);
+        openNodeModal(target);
+      }
+    }
+
+    function connectNextFromModal() {
+      const current = activeModalStep;
+      closeDetailModal();
+      if (current && current < TOTAL_STEPS) {
+        setTimeout(() => {
+          revealStep(current + 1, true);
+        }, 220);
+      }
+    }
+
+    // Keyboard Shortcuts for Live Presentation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeModalStep !== null) {
+        closeDetailModal();
+        return;
+      }
+      if (activeModalStep !== null) {
+        if (e.key === 'ArrowRight') navigateModal(1);
+        if (e.key === 'ArrowLeft') navigateModal(-1);
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault();
+        advanceWorkflow();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        openNodeModal(unlockedStep);
+      } else if (e.key.toLowerCase() === 'r') {
+        resetWorkflow();
+      }
+    });
+
+    window.addEventListener('resize', () => drawN8nWires());
+    window.addEventListener('load', () => {
+      document.getElementById('node-1').classList.add('node-active-focus');
+      renderIndicators();
+      drawN8nWires();
+
+      const stageEl = document.getElementById('workflow-stage');
+      if (window.ResizeObserver && stageEl) {
+        const ro = new ResizeObserver(() => drawN8nWires());
+        ro.observe(stageEl);
+      }
+    });
+  </script>
+</body>
+</html>

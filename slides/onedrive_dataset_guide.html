@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>00_TIS_Data_Analytics — OneDrive Share Folder ရယူနည်း လမ်းညွှန်</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-navy: #0B1220;
+      --elec-cyan: #38BDF8;
+      --neon-green: #00E676;
+      --od-blue: #0078D4;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-navy);
+      color: #F8FAFC;
+      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Subtle Corporate Tech Grid Background */
+    .tech-grid-bg {
+      background-color: #0B1220;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(0, 120, 212, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 88% 80%, rgba(0, 230, 118, 0.12) 0%, transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    .glass-card {
+      background: linear-gradient(155deg, rgba(22, 33, 58, 0.92), rgba(12, 19, 35, 0.95));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Pulsing Spotlight Ring for Interactive Mockup */
+    @keyframes spotlightPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(0, 120, 212, 0.75), 0 0 0 3px rgba(0, 120, 212, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(0, 120, 212, 0), 0 0 0 4px rgba(14, 165, 233, 0.9);
+      }
+    }
+
+    .mockup-highlight-blue {
+      animation: spotlightPulse 1.8s infinite;
+      border-color: #0078D4 !important;
+      background-color: #EFF6FC !important;
+    }
+
+    @keyframes spotlightPulseGreen {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75), 0 0 0 3px rgba(16, 185, 129, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0), 0 0 0 4px rgba(16, 185, 129, 0.9);
+      }
+    }
+
+    .mockup-highlight-green {
+      animation: spotlightPulseGreen 1.8s infinite;
+      border-color: #10B981 !important;
+      background-color: #ECFDF5 !important;
+    }
+
+    /* Custom Toast Transition */
+    .toast-hidden {
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+    }
+
+    .toast-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="tech-grid-bg antialiased">
+
+  <!-- MAIN CONTAINER -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+
+    <!-- HEADER & HERO SECTION -->
+    <header class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+      <!-- Top Accent Line -->
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0078D4] via-[#38BDF8] to-[#00E676]"></div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <!-- Brand Badges & Return to TIS Website Link -->
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://arkarpro.github.io/tis"
+               class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800/90 hover:bg-sky-500/20 text-sky-300 hover:text-white border border-sky-400/40 transition shadow-sm">
+              <span>←</span>
+              <span>TIS Website သို့ ပြန်သွားရန်</span>
+            </a>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono-code font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30">
+              <span>☁️</span>
+              <span>The Insights Solution (TIS)</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono-code font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+              <span>📁</span>
+              <span>00_TIS_Data_Analytics</span>
+            </span>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl lg:text-[32px] font-extrabold tracking-tight text-white leading-snug">
+            OneDrive Share Folder တွင် <span class="text-sky-400">Shortcut ယူနည်း</span> နှင့် <span class="text-emerald-400">Dataset Download ချနည်း</span>
+          </h1>
+
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            လေ့လာသူ ညီအစ်ကို မောင်နှမများ အားလုံးမင်္ဂလာပါ။ သင်တန်းသုံး Dataset များနှင့် ဖိုင်များကို မိမိစက်သို့ အလွယ်တကူ <strong class="text-sky-300">Cloud Sync</strong> ပြုလုပ်ရန် သို့မဟုတ် <strong class="text-emerald-300">Download</strong> ချရန် အဆင့်ဆင့် လမ်းညွှန်ပေးထားပါသည်။
+          </p>
+        </div>
+
+        <!-- Direct OneDrive Action Box -->
+        <div class="flex flex-col gap-3 shrink-0 lg:w-80 bg-[#080F1E]/90 border border-sky-500/30 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center gap-2.5">
+            <!-- OneDrive Cloud Icon -->
+            <div class="w-10 h-10 rounded-xl bg-[#0078D4]/20 border border-[#38BDF8]/40 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+                <path d="M12.5 23.5H23.5C26.5 23.5 29 21.1 29 18.1C29 15.3 26.9 13 24.2 12.7C23.2 9.1 19.9 6.5 16 6.5C12.4 6.5 9.4 8.7 8.1 11.8C7.6 11.7 7.1 11.6 6.5 11.6C3.5 11.6 1 14.1 1 17.1C1 20.6 4.2 23.5 7.5 23.5H12.5Z"
+                      fill="#38BDF8" fill-opacity="0.25" stroke="#38BDF8" stroke-width="2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-mono-code text-sky-300 font-bold">SHARED CLOUD FOLDER</div>
+              <div class="text-sm font-bold text-white">00_TIS_Data_Analytics</div>
+            </div>
+          </div>
+
+          <!-- Primary CTA: Open OneDrive -->
+          <a id="onedrive-open-link"
+             href="https://onedrive.live.com/?id=%2Fpersonal%2F05d227db91bf3aa2%2FDocuments%2F00%5FTIS%5FData%5FAnalytics&listurl=%2Fpersonal%2F05d227db91bf3aa2%2FDocuments&ithint=folder&migratedtospo=true&redeem=aHR0cHM6Ly8xZHJ2Lm1zL2YvYy8wNWQyMjdkYjkxYmYzYWEyL0lnRDlnMlNoTDV2Z1FKeU1LelJ4bUhFUkFlOFBobDVEVGdQVG9rbUVmY1p5NGJZ&ga=1"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="w-full py-3 px-4 rounded-xl text-sm font-bold text-[#04101E] bg-gradient-to-r from-[#38BDF8] to-[#00E676] hover:brightness-110 shadow-lg shadow-sky-500/20 transition flex items-center justify-center gap-2">
+            <span>🚀 OneDrive Folder သို့ ဝင်ရန်</span>
+            <span class="font-mono-code">↗</span>
+          </a>
+
+          <!-- Secondary CTA: Copy Link -->
+          <button type="button" onclick="copyShareLink()"
+                  class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-sky-200 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 transition flex items-center justify-center gap-2">
+            <span>📋</span>
+            <span>Share Link ကို Copy ကူးရန်</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Why Cloud Sync Callout Banner -->
+      <div class="mt-6 rounded-2xl bg-sky-500/10 border border-sky-400/30 p-4 flex items-start gap-3.5">
+        <div class="text-xl shrink-0 mt-0.5">💡</div>
+        <div class="text-xs sm:text-sm text-sky-100 leading-relaxed">
+          <strong class="text-emerald-300">ဘာကြောင့် OneDrive Sync ကို အားပေးတာလဲ?</strong> — ယနေ့ခေတ် လုပ်ငန်းခွင်များတွင် ဖိုင်များကို Email, Chat များမှ တစ်ဖိုင်ချင်း ပေးပို့ခြင်း၊ Download ချခြင်းများဖြင့် အချိန်ကုန်ခံ လုပ်ဆောင်ခြင်း မရှိတော့ပါ။ ထို့ကြောင့် <strong class="text-white">Cloud Folder ကို မိမိစက်နှင့် တိုက်ရိုက် Sync ချိတ်ဆက် အသုံးပြုခြင်း</strong>ကို သင်တန်းတွင် လက်တွေ့ အားပေးလေ့ကျင့်သွားမည် ဖြစ်ပါသည်။
+        </div>
+      </div>
+    </header>
+
+    <!-- INTERACTIVE METHOD SWITCHER & VISUAL ONE-DRIVE MOCKUP -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span>🖥️</span>
+            <span>OneDrive မျက်နှာပြင်တွင် နှိပ်ရမည့် နေရာများ (Interactive Guide)</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            အောက်ပါ ခလုတ် (၂) ခုကို ပြောင်းနှိပ်၍ မိမိလုပ်ဆောင်လိုသော နည်းလမ်းအတွက် နှိပ်ရမည့် နေရာကို ကြည့်ရှုပါ
+          </p>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-900/90 border border-slate-700/80 self-start sm:self-auto">
+          <button id="tab-shortcut" type="button" onclick="setGuideMode('shortcut')"
+                  class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-[#0078D4] text-white shadow">
+            ⭐ ၁။ Shortcut ယူနည်း (Sync)
+          </button>
+          <button id="tab-download" type="button" onclick="setGuideMode('download')"
+                  class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+            ⬇️ ၂။ Download ချနည်း
+          </button>
+        </div>
+      </div>
+
+      <!-- REALISTIC INTERACTIVE ONEDRIVE UI MOCKUP -->
+      <div class="rounded-2xl overflow-hidden border border-slate-700/80 shadow-2xl bg-white text-slate-800">
+        <!-- OneDrive Top Bar -->
+        <div class="bg-[#F3F2F1] border-b border-slate-200 px-4 py-2.5 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2.5">
+            <span class="grid grid-cols-3 gap-0.5 w-3.5 h-3.5">
+              <span class="bg-slate-600 rounded-full"></span><span class="bg-slate-600 rounded-full"></span><span class="bg-slate-600 rounded-full"></span>
+              <span class="bg-slate-600 rounded-full"></span><span class="bg-slate-600 rounded-full"></span><span class="bg-slate-600 rounded-full"></span>
+              <span class="bg-slate-600 rounded-full"></span><span class="bg-slate-600 rounded-full"></span><span class="bg-slate-600 rounded-full"></span>
+            </span>
+            <span class="font-bold text-slate-800 text-sm">OneDrive</span>
+          </div>
+          <div class="flex items-center gap-3 text-slate-500">
+            <span class="hidden sm:inline font-mono-code text-[11px] bg-white px-2 py-0.5 rounded border border-slate-200">onedrive.live.com</span>
+            <span class="font-medium text-slate-700">Sign in 👤</span>
+          </div>
+        </div>
+
+        <!-- Folder Title & Action Toolbar -->
+        <div class="px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4 relative">
+          <div class="flex items-center gap-2">
+            <span class="text-lg sm:text-xl font-bold text-slate-900">00_TIS_Data_Analytics</span>
+            <span class="text-slate-400 text-xs">🔗 Shared</span>
+          </div>
+
+          <!-- Action Buttons Bar -->
+          <div class="flex flex-wrap items-center gap-2 relative">
+            <span class="px-3 py-1.5 rounded-md border border-slate-200 bg-white text-xs text-slate-500 flex items-center gap-1.5">
+              <span>↗</span> Share
+            </span>
+            <span class="px-3 py-1.5 rounded-md border border-slate-200 bg-white text-xs text-slate-500 flex items-center gap-1.5">
+              <span>🔗</span> Copy link
+            </span>
+
+            <!-- Highlight Target 1: Add shortcut to My files -->
+            <div class="relative">
+              <button id="mock-btn-shortcut" type="button" onclick="setGuideMode('shortcut')"
+                      class="mockup-highlight-blue px-3.5 py-1.5 rounded-md border-2 text-xs font-bold text-[#0078D4] flex items-center gap-1.5 transition cursor-pointer">
+                <span>📁↗</span>
+                <span>Add shortcut to My files</span>
+                <span>▾</span>
+              </button>
+
+              <!-- Simulated Dropdown Menu (Visible in Shortcut Mode) -->
+              <div id="mock-shortcut-dropdown"
+                   class="absolute right-0 sm:left-0 top-11 w-48 bg-white rounded-xl shadow-xl border-2 border-[#0078D4] py-1.5 z-20 transition-all">
+                <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#0078D4] bg-sky-50 border-b border-sky-100">
+                  အောက်ပါတစ်ခုခုကို ရွေးပါ
+                </div>
+                <div class="px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-sky-50 flex items-center gap-2">
+                  <span class="text-[#0078D4]">🔖</span>
+                  <span>Shortcuts</span>
+                </div>
+                <div class="px-3 py-2 text-xs font-bold text-[#0078D4] bg-sky-50/80 flex items-center justify-between">
+                  <span class="flex items-center gap-2"><span>📂</span><span>My files</span></span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#0078D4] text-white">Recommended</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Highlight Target 2: Download -->
+            <button id="mock-btn-download" type="button" onclick="setGuideMode('download')"
+                    class="px-3.5 py-1.5 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition cursor-pointer">
+              <span>⬇️</span>
+              <span>Download</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulated Folder List Preview (Matching Actual Folder Contents) -->
+        <div class="px-4 sm:px-6 py-3 bg-[#FAFAFA] border-b border-slate-200 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+          <div class="flex items-center gap-3">
+            <span id="mock-header-check" class="w-4 h-4 rounded-full border border-slate-300 inline-flex items-center justify-center text-[10px] text-white transition"></span>
+            <span>Name</span>
+          </div>
+          <div class="flex items-center gap-6 sm:gap-12">
+            <span class="hidden sm:inline">Items / Size</span>
+            <span>Sharing</span>
+          </div>
+        </div>
+
+        <div id="mock-file-rows" class="divide-y divide-slate-100 text-xs sm:text-sm">
+          <!-- Rows rendered via JS to support interactive selection in Download mode -->
+        </div>
+
+        <!-- Contextual Hint Bar inside Mockup -->
+        <div id="mock-hint-bar" class="px-4 sm:px-6 py-3 bg-sky-50 border-t border-sky-200 text-xs sm:text-sm text-sky-900 flex items-center gap-2">
+          <span class="font-bold text-[#0078D4]">👉 အဆင့်ညွှန်ပြချက်:</span>
+          <span>Menu Bar ပေါ်ရှိ <strong>"Add shortcut to My files"</strong> ကိုနှိပ်ပြီး <strong>"My files"</strong> (သို့မဟုတ်) <strong>"Shortcuts"</strong> ကို ရွေးချယ်ပါ။</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TWO-COLUMN STEP-BY-STEP INSTRUCTION CARDS -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- METHOD 1: ONEDRIVE SHORTCUT (RECOMMENDED) -->
+      <article class="glass-card rounded-3xl p-6 sm:p-7 border-sky-400/40 relative overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full text-xs font-mono-code font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40">
+              METHOD 01 • RECOMMENDED
+            </span>
+            <span class="text-xs font-semibold text-emerald-400">☁️ Auto Cloud Sync</span>
+          </div>
+
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">
+            ၁။ OneDrive တွင် Shortcut ယူနည်း <span class="text-sky-400 text-base block sm:inline font-mono-code">(Add shortcut to My files)</span>
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+            မိမိ၏ OneDrive Account ထဲသို့ တိုက်ရိုက် ချိတ်ဆက် (Sync) ထားပြီး ဆရာဖိုင်အသစ်တင်တိုင်း အလိုအလျောက် Update ရရှိစေရန် အောက်ပါအတိုင်း ဆောင်ရွက်ပါ —
+          </p>
+
+          <!-- Interactive Steps Checklist -->
+          <ol class="mt-5 space-y-3.5">
+            <li class="step-item flex items-start gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-sky-500/40 transition cursor-pointer" onclick="toggleStepDone(this)">
+              <span class="step-badge w-6 h-6 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 font-mono-code text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                အထက်တွင် ပေးထားသော <strong class="text-sky-300">OneDrive Link</strong> ကို နှိပ်၍ မိမိ Microsoft / OneDrive Account ဖြင့် ဝင်ရောက်ပါ။
+              </div>
+            </li>
+
+            <li class="step-item flex items-start gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-sky-500/40 transition cursor-pointer" onclick="toggleStepDone(this)">
+              <span class="step-badge w-6 h-6 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 font-mono-code text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                အပေါ်ဘက် Menu Bar တွင်ရှိသော <strong class="text-white bg-sky-500/20 px-1.5 py-0.5 rounded font-mono-code text-xs">Add shortcut to My files</strong> ခလုတ်ကို နှိပ်ပါ။
+              </div>
+            </li>
+
+            <li class="step-item flex items-start gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-sky-500/40 transition cursor-pointer" onclick="toggleStepDone(this)">
+              <span class="step-badge w-6 h-6 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 font-mono-code text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                ကျလာသော Dropdown Menu ထဲမှ <strong class="text-sky-300">"My files"</strong> သို့မဟုတ် <strong class="text-sky-300">"Shortcuts"</strong> ကို ရွေးချယ်ပါ။
+              </div>
+            </li>
+
+            <li class="step-item flex items-start gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-sky-500/40 transition cursor-pointer" onclick="toggleStepDone(this)">
+              <span class="step-badge w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono-code text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+              <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                ယခုအခါ <code class="text-emerald-300 font-mono-code text-xs">00_TIS_Data_Analytics</code> Folder သည် မိမိ၏ OneDrive <strong>My files</strong> ထဲသို့ ရောက်ရှိသွားမည်ဖြစ်ပြီး စက်ထဲရှိ OneDrive App ဖြင့် တိုက်ရိုက် Sync လုပ်ဆောင်နိုင်ပြီ ဖြစ်ပါသည်။
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <span>✔ အဆင့်တစ်ခုပြီးတိုင်း နှိပ်၍ မှတ်သားနိုင်ပါသည်</span>
+          <button type="button" onclick="setGuideMode('shortcut'); scrollToMockup()" class="text-sky-300 hover:text-sky-200 font-semibold">
+            Mockup တွင်ကြည့်ရန် ↑
+          </button>
+        </div>
+      </article>
+
+      <!-- METHOD 2: DIRECT DOWNLOAD -->
+      <article class="glass-card rounded-3xl p-6 sm:p-7 border-emerald-400/35 relative overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full text-xs font-mono-code font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">
+              METHOD 02 • OFFLINE COPY
+            </span>
+            <span class="text-xs font-semibold text-slate-400">⬇️ Local Download</span>
+          </div>
+
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">
+            ၂။ Dataset များနှင့် ဖိုင်များ Download ချနည်း
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+            OneDrive Account ဖြင့် Sync မလုပ်သေးဘဲ မိမိကွန်ပျူတာထဲသို့ ဖိုင်များကို တိုက်ရိုက် Download ဆွဲယူလိုပါက အောက်ပါနည်းလမ်း (၂) မျိုးဖြင့် ပြုလုပ်နိုင်ပါသည် —
+          </p>
+
+          <ol class="mt-5 space-y-3.5">
+            <li class="step-item flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500/40 transition cursor-pointer" onclick="toggleStepDone(this)">
+              <span class="step-badge w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono-code text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <strong class="text-emerald-300 block mb-1">Folder တစ်ခုလုံး Download ဆွဲရန်:</strong>
+                မည်သည့်ဖိုင်ကိုမျှ Select မမှတ်ဘဲ အပေါ်ဘက် Menu Bar တွင်ရှိသော <strong class="text-white bg-emerald-500/20 px-1.5 py-0.5 rounded font-mono-code text-xs">⬇️ Download</strong> ခလုတ်ကို တိုက်ရိုက်နှိပ်ပါ (ZIP ဖိုင်အဖြစ် ကျလာပါမည်)။
+              </div>
+            </li>
+
+            <li class="step-item flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500/40 transition cursor-pointer" onclick="toggleStepDone(this)">
+              <span class="step-badge w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono-code text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <strong class="text-emerald-300 block mb-1">သီးခြား ဖိုင် / Folder တစ်ခုချင်းစီ Download ဆွဲရန်:</strong>
+                မိမိလိုအပ်သော Folder (ဥပမာ - <code class="text-sky-300 font-mono-code text-xs">01_Data</code>) သို့မဟုတ် ဖိုင်ဘေးရှိ စက်ဝိုင်းအကွက်လေးကို <strong>Select (✓)</strong> မှတ်ပြီးမှ <strong class="text-white bg-emerald-500/20 px-1.5 py-0.5 rounded font-mono-code text-xs">⬇️ Download</strong> ကို နှိပ်ပါ။
+              </div>
+            </li>
+          </ol>
+
+          <!-- Extra Helpful Tip for ZIP -->
+          <div class="mt-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 leading-relaxed">
+            <strong class="text-amber-300">📌 သတိပြုရန်:</strong> Folder လိုက် Download ဆွဲပါက <code>.zip</code> ဖိုင်အဖြစ် ရရှိမည်ဖြစ်သဖြင့် Excel / Power BI တွင် မချိတ်ဆက်မီ <strong>Right-Click ➔ Extract All</strong> ပြုလုပ်၍ ဖိုင်ဖြည်ပြီးမှ အသုံးပြုပါရန်။
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <span>✔ ပြီးစီးသွားသော အဆင့်များကို နှိပ်၍ မှတ်သားနိုင်ပါသည်</span>
+          <button type="button" onclick="setGuideMode('download'); scrollToMockup()" class="text-emerald-300 hover:text-emerald-200 font-semibold">
+            Mockup တွင်ကြည့်ရန် ↑
+          </button>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="text-center text-xs text-slate-400 pt-2 pb-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span>© The Insights Solution (TIS) — Data Analytics & BI Training</span>
+      <div class="flex items-center gap-4">
+        <a href="https://arkarpro.github.io/tis"
+           class="text-sky-300 hover:text-emerald-300 font-semibold transition inline-flex items-center gap-1">
+          <span>🌐 TIS Website သို့ ပြန်သွားရန်</span>
+          <span class="font-mono-code">↗</span>
+        </a>
+        <span class="text-slate-700">|</span>
+        <span class="font-mono-code text-slate-500">Folder: 00_TIS_Data_Analytics</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- CUSTOM TOAST MESSAGE (No alert() used) -->
+  <div id="toast-box" class="toast-hidden fixed bottom-5 right-5 z-50 bg-slate-900 border border-emerald-400/50 text-emerald-200 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium transition-all duration-300">
+    <span class="text-emerald-400 text-base">✔</span>
+    <span id="toast-msg">OneDrive Share Link ကို Copy ကူးပြီးပါပြီ။</span>
+  </div>
+
+  <script>
+    const SHARE_URL = "https://onedrive.live.com/?id=%2Fpersonal%2F05d227db91bf3aa2%2FDocuments%2F00%5FTIS%5FData%5FAnalytics&listurl=%2Fpersonal%2F05d227db91bf3aa2%2FDocuments&ithint=folder&migratedtospo=true&redeem=aHR0cHM6Ly8xZHJ2Lm1zL2YvYy8wNWQyMjdkYjkxYmYzYWEyL0lnRDlnMlNoTDV2Z1FKeU1LelJ4bUhFUkFlOFBobDVEVGdQVG9rbUVmY1p5NGJZ&ga=1";
+
+    // Sample items matching the actual 00_TIS_Data_Analytics folder screenshot
+    const MOCK_ITEMS = [
+      { icon: "📁", name: "01_Data", meta: "15 items", selected: true },
+      { icon: "📁", name: "02_Workflows", meta: "21 items", selected: false },
+      { icon: "📁", name: "03_Designs", meta: "29 items", selected: false },
+      { icon: "📁", name: "04_Icons", meta: "127 items", selected: false },
+      { icon: "📁", name: "05_PL-300", meta: "3 items", selected: false },
+      { icon: "📄", name: "Power BI Class Preparation Guide.pdf", meta: "406 KB", selected: false },
+      { icon: "📗", name: "Power BI-Master of Data Flow_Capstone_Assessment.xlsx", meta: "190 KB", selected: false }
+    ];
+
+    let currentMode = "shortcut";
+    let toastTimer = null;
+
+    // Render simulated OneDrive file rows
+    function renderMockRows() {
+      const container = document.getElementById("mock-file-rows");
+      const isDownload = currentMode === "download";
+
+      container.innerHTML = MOCK_ITEMS.map((item, idx) => {
+        const isChecked = isDownload && item.selected;
+        return `
+          <div onclick="toggleMockRow(${idx})"
+               class="px-4 sm:px-6 py-2.5 flex items-center justify-between transition cursor-pointer ${
+                 isChecked ? "bg-emerald-50/90" : "hover:bg-slate-50"
+               }">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-4 h-4 rounded-full border flex items-center justify-center text-[10px] font-bold shrink-0 transition ${
+                isChecked
+                  ? "bg-emerald-500 border-emerald-600 text-white"
+                  : isDownload
+                    ? "border-emerald-400 bg-white"
+                    : "border-slate-300 bg-white opacity-50"
+              }">
+                ${isChecked ? "✓" : ""}
+              </span>
+              <span class="text-base shrink-0">${item.icon}</span>
+              <span class="font-medium text-slate-800 truncate">${item.name}</span>
+            </div>
+            <div class="flex items-center gap-6 sm:gap-12 text-xs text-slate-500 shrink-0 ml-2">
+              <span class="hidden sm:inline">${item.meta}</span>
+              <span class="text-slate-400">👥 Shared</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Allow toggling rows in Download mode to demonstrate selective download
+    function toggleMockRow(index) {
+      if (currentMode !== "download") {
+        setGuideMode("download");
+      }
+      MOCK_ITEMS[index].selected = !MOCK_ITEMS[index].selected;
+      renderMockRows();
+    }
+
+    // Switch between Method 1 (Shortcut) and Method 2 (Download) visual guide
+    function setGuideMode(mode) {
+      currentMode = mode;
+      const tabShortcut = document.getElementById("tab-shortcut");
+      const tabDownload = document.getElementById("tab-download");
+      const mockShortcutBtn = document.getElementById("mock-btn-shortcut");
+      const mockDownloadBtn = document.getElementById("mock-btn-download");
+      const dropdown = document.getElementById("mock-shortcut-dropdown");
+      const hintBar = document.getElementById("mock-hint-bar");
+
+      if (mode === "shortcut") {
+        tabShortcut.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-[#0078D4] text-white shadow";
+        tabDownload.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white";
+
+        mockShortcutBtn.className = "mockup-highlight-blue px-3.5 py-1.5 rounded-md border-2 text-xs font-bold text-[#0078D4] flex items-center gap-1.5 transition cursor-pointer";
+        mockDownloadBtn.className = "px-3.5 py-1.5 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition cursor-pointer";
+        dropdown.classList.remove("hidden");
+
+        hintBar.className = "px-4 sm:px-6 py-3 bg-sky-50 border-t border-sky-200 text-xs sm:text-sm text-sky-900 flex items-center gap-2";
+        hintBar.innerHTML = `<span class="font-bold text-[#0078D4]">👉 Shortcut ယူရန်:</span><span>Menu Bar ပေါ်ရှိ <strong>"Add shortcut to My files"</strong> ကိုနှိပ်ပြီး <strong>"My files"</strong> (သို့မဟုတ်) <strong>"Shortcuts"</strong> ကို ရွေးချယ်ပါ။</span>`;
+      } else {
+        tabDownload.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-emerald-500 text-slate-950 shadow";
+        tabShortcut.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white";
+
+        mockShortcutBtn.className = "px-3.5 py-1.5 rounded-md border border-slate-300 bg-white text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition cursor-pointer";
+        mockDownloadBtn.className = "mockup-highlight-green px-3.5 py-1.5 rounded-md border-2 text-xs font-bold text-emerald-700 flex items-center gap-1.5 transition cursor-pointer";
+        dropdown.classList.add("hidden");
+
+        hintBar.className = "px-4 sm:px-6 py-3 bg-emerald-50 border-t border-emerald-200 text-xs sm:text-sm text-emerald-900 flex items-center gap-2";
+        hintBar.innerHTML = `<span class="font-bold text-emerald-700">👉 Download ချရန်:</span><span>Folder တစ်ခုလုံးဆွဲရန် <strong>"Download"</strong> ကိုတိုက်ရိုက်နှိပ်ပါ (သို့) ဖိုင်/Folder ဘေးမှ အဝိုင်းလေးကို <strong>Select (✓)</strong> မှတ်ပြီး Download နှိပ်ပါ။</span>`;
+      }
+
+      renderMockRows();
+    }
+
+    // Smooth scroll to visual mockup
+    function scrollToMockup() {
+      const el = document.getElementById("tab-shortcut");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Toggle step completion state when students click a step
+    function toggleStepDone(liEl) {
+      const isDone = liEl.dataset.done === "true";
+      const badge = liEl.querySelector(".step-badge");
+      if (!isDone) {
+        liEl.dataset.done = "true";
+        liEl.classList.add("border-emerald-500/50", "bg-emerald-950/30");
+        badge.dataset.orig = badge.textContent;
+        badge.textContent = "✓";
+        badge.classList.add("bg-emerald-500", "text-slate-950", "border-emerald-400");
+      } else {
+        liEl.dataset.done = "false";
+        liEl.classList.remove("border-emerald-500/50", "bg-emerald-950/30");
+        badge.textContent = badge.dataset.orig || "1";
+        badge.classList.remove("bg-emerald-500", "text-slate-950", "border-emerald-400");
+      }
+    }
+
+    // Copy OneDrive link using document.execCommand('copy') for iFrame compatibility
+    function copyShareLink() {
+      try {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = SHARE_URL;
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.focus();
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        showToast("OneDrive Share Link ကို Copy ကူးပြီးပါပြီ။");
+      } catch (err) {
+        showToast("Link Copy ကူးရာတွင် အဆင်မပြေပါ၊ ခလုတ်ကို တိုက်ရိုက်နှိပ်၍ ဝင်ပါ။");
+      }
+    }
+
+    // Custom Toast Notification
+    function showToast(message) {
+      const toast = document.getElementById("toast-box");
+      const msg = document.getElementById("toast-msg");
+      if (!toast || !msg) return;
+      msg.textContent = message;
+      toast.classList.remove("toast-hidden");
+      toast.classList.add("toast-visible");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("toast-visible");
+        toast.classList.add("toast-hidden");
+      }, 3000);
+    }
+
+    // Initialize mockup on page load
+    window.addEventListener("load", () => {
+      setGuideMode("shortcut");
+    });
+  </script>
+</body>
+</html>
