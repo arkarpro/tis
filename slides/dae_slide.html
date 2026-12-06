@@ -287,8 +287,9 @@
   <!-- TOP PRESENTATION HEADER -->
   <header class="w-full px-4 sm:px-8 pt-4 pb-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 z-20">
     <div class="flex items-center gap-3.5">
-      <!-- TIS Emblem -->
-      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#2F80ED] via-[#38BDF8] to-[#00E676] p-[1.5px] shadow-lg shadow-sky-500/20 shrink-0">
+      <!-- TIS Emblem (Clickable to TIS Website) -->
+      <a href="https://arkarpro.github.io/tis" title="TIS Website သို့ ပြန်သွားရန်"
+         class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#2F80ED] via-[#38BDF8] to-[#00E676] p-[1.5px] shadow-lg shadow-sky-500/20 shrink-0 hover:scale-105 transition">
         <div class="w-full h-full bg-[#0B1220] rounded-[10px] flex items-center justify-center">
           <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
             <path d="M6 22L13 15L18 19L26 9" stroke="#00E676" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -296,12 +297,14 @@
             <rect x="6" y="24" width="20" height="2.5" rx="1.25" fill="#2F80ED" opacity="0.75"/>
           </svg>
         </div>
-      </div>
+      </a>
       <div>
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-0.5 text-[11px] font-mono-code font-bold tracking-wider uppercase rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
-            The Insights Solution (TIS)
-          </span>
+          <a href="https://arkarpro.github.io/tis" title="TIS Website သို့ ပြန်သွားရန်"
+             class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-mono-code font-bold tracking-wider uppercase rounded-full bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 hover:text-white border border-sky-400/35 transition cursor-pointer">
+            <span>←</span>
+            <span>The Insights Solution (TIS)</span>
+          </a>
           <span class="px-2.5 py-0.5 text-[11px] font-mono-code font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
             End-to-End BI Automation Workflow
           </span>
@@ -722,7 +725,7 @@
 
   <!-- DETAILED EXPLANATION POPUP MODAL -->
   <div id="detail-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 opacity-0" onclick="closeModalOnBackdrop(event)">
-    <div id="modal-panel" class="modal-panel w-full max-w-3xl rounded-3xl overflow-hidden transform scale-95 opacity-0">
+    <div id="modal-panel" class="modal-panel w-full max-w-3xl rounded-3xl overflow-hidden transform scale-95 opacity-0 max-h-[92vh] overflow-y-auto">
       <!-- Modal Top Accent Bar -->
       <div class="h-1.5 w-full bg-gradient-to-r from-[#2F80ED] via-[#38BDF8] to-[#00E676]"></div>
 
@@ -770,6 +773,9 @@
             <div id="modal-pro-tip" class="mt-4 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-xs text-emerald-200 leading-relaxed">
               <!-- Injected dynamically via JS -->
             </div>
+            <div id="modal-cta-box" class="hidden pt-1">
+              <!-- Stage-specific CTA Button injected dynamically via JS -->
+            </div>
           </div>
         </div>
 
@@ -809,6 +815,14 @@
           "Local စက်တစ်လုံးတည်းတွင် ပိတ်မနေဘဲ Team Member များနှင့် Cloud မှတစ်ဆင့် တိုက်ရိုက် Data Sync ပြုလုပ်နိုင်ခြင်း။"
         ],
         proTip: "💡 Automation Mindset: ဖိုင်တစ်ဖိုင်ချင်းစီကို လိုက်ဖွင့်ပြီး Copy-Paste လုပ်မည့်အစား Folder တစ်ခုလုံးကို Data Source အဖြစ် ချိတ်ဆက်ခြင်းက Automation ၏ ပထမဆုံး အုတ်မြစ်ဖြစ်ပါသည်။",
+        ctaHtml: `
+          <a href="https://arkarpro.github.io/tis/slides/onedrive_dataset_guide.html" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-[#0D9488] hover:bg-[#0F766E] border border-teal-300/30 shadow-lg shadow-teal-900/50 transition">
+            <span>📁</span>
+            <span>TIS Analytic Dataset ရယူရန်</span>
+            <span class="font-mono-code">↗</span>
+          </a>
+        `,
         visualHtml: `
           <svg class="w-44 h-36 animate-float" viewBox="0 0 200 150" fill="none">
             <circle cx="100" cy="75" r="58" fill="rgba(47,128,237,0.12)" stroke="#38BDF8" stroke-dasharray="4 4"/>
@@ -941,6 +955,14 @@
           "Operation, Executive နှင့် CFO ရှုထောင့် (၃) ခုလုံးအတွက် လိုအပ်သော ဆုံးဖြတ်ချက်များကို Data အပေါ် အခြေခံ၍ ချက်ချင်း ချမှတ်နိုင်ခြင်း။"
         ],
         proTip: "🎯 Try Live Demo Left: ဘယ်ဘက်ရှိ Myanmar Map ပေါ်မှ Yangon, Mandalay သို့မဟုတ် Naypyitaw ကို နှိပ်၍ KPI ပြောင်းလဲပုံကို စမ်းကြည့်ပါ။",
+        ctaHtml: `
+          <a href="https://arkarpro.github.io/tis/#course_data_analysis" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-[#0D9488] hover:bg-[#0F766E] border border-teal-300/30 shadow-lg shadow-teal-900/50 transition">
+            <span>📘</span>
+            <span>course outline အသေးစိတ်ကြည့်ရန်</span>
+            <span class="font-mono-code">↗</span>
+          </a>
+        `,
         isInteractiveDashboard: true
       }
     };
@@ -1290,6 +1312,17 @@
       `).join('');
 
       document.getElementById('modal-pro-tip').textContent = data.proTip;
+
+      const ctaBox = document.getElementById('modal-cta-box');
+      if (ctaBox) {
+        if (data.ctaHtml) {
+          ctaBox.innerHTML = data.ctaHtml;
+          ctaBox.classList.remove('hidden');
+        } else {
+          ctaBox.innerHTML = '';
+          ctaBox.classList.add('hidden');
+        }
+      }
 
       if (data.isInteractiveDashboard) {
         renderInteractiveDashboardWidget('ALL');
