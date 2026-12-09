@@ -18,7 +18,7 @@ const COURSE_EXAM_CONFIGS = {
     durationMins: 45,
     passPercent: 70,
     accent: "#10B981",
-    backUrl: "../index.html#course_excel_basic"
+    backUrl: "https://arkarpro.github.io/tis/#course_excel_basic"
   },
   EXCEL_BIZ: {
     id: "EXCEL_BIZ",
@@ -32,7 +32,7 @@ const COURSE_EXAM_CONFIGS = {
     durationMins: 50,
     passPercent: 70,
     accent: "#0D9488",
-    backUrl: "../index.html#course_excel_biz"
+    backUrl: "https://arkarpro.github.io/tis/#course_excel_biz"
   },
   EXCEL_AUTO: {
     id: "EXCEL_AUTO",
@@ -46,7 +46,7 @@ const COURSE_EXAM_CONFIGS = {
     durationMins: 60,
     passPercent: 75,
     accent: "#38BDF8",
-    backUrl: "../index.html#course_data_analysis"
+    backUrl: "https://arkarpro.github.io/tis/#course_data_analysis"
   },
   POWER_BI: {
     id: "POWER_BI",
@@ -60,7 +60,7 @@ const COURSE_EXAM_CONFIGS = {
     durationMins: 60,
     passPercent: 75,
     accent: "#F59E0B",
-    backUrl: "../index.html#course_powerbi"
+    backUrl: "https://arkarpro.github.io/tis/#course_powerbi"
   },
   SQL: {
     id: "SQL",
@@ -74,7 +74,7 @@ const COURSE_EXAM_CONFIGS = {
     durationMins: 60,
     passPercent: 75,
     accent: "#818CF8",
-    backUrl: "../index.html#course_sql"
+    backUrl: "https://arkarpro.github.io/tis/#course_sql"
   }
 };
 

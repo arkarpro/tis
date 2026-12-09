@@ -64,6 +64,7 @@
       position: relative;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.35rem;
       padding: 0.25rem 0.15rem;
       background: transparent;
@@ -104,6 +105,17 @@
     @keyframes panelFade {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    .top-nav-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .top-nav-item.is-active {
+      color: #38BDF8 !important;
+      background-color: rgba(47, 128, 237, 0.18) !important;
+      border-bottom: 2px solid #38BDF8;
     }
     .sub-nav-pill {
       background: rgba(19, 28, 49, 0.7);
@@ -273,7 +285,7 @@
         </a>
 
         <!-- Center: 4 Main Nav Links (Desktop) -->
-        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-1.5">
+        <nav aria-label="Primary Navigation" class="hidden lg:flex flex-1 items-center justify-center gap-2">
           <button type="button" id="navBtn-courses" onclick="selectNavGroup('courses')"
                   class="top-nav-item px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/60 flex items-center gap-1.5 transition">
             <span>Courses</span>
@@ -329,19 +341,19 @@
     <div id="mobileMainTabs" class="lg:hidden border-t border-slate-800/70 bg-[#0B1220]/95">
       <div class="max-w-7xl mx-auto px-3 py-2 grid grid-cols-4 gap-1.5">
         <button type="button" id="mobNavBtn-courses" onclick="selectNavGroup('courses')"
-                class="top-nav-item py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-200 text-center transition truncate">
+                class="top-nav-item w-full py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-200 flex items-center justify-center text-center transition">
           📚 Courses
         </button>
         <button type="button" id="mobNavBtn-resources" onclick="selectNavGroup('resources')"
-                class="top-nav-item py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-200 text-center transition truncate">
+                class="top-nav-item w-full py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-200 flex items-center justify-center text-center transition">
           🎯 Resources
         </button>
         <button type="button" id="mobNavBtn-videos" data-page="videos" onclick="closeAllNavMenus(); loadPage('videos')"
-                class="top-nav-item exec-nav-btn py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-200 text-center transition truncate">
+                class="top-nav-item w-full py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-200 flex items-center justify-center text-center transition">
           🎬 Video
         </button>
         <button type="button" id="mobNavBtn-community" onclick="selectNavGroup('community')"
-                class="top-nav-item py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-200 text-center transition truncate">
+                class="top-nav-item w-full py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-200 flex items-center justify-center text-center transition">
           💬 Community
         </button>
       </div>
@@ -917,9 +929,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
   <!-- Core Scripts -->
-  <script src="js/auth.js"></script>
-  <script src="js/quiz.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/auth.js?v=20261209v5"></script>
+  <script src="js/quiz.js?v=20261209v5"></script>
+  <script src="js/api.js?v=20261209v5"></script>
+  <script src="js/main.js?v=20261209v5"></script>
 </body>
 </html>
