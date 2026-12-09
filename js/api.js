@@ -13,6 +13,7 @@ const TAB_TO_JSON = {
   "F_Hacks": "data/F_Hacks.json",
   "F_Videos": "data/F_Videos.json",
   "F_Article": "data/F_Article.json",
+  "C_EBA": "data/C_EBA.json",
   "C_EFBM": "data/C_EFBM.json",
   "C_DAE": "data/C_DAE.json",
   "C_PBI": "data/C_PBI.json",

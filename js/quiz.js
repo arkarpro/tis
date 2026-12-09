@@ -503,6 +503,11 @@ function downloadCertificate() {
     document.getElementById('cert-student-name').innerText = userName;
     document.getElementById('cert-level-name').innerText = `${testName} (${displayLevel})`;
     document.getElementById('cert-score').innerText = finalPercentage;
+    const certDateEl = document.getElementById('cert-date');
+    if (certDateEl) {
+        const formattedDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        certDateEl.innerText = `Issued: ${formattedDate}`;
+    }
     document.getElementById('cert-id').innerText = `ID: ${certId}`;
 
     html2canvas(certNode, { scale: 2, useCORS: true }).then(canvas => {

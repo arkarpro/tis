@@ -42,6 +42,13 @@
     "Is_Active": true
   },
   {
+    "Setting_Key": "scope_course_excel_basic",
+    "Setting_Name": "Scope: Excel Basic to Advance",
+    "Value_Text": "၁၀ ရက် (နာရီ ၂၀) အတွင်း Excel အခြေခံမှစ၍ လုပ်ငန်းခွင်သုံး Advance Level (Lookup, Tables, PivotTable, Dynamic Arrays & Executive Dashboard) အထိ ယုံကြည်မှုအပြည့်ဖြင့် အသုံးချနိုင်ရန် Google Meet Live Class ဖြင့် လက်တွေ့သင်ကြားပေးပါသည်။",
+    "Value_URL": "",
+    "Is_Active": true
+  },
+  {
     "Setting_Key": "scope_course_excel_biz",
     "Setting_Name": "Scope: Excel Biz",
     "Value_Text": "လုပ်ငန်းခွင်သုံး Excel အခြေခံမှ လက်တွေ့အသုံးချမှုအထိ — Bank Statement ရှင်းလင်းခြင်း၊ Table Structure များ စနစ်တကျ တည်ဆောက်ခြင်းနှင့် Pivot Tables သုံး၍ Report ဆွဲနည်းများကို လုပ်ငန်းခွင်တွင် တိုက်ရိုက်အသုံးတည့်စေမည့် Video Class ဖြင့် အချိန်မရွေး လေ့လာနိုင်ပါသည်။",

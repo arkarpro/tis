@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google Analytics 4 (TIS Portal: G-E27X58X14W) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E27X58X14W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-E27X58X14W');
+  </script>
   <title>The Insights Solution | Data, BI &amp; Excel Academy</title>
   <meta name="description" content="Practical Myanmar-language training in Excel Automation, Power Query, Power BI, and SQL Data Warehousing by The Insights Solution (TIS)." />
   <meta property="og:title" content="The Insights Solution | Data, BI &amp; Excel Academy" />
@@ -51,62 +59,34 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Executive Navigation Button States */
+    /* Executive Navigation Text-Link States (Clean Option B, No Card Boxes) */
     .exec-nav-btn {
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 0.65rem;
-      padding: 0.72rem 1.05rem;
-      background-color: #131C31;
+      gap: 0.35rem;
+      padding: 0.25rem 0.15rem;
+      background: transparent;
       color: #94A3B8;
-      border: 1px solid rgba(56, 189, 248, 0.16);
-      border-radius: 0.65rem;
-      font-size: 0.85rem;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-size: 0.84rem;
       font-weight: 500;
       letter-spacing: -0.01em;
       cursor: pointer;
       user-select: none;
-      transition: background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-                  border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-                  color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-                  box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-                  transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    .exec-nav-btn .nav-icon { color: #38BDF8; opacity: 0.8; flex-shrink: 0; transition: transform 180ms ease, opacity 180ms ease, color 180ms ease; }
-    .exec-nav-btn .nav-chevron { opacity: 0; transform: translateX(-4px); transition: opacity 180ms ease, transform 180ms ease; color: #38BDF8; }
-    .exec-nav-btn::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 22%;
-      height: 56%;
-      width: 3px;
-      border-radius: 0 3px 3px 0;
-      background-color: transparent;
-      transition: background-color 180ms ease, height 180ms ease;
+      transition: color 160ms ease, border-color 160ms ease;
     }
     .exec-nav-btn:hover:not(.is-active) {
-      background-color: #18243E;
       color: #F8FAFC;
-      border-color: #38BDF8;
-      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.18);
-      transform: translateY(-1px);
+      border-bottom-color: rgba(56, 189, 248, 0.45);
     }
-    .exec-nav-btn:hover:not(.is-active) .nav-icon { opacity: 1; transform: translateX(1px); }
-    .exec-nav-btn:hover:not(.is-active) .nav-chevron { opacity: 0.85; transform: translateX(0); }
-    .exec-nav-btn:hover:not(.is-active)::before { background-color: #38BDF8; }
     .exec-nav-btn.is-active {
-      background: linear-gradient(135deg, #2F80ED 0%, #1D4ED8 100%);
-      color: #FFFFFF;
-      font-weight: 600;
-      border-color: #38BDF8;
-      box-shadow: 0 0 22px rgba(47, 128, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #38BDF8;
+      font-weight: 700;
+      border-bottom-color: #38BDF8;
     }
-    .exec-nav-btn.is-active .nav-icon,
-    .exec-nav-btn.is-active .nav-chevron { color: #FFFFFF; opacity: 1; transform: translateX(0); }
-    .exec-nav-btn.is-active::before { background-color: #FFFFFF; height: 64%; top: 18%; }
-    .exec-nav-btn:focus-visible { outline: 2px solid #38BDF8; outline-offset: 2px; }
+    .exec-nav-btn:focus-visible { outline: 2px solid #38BDF8; outline-offset: 3px; border-radius: 4px; }
 
     /* KPI / Content Cards */
     .kpi-card {
@@ -124,6 +104,31 @@
     @keyframes panelFade {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    .sub-nav-pill {
+      background: rgba(19, 28, 49, 0.7);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      color: #CBD5E1;
+    }
+    .sub-nav-pill:hover:not(.is-active) {
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #FFFFFF;
+    }
+    .sub-nav-pill.is-active {
+      background: linear-gradient(135deg, #2F80ED, #1D4ED8);
+      border-color: #38BDF8;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 14px rgba(47, 128, 237, 0.25);
+    }
+    body.light-mode .sub-nav-pill {
+      background: #F8FAFC !important;
+      border-color: #CBD5E1 !important;
+      color: #334155 !important;
+    }
+    body.light-mode .sub-nav-pill.is-active {
+      background: linear-gradient(135deg, #2563EB, #1D4ED8) !important;
+      border-color: #1D4ED8 !important;
+      color: #FFFFFF !important;
     }
     .animate-panel { animation: panelFade 260ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
 
@@ -168,18 +173,17 @@
       border-color: rgba(255, 255, 255, 0.2) !important;
     }
     body.light-mode .exec-nav-btn {
-      background-color: #FFFFFF;
+      background: transparent;
       color: #475569;
-      border-color: #CBD5E1;
+      border-bottom-color: transparent;
     }
     body.light-mode .exec-nav-btn:hover:not(.is-active) {
-      background-color: #F8FAFC;
       color: #0F172A;
-      border-color: #2563EB;
+      border-bottom-color: rgba(37, 99, 235, 0.45);
     }
-    body.light-mode .exec-nav-btn.is-active,
-    body.light-mode .exec-nav-btn.is-active * {
-      color: #FFFFFF !important;
+    body.light-mode .exec-nav-btn.is-active {
+      color: #1D4ED8 !important;
+      border-bottom-color: #1D4ED8 !important;
     }
     body.light-mode h1, body.light-mode h2, body.light-mode h3,
     body.light-mode h4, body.light-mode h5, body.light-mode strong,
@@ -227,6 +231,22 @@
       color: #0F172A !important;
       border-color: #CBD5E1 !important;
     }
+    body.light-mode #topNavbar,
+    body.light-mode #subNavBar,
+    body.light-mode #mobileMainTabs,
+    body.light-mode #navAuthDropdown {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-color: #E2E8F0 !important;
+      color: #0F172A !important;
+    }
+    body.light-mode .top-nav-item {
+      color: #334155 !important;
+    }
+    body.light-mode .top-nav-item:hover,
+    body.light-mode .top-nav-item.is-active {
+      color: #1D4ED8 !important;
+      background-color: #EFF6FF !important;
+    }
     body.light-mode #themeToggleBtn,
     body.light-mode #navAuthBtn {
       background-color: #FFFFFF !important;
@@ -237,129 +257,132 @@
 </head>
 <body class="antialiased selection:bg-[#2F80ED] selection:text-white">
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+  <!-- STICKY EXECUTIVE TOP NAVBAR + MEGA-MENU -->
+  <header id="topNavbar" class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0B1220]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-16 flex items-center justify-between gap-4">
+        <!-- Left: Logo + Brand -->
+        <a href="#about" onclick="closeAllNavMenus(); loadPage('about'); return false;" class="flex items-center gap-3 group shrink-0">
+          <img src="Media_Files/branding/logo1.webp" alt="TIS Logo"
+               onerror="this.src='Media_Files/logo.webp'"
+               class="w-9 h-9 rounded-xl border border-[#38BDF8]/40 object-cover shadow-lg shadow-[#2F80ED]/20 group-hover:scale-105 transition" />
+          <div>
+            <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#38BDF8] block leading-tight">The Insights Solution</span>
+            <p class="hidden sm:block text-[11px] text-slate-400 leading-tight">Enterprise Data Strategy &amp; Training</p>
+          </div>
+        </a>
 
-    <!-- Top Utility / Environment Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-800/80">
-      <a href="#about" onclick="loadPage('about'); return false;" class="flex items-center gap-3 group">
-        <img src="Media_Files/branding/logo1.webp" alt="TIS Logo"
-             onerror="this.src='Media_Files/logo.webp'"
-             class="w-10 h-10 rounded-xl border border-[#38BDF8]/40 object-cover shadow-lg shadow-[#2F80ED]/20 group-hover:scale-105 transition" />
-        <div>
-          <span class="text-xs font-semibold uppercase tracking-widest text-[#38BDF8]">The Insights Solution</span>
-          <p class="text-xs text-slate-400">Enterprise Data Strategy & Executive Training</p>
+        <!-- Center: 4 Main Nav Links (Desktop) -->
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-1.5">
+          <button type="button" id="navBtn-courses" onclick="selectNavGroup('courses')"
+                  class="top-nav-item px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/60 flex items-center gap-1.5 transition">
+            <span>Courses</span>
+          </button>
+          <button type="button" id="navBtn-resources" onclick="selectNavGroup('resources')"
+                  class="top-nav-item px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/60 flex items-center gap-1.5 transition">
+            <span>Free Resources</span>
+          </button>
+          <button type="button" id="navBtn-videos" data-page="videos" onclick="closeAllNavMenus(); loadPage('videos')"
+                  class="top-nav-item exec-nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/60 flex items-center gap-1.5 transition">
+            <span>Video</span>
+          </button>
+          <button type="button" id="navBtn-community" onclick="selectNavGroup('community')"
+                  class="top-nav-item px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/60 flex items-center gap-1.5 transition">
+            <span>Community</span>
+          </button>
+        </nav>
+
+        <!-- Right: Theme Toggle + Login/User Dropdown + Mobile Hamburger -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Dark / Light Mode"
+                  class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#131C31] hover:bg-[#18243E] border border-slate-700/80 text-xs font-semibold text-slate-200 transition">
+            <span id="themeToggleIcon">☀️</span>
+            <span id="themeToggleLabel" class="hidden sm:inline">Light</span>
+          </button>
+
+          <div class="relative" id="navAuthWrapper">
+            <button type="button" id="navAuthBtn"
+                    class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#131C31] hover:bg-[#18243E] border border-[#38BDF8]/30 text-xs font-semibold text-slate-100 transition">
+              <span>👤</span>
+              <span id="navAuthLabel">Login</span>
+              <span id="navAuthCaret" class="hidden text-[10px] opacity-70">▾</span>
+            </button>
+            <div id="navAuthDropdown" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-[#131C31] border border-slate-700/90 shadow-2xl p-1.5 z-50">
+              <div class="px-3 py-2 border-b border-slate-800/80 mb-1">
+                <p id="navAuthDropdownName" class="text-xs font-bold text-white truncate">Student</p>
+                <p class="text-[10px] text-emerald-400">● Signed in</p>
+              </div>
+              <button type="button" onclick="confirmLogout()"
+                      class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-red-400 hover:bg-red-500/15 flex items-center gap-2 transition">
+                <span>🚪</span>
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+
+
         </div>
-      </a>
+      </div>
+    </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#131C31] border border-slate-700/70 text-xs text-slate-300">
-          <span class="w-2 h-2 rounded-full bg-[#0D9488] animate-pulse"></span>
-          <span>Live Zoom + Recordings • <strong class="font-medium text-slate-100">Practical On-Job Learning</strong></span>
-        </div>
-
-        <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Dark / Light Mode"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#131C31] hover:bg-[#18243E] border border-slate-700/80 text-xs font-semibold text-slate-200 transition">
-          <span id="themeToggleIcon">☀️</span>
-          <span id="themeToggleLabel">Light</span>
+    <!-- Mobile Row 2: Always-Visible 4 Main Tabs (No Hamburger Needed) -->
+    <div id="mobileMainTabs" class="lg:hidden border-t border-slate-800/70 bg-[#0B1220]/95">
+      <div class="max-w-7xl mx-auto px-3 py-2 grid grid-cols-4 gap-1.5">
+        <button type="button" id="mobNavBtn-courses" onclick="selectNavGroup('courses')"
+                class="top-nav-item py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-200 text-center transition truncate">
+          📚 Courses
         </button>
-
-        <button type="button" id="navAuthBtn"
-                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#131C31] hover:bg-[#18243E] border border-[#38BDF8]/30 text-xs font-semibold text-slate-100 transition">
-          <span>👤</span>
-          <span id="navAuthLabel">Login / Sign In</span>
+        <button type="button" id="mobNavBtn-resources" onclick="selectNavGroup('resources')"
+                class="top-nav-item py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-200 text-center transition truncate">
+          🎯 Resources
+        </button>
+        <button type="button" id="mobNavBtn-videos" data-page="videos" onclick="closeAllNavMenus(); loadPage('videos')"
+                class="top-nav-item exec-nav-btn py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-200 text-center transition truncate">
+          🎬 Video
+        </button>
+        <button type="button" id="mobNavBtn-community" onclick="selectNavGroup('community')"
+                class="top-nav-item py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-200 text-center transition truncate">
+          💬 Community
         </button>
       </div>
     </div>
 
-    <!-- 1. EXECUTIVE HERO / WELCOME BANNER -->
-    <header class="relative overflow-hidden rounded-2xl bg-[#131C31]/90 border border-slate-800/90 p-6 sm:p-8 mb-7 shadow-2xl">
-      <div class="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full bg-[#2F80ED]/10 blur-3xl"></div>
-      <div class="pointer-events-none absolute right-24 -bottom-20 w-64 h-64 rounded-full bg-[#0D9488]/10 blur-3xl"></div>
-
-      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#2F80ED]/15 border border-[#38BDF8]/30 text-[#38BDF8] text-xs font-medium mb-3">
-            <span>⚡</span>
-            <span>Empowering Your Career with Modern Data Skills</span>
-          </div>
-          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#F8FAFC] mb-2">
-            TIS Executive Learning Portal
-          </h1>
-          <p class="text-sm sm:text-base text-[#94A3B8] leading-relaxed">
-            Master Power BI, Excel Automation, SQL & Data Analytics with real-world case studies, 100+ free Excel hacks, and interactive certification mock tests.
-          </p>
+    <!-- Persistent Sub-Navigator Bar (Stays Visible for Active Group) -->
+    <div id="subNavBar" class="hidden border-t border-slate-800/70 bg-[#0F172A]/85">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+        <!-- Courses Sub-Nav -->
+        <div id="subNav-courses" class="hidden flex flex-wrap items-center gap-2">
+          <button type="button" data-page="course_excel_basic" onclick="loadPage('course_excel_basic')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">📗 Excel Basic to Advance</button>
+          <button type="button" data-page="course_excel_biz" onclick="loadPage('course_excel_biz')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">📊 Excel for Business Management</button>
+          <button type="button" data-page="course_data_analysis" onclick="loadPage('course_data_analysis')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">⚡ Data Analysis &amp; Automation</button>
+          <button type="button" data-page="course_powerbi" onclick="loadPage('course_powerbi')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">📈 Power BI Basic to Master</button>
+          <button type="button" data-page="course_sql" onclick="loadPage('course_sql')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">🗄️ SQL for Data Analytics</button>
         </div>
 
-        <div class="flex sm:inline-flex items-center gap-5 px-5 py-4 rounded-xl bg-[#0B1220]/80 border border-slate-800/90 shrink-0 tabular-nums">
-          <div>
-            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Students Trained</p>
-            <div class="flex items-baseline gap-2 mt-0.5">
-              <span class="text-xl sm:text-2xl font-bold text-[#F8FAFC]">1,500+</span>
-              <span class="text-xs font-medium text-[#0D9488] bg-[#0D9488]/15 px-1.5 py-0.5 rounded">5.0 ⭐</span>
-            </div>
-          </div>
-          <div class="h-9 w-px bg-slate-800"></div>
-          <div>
-            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Mock Questions</p>
-            <div class="flex items-baseline gap-1.5 mt-0.5">
-              <span class="text-xl sm:text-2xl font-bold text-[#38BDF8]">245</span>
-              <span class="text-xs text-slate-400">Excel + PL-300</span>
-            </div>
-          </div>
+        <!-- Free Resources Sub-Nav -->
+        <div id="subNav-resources" class="hidden flex flex-wrap items-center gap-2">
+          <button type="button" data-page="excel_hacks" onclick="loadPage('excel_hacks')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">💡 100+ Excel Hacks</button>
+          <button type="button" data-page="mock_excel" onclick="loadPage('mock_excel')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">🎯 Excel Self-Paced Quiz</button>
+          <button type="button" data-page="mock_pl300" onclick="loadPage('mock_pl300')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">🏆 PL-300 Practice Mock</button>
+          <button type="button" data-page="projects" onclick="loadPage('projects')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">🚀 Projects</button>
+          <button type="button" data-page="interview" onclick="loadPage('interview')" class="exec-nav-btn sub-nav-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition">💼 Interview</button>
+        </div>
+
+        <!-- Community Sub-Nav -->
+        <div id="subNav-community" class="hidden flex flex-wrap items-center gap-2">
+          <button type="button" data-page="review" onclick="loadPage('review')" class="exec-nav-btn sub-nav-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">⭐ Reviews</button>
+          <button type="button" data-page="qna" onclick="loadPage('qna')" class="exec-nav-btn sub-nav-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">❓ Q&amp;A</button>
+          <a href="https://invite.viber.com/?g2=AQATsHgQf%2FIiQldXuuDNgHL9oDQZ8dHROHNWBRAUqPmbr0YP0yPZr6HRSyg%2FJTAu" target="_blank" rel="noopener"
+             class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-purple-600/20 hover:bg-purple-600 border border-purple-400/40 text-purple-300 hover:text-white transition">
+            💬 Join Viber Community ↗
+          </a>
         </div>
       </div>
-    </header>
+    </div>
 
-    <!-- 2. EXECUTIVE PAGE NAVIGATOR -->
-    <section id="pageNavigator" aria-label="Portal Navigation" class="mb-7">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Page Navigator</h2>
-        <div class="flex items-center gap-2 text-xs">
-          <button type="button" onclick="loadPage('projects')" class="text-slate-400 hover:text-[#38BDF8] transition">Projects</button>
-          <span class="text-slate-700">•</span>
-          <button type="button" onclick="loadPage('review')" class="text-slate-400 hover:text-[#38BDF8] transition">Reviews</button>
-          <span class="text-slate-700">•</span>
-          <button type="button" onclick="loadPage('qna')" class="text-slate-400 hover:text-[#38BDF8] transition">Q&A</button>
-          <span class="text-slate-700">•</span>
-          <button type="button" onclick="loadPage('interview')" class="text-slate-400 hover:text-[#38BDF8] transition font-semibold">💼 Interview</button>
-        </div>
-      </div>
+  </header>
 
-      <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 gap-2.5">
-        <button type="button" data-page="about" onclick="loadPage('about')" class="exec-nav-btn is-active justify-between" aria-pressed="true">
-          <span class="flex items-center gap-2 truncate"><span class="nav-icon">🏠</span><span class="truncate">Overview</span></span>
-          <span class="nav-chevron">›</span>
-        </button>
-        <button type="button" data-page="course_excel_biz" onclick="loadPage('course_excel_biz')" class="exec-nav-btn justify-between" aria-pressed="false">
-          <span class="flex items-center gap-2 truncate"><span class="nav-icon">📊</span><span class="truncate">Excel Biz</span></span>
-          <span class="nav-chevron">›</span>
-        </button>
-        <button type="button" data-page="course_data_analysis" onclick="loadPage('course_data_analysis')" class="exec-nav-btn justify-between" aria-pressed="false">
-          <span class="flex items-center gap-2 truncate"><span class="nav-icon">🎓</span><span class="truncate">Excel Automation</span></span>
-          <span class="nav-chevron">›</span>
-        </button>
-        <button type="button" data-page="course_powerbi" onclick="loadPage('course_powerbi')" class="exec-nav-btn justify-between" aria-pressed="false">
-          <span class="flex items-center gap-2 truncate"><span class="nav-icon">📈</span><span class="truncate">Power BI</span></span>
-          <span class="nav-chevron">›</span>
-        </button>
-        <button type="button" data-page="course_sql" onclick="loadPage('course_sql')" class="exec-nav-btn justify-between" aria-pressed="false">
-          <span class="flex items-center gap-2 truncate"><span class="nav-icon">🗄️</span><span class="truncate">SQL</span></span>
-          <span class="nav-chevron">›</span>
-        </button>
-        <button type="button" data-page="excel_hacks" onclick="loadPage('excel_hacks')" class="exec-nav-btn justify-between" aria-pressed="false">
-          <span class="flex items-center gap-2 truncate"><span class="nav-icon">💡</span><span class="truncate">100+ Hacks</span></span>
-          <span class="nav-chevron">›</span>
-        </button>
-        <button type="button" data-page="mock_excel" onclick="loadPage('mock_excel')" class="exec-nav-btn justify-between" aria-pressed="false">
-          <span class="flex items-center gap-2 truncate"><span class="nav-icon">🎯</span><span class="truncate">Excel Quiz</span></span>
-          <span class="nav-chevron">›</span>
-        </button>
-        <button type="button" data-page="mock_pl300" onclick="loadPage('mock_pl300')" class="exec-nav-btn justify-between" aria-pressed="false">
-          <span class="flex items-center gap-2 truncate"><span class="nav-icon">🏆</span><span class="truncate">PL-300 Mock</span></span>
-          <span class="nav-chevron">›</span>
-        </button>
-      </nav>
-    </section>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
     <!-- 3. DYNAMIC MODULE HEADER & CONTENT VIEW -->
     <main class="pb-20">
@@ -404,6 +427,7 @@
           <h4 class="text-xs font-bold text-[#F8FAFC] uppercase tracking-wider mb-3">Courses &amp; Learning</h4>
           <ul class="space-y-2 text-xs">
             <li><a href="#about" onclick="loadPage('about'); return false;" class="hover:text-[#38BDF8] transition">🏠 Overview &amp; About TIS</a></li>
+            <li><a href="#course_excel_basic" onclick="loadPage('course_excel_basic'); return false;" class="hover:text-[#38BDF8] transition">📗 Excel Basic to Advance</a></li>
             <li><a href="#course_excel_biz" onclick="loadPage('course_excel_biz'); return false;" class="hover:text-[#38BDF8] transition">📊 Excel Biz (Video Class)</a></li>
             <li><a href="#course_data_analysis" onclick="loadPage('course_data_analysis'); return false;" class="hover:text-[#38BDF8] transition">🎓 Excel Automation (Zoom)</a></li>
             <li><a href="#course_powerbi" onclick="loadPage('course_powerbi'); return false;" class="hover:text-[#38BDF8] transition">📈 Power BI Basic to Master</a></li>
@@ -418,6 +442,7 @@
             <li><a href="#mock_excel" onclick="loadPage('mock_excel'); return false;" class="hover:text-[#38BDF8] transition">🎯 Excel Skills Quiz</a></li>
             <li><a href="#mock_pl300" onclick="loadPage('mock_pl300'); return false;" class="hover:text-[#38BDF8] transition">🏆 PL-300 Mock Test</a></li>
             <li><a href="#projects" onclick="loadPage('projects'); return false;" class="hover:text-[#38BDF8] transition">💼 Featured Projects</a></li>
+            <li><a href="#videos" onclick="loadPage('videos'); return false;" class="hover:text-[#38BDF8] transition">🎬 Video Library</a></li>
             <li><a href="#review" onclick="loadPage('review'); return false;" class="hover:text-[#38BDF8] transition">⭐ Student Reviews</a></li>
             <li><a href="#qna" onclick="loadPage('qna'); return false;" class="hover:text-[#38BDF8] transition">❓ Community Q&amp;A</a></li>
             <li><a href="#interview" onclick="loadPage('interview'); return false;" class="hover:text-[#38BDF8] transition">🎤 Interview Q&amp;A</a></li>
@@ -569,8 +594,11 @@
 
       <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
         <div>
-          <p class="text-[10px] font-bold uppercase tracking-wider text-[#38BDF8] mb-2">📚 Core Courses (4)</p>
+          <p class="text-[10px] font-bold uppercase tracking-wider text-[#38BDF8] mb-2">📚 Core Courses (5)</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="loadPage('course_excel_basic'); toggleQuickNav();" class="p-3 rounded-xl bg-[#0B1220]/70 hover:bg-[#18243E] border border-slate-800 hover:border-[#38BDF8]/50 flex items-center justify-between gap-2 text-left transition">
+              <span class="text-xs font-semibold text-slate-100">📗 1. Excel Basic to Advance</span><span class="text-[#38BDF8] shrink-0">➔</span>
+            </button>
             <button type="button" onclick="loadPage('course_excel_biz'); toggleQuickNav();" class="p-3 rounded-xl bg-[#0B1220]/70 hover:bg-[#18243E] border border-slate-800 hover:border-[#38BDF8]/50 flex items-center justify-between gap-2 text-left transition">
               <span class="text-xs font-semibold text-slate-100">📊 1. Excel Biz (Video)</span><span class="text-[#38BDF8] shrink-0">➔</span>
             </button>
@@ -597,6 +625,9 @@
             </button>
             <button type="button" onclick="loadPage('mock_pl300'); toggleQuickNav();" class="p-3 rounded-xl bg-[#0B1220]/70 hover:bg-[#18243E] border border-slate-800 hover:border-[#38BDF8]/50 flex items-center justify-between gap-2 text-left transition">
               <span class="text-xs font-semibold text-slate-100">🏆 7. PL-300 Mock</span><span class="text-[#38BDF8] shrink-0">➔</span>
+            </button>
+            <button type="button" onclick="loadPage('videos'); toggleQuickNav();" class="p-3 rounded-xl bg-[#0B1220]/70 hover:bg-[#18243E] border border-slate-800 hover:border-[#38BDF8]/50 flex items-center justify-between gap-2 text-left transition sm:col-span-3">
+              <span class="text-xs font-semibold text-slate-100">🎬 Video Library (YouTube Playlists)</span><span class="text-[#38BDF8] shrink-0">➔</span>
             </button>
           </div>
         </div>
@@ -829,52 +860,59 @@
     <!-- 🖼️ Student Reviews Floating Gallery Modal                       -->
     <!-- ================================================================= -->
 
-  <!-- Certificate Template Wrapper (Hidden from user view but readable by html2canvas) -->
-    <div style="position: absolute; left: -9999px; top: -9999px;">
-        <!-- ပြင်ဆင်ထားသော Certificate Design -->
-        <div id="certificate" class="w-[800px] h-[600px] p-12 bg-white border-[12px] border-double border-blue-900 relative flex flex-col items-center text-center font-serif box-border">
-            
-            <!-- Watermark -->
-            <div class="absolute inset-0 flex items-center justify-center opacity-[0.04] pointer-events-none select-none z-0">
-                <p class="text-6xl font-bold rotate-[-45deg] tracking-widest whitespace-nowrap">ONLINE EXAM FOR SELF LEARNING</p>
+  <!-- Certificate Template Wrapper (Hidden from user view, rendered by html2canvas) -->
+  <div style="position: absolute; left: -9999px; top: -9999px;">
+    <div id="certificate" style="width:800px;height:566px;padding:18px;background:#FFFFFF;box-sizing:border-box;font-family:'Inter',Arial,sans-serif;">
+      <div style="width:100%;height:100%;border:3px solid #1E3A8A;padding:6px;box-sizing:border-box;">
+        <div style="width:100%;height:100%;border:1px solid #93C5FD;padding:28px 44px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;">
+
+          <!-- Top Brand & Pill -->
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div style="font-size:15px;font-weight:800;letter-spacing:0.12em;color:#0F172A;">THE INSIGHTS SOLUTION</div>
+            <div style="font-size:9px;letter-spacing:0.18em;color:#475569;margin-top:3px;">ONLINE SELF-PACED LEARNING PLATFORM</div>
+            <div style="width:56px;height:2px;background:#1E3A8A;margin:10px 0 12px;"></div>
+            <div style="display:inline-block;padding:4px 16px;border-radius:999px;background:#EFF6FF;border:1px solid #1E3A8A;color:#1E3A8A;font-size:9px;font-weight:700;letter-spacing:0.08em;">
+              SELF-PACED CERTIFICATE
+            </div>
+          </div>
+
+          <!-- Center Title & Student -->
+          <div style="display:flex;flex-direction:column;align-items:center;width:100%;">
+            <div style="font-size:24px;font-weight:800;color:#0F172A;letter-spacing:0.04em;">CERTIFICATE OF ACHIEVEMENT</div>
+            <div style="font-size:14px;font-style:italic;font-family:Georgia,serif;color:#475569;margin-top:6px;">This is proudly presented to</div>
+            <div id="cert-student-name" style="font-size:36px;font-weight:800;color:#1E3A8A;margin-top:10px;padding-bottom:6px;border-bottom:1px solid #CBD5E1;min-width:320px;">Student Name</div>
+            <div style="font-size:13px;color:#334155;margin-top:12px;">for successfully completing the online self-paced assessment for</div>
+            <div id="cert-level-name" style="font-size:20px;font-weight:700;color:#0F172A;margin-top:6px;">Excel Quiz Level</div>
+            <div style="margin-top:12px;padding:6px 18px;border-radius:6px;background:#F8FAFC;border:1px solid #1E3A8A;color:#1E3A8A;font-size:12px;font-weight:700;">
+              Assessment Score: <span id="cert-score">0%</span>
+            </div>
+          </div>
+
+          <!-- Footer: Signature | Verified | Date & ID (No Website URL) -->
+          <div style="width:100%;border-top:1px solid #CBD5E1;padding-top:14px;display:flex;justify-content:space-between;align-items:center;">
+            <div style="text-align:center;min-width:150px;">
+              <div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:20px;font-weight:700;color:#0F172A;">Arkar Linn</div>
+              <div style="width:130px;height:1px;background:#94A3B8;margin:4px auto;"></div>
+              <div style="font-size:10px;font-weight:700;color:#0F172A;">Arkar Linn</div>
+              <div style="font-size:9px;color:#475569;">Founder &amp; Lead Instructor</div>
             </div>
 
-            <!-- Content Area (z-10 ဖြင့် Watermark အပေါ်မှ ပေါ်စေရန်) -->
-            <div class="relative z-10 flex flex-col items-center w-full h-full">
-                
-                <!-- Header -->
-                <h1 class="text-4xl font-bold text-blue-900 mt-6 tracking-wide">CERTIFICATE OF ACHIEVEMENT</h1>
-                <p class="text-xl italic text-gray-600 mt-4">This is to certify that</p>
-                
-                <!-- Name (မျဉ်းကို အပြီးတိုင် ဖယ်ရှားထားသည်) -->
-                <div class="mt-6 mb-6 w-3/4 flex flex-col items-center">
-                    <h2 class="text-4xl font-bold text-gray-900 mb-2" id="cert-student-name">Student Name</h2>
-                </div>
-                
-                <p class="text-lg text-gray-600">has successfully completed the</p>
-                <h3 class="text-3xl font-bold text-blue-800 my-3 tracking-wide" id="cert-level-name">Excel Quiz Level</h3>
-                
-                <p class="text-md mt-4 w-3/4 mx-auto text-gray-700 leading-relaxed">
-                    with a score of <span class="font-bold text-black" id="cert-score">0%</span>. <br>
-                    This certificate recognizes the dedication to continuous learning and technical skill improvement.
-                </p>
-
-                <!-- Footer -->
-                <div class="mt-auto w-full flex justify-between items-end border-t-2 border-gray-200 pt-6">
-                    <div class="text-left">
-                        <p class="text-base font-bold text-gray-800">The Insights Solution</p>
-                        <p class="text-sm text-gray-500 italic">Online self-learning platform</p>
-                    </div>
-                    <div class="text-right">
-                        <!-- Website Link (Underline ဖြုတ်ပြီး သပ်ရပ်အောင် ပြင်ထားသည်) -->
-                        <p class="text-sm font-semibold text-blue-700 tracking-wide">https://tis-mm.pages.dev</p>
-                        <p class="text-xs text-gray-400 mt-1" id="cert-id">ID: TIS-EX-000000</p>
-                    </div>
-                </div>
-                
+            <div style="display:flex;flex-direction:column;align-items:center;">
+              <div style="width:40px;height:40px;border-radius:50%;background:#EFF6FF;border:2px solid #1E3A8A;display:flex;align-items:center;justify-content:center;color:#1E3A8A;font-size:18px;font-weight:800;">✓</div>
+              <div style="font-size:8px;font-weight:800;letter-spacing:0.12em;color:#1E3A8A;margin-top:4px;">VERIFIED</div>
             </div>
 
-  
+            <div style="text-align:right;min-width:150px;">
+              <div style="font-size:10px;font-weight:700;color:#0F172A;">Issued: <span id="cert-date">—</span></div>
+              <div id="cert-id" style="font-size:10px;font-weight:700;font-family:monospace;color:#1E3A8A;margin-top:4px;">ID: TIS-SP-000000</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- html2canvas library for downloading certificate -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
