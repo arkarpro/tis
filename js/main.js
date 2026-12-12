@@ -725,6 +725,13 @@ const COURSE_EXAM_MAP = {
 function buildCourseBannerHtml(firstItem, pageName = "") {
   if (!firstItem) return "";
   const examUrl = COURSE_EXAM_MAP[pageName] || "";
+  const studyClassCode = ({
+    course_data_analysis: "DAE",
+    course_excel_basic: "EBA",
+    course_powerbi: "PBI",
+    course_sql: "SQL",
+    course_excel_biz: "EFBM"
+  })[pageName] || "";
   const promoFee = formatMMK(firstItem.Promo_Fee_MMK);
   const regFee = formatMMK(firstItem.Regular_Fee_MMK);
   const duration = firstItem.Duration || "";
@@ -732,9 +739,48 @@ function buildCourseBannerHtml(firstItem, pageName = "") {
   const formLink = firstItem.Form_Link || "viber://chat?number=%2B959425320949";
   const btnText = firstItem.Button_Text || "သင်တန်း အပ်နှံရန်";
 
+  const hasWorkflow = pageName === "course_data_analysis" || pageName === "course_powerbi";
+  const workflowBtnHtml = pageName === "course_data_analysis" ? `
+    <a href="slides/dae_slide.html" target="_blank" rel="noopener"
+       class="w-full h-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#0B1220]/85 hover:bg-[#18243E] text-[#38BDF8] text-xs font-bold border border-[#38BDF8]/40 hover:border-[#38BDF8] text-center transition">
+      <span class="truncate">🔄 Automation Workflow</span>
+      <span class="shrink-0">↗</span>
+    </a>
+  ` : (pageName === "course_powerbi" ? `
+    <a href="slides/pbi_slide.html" target="_blank" rel="noopener"
+       class="w-full h-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#0B1220]/85 hover:bg-[#18243E] text-amber-400 text-xs font-bold border border-amber-400/40 hover:border-amber-400 text-center transition">
+      <span class="truncate">📊 Power BI Workflow</span>
+      <span class="shrink-0">↗</span>
+    </a>
+  ` : "");
+
+  const studyGuideBtnHtml = studyClassCode ? `
+    <button type="button" onclick="openStudyGuidesModal('${studyClassCode}')"
+       class="w-full h-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold border border-emerald-400/45 hover:border-emerald-300 text-center transition">
+      <span class="truncate">🔐 Student Study Guides</span>
+    </button>
+  ` : "";
+
+  const examBtnHtml = examUrl ? `
+    <a href="${escapeHtml(examUrl)}" target="_blank" rel="noopener"
+       class="w-full h-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold border border-amber-400/45 hover:border-amber-300 text-center transition">
+      <span class="truncate">🎓 Certification Exam</span>
+      <span class="shrink-0">↗</span>
+    </a>
+  ` : "";
+
+  const enrollSpanClass = !hasWorkflow && studyGuideBtnHtml && examBtnHtml ? "col-span-2" : "";
+  const enrollBtnHtml = `
+    <a href="${escapeHtml(formLink)}" ${formLink.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}
+       class="${enrollSpanClass} w-full h-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white text-xs font-bold border border-[#38BDF8]/50 shadow-lg shadow-[#2F80ED]/25 text-center transition">
+      <span class="truncate">💬 ${escapeHtml(btnText)}</span>
+      <span class="shrink-0">➔</span>
+    </a>
+  `;
+
   return `
     <div class="rounded-2xl bg-gradient-to-r from-[#131C31] via-[#18243E] to-[#131C31] border border-[#38BDF8]/30 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
-      <div class="flex flex-wrap items-center gap-4 sm:gap-6 tabular-nums">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6 tabular-nums min-w-0">
         ${(promoFee || regFee) ? `
           <div>
             <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Full Course Fee (သင်တန်းကြေး)</span>
@@ -758,37 +804,11 @@ function buildCourseBannerHtml(firstItem, pageName = "") {
         ` : ""}
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-        ${examUrl ? `
-          <a href="${escapeHtml(examUrl)}" target="_blank" rel="noopener"
-             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs sm:text-sm font-bold border border-amber-400/45 hover:border-amber-300 transition shrink-0">
-            <span>🎓 Take Certification Exam</span>
-            <span>↗</span>
-          </a>
-        ` : ""}
-        ${({ course_data_analysis: "DAE", course_excel_basic: "EBA", course_powerbi: "PBI", course_sql: "SQL", course_excel_biz: "EFBM" }[pageName]) ? `
-          <button type="button" onclick="openStudyGuidesModal('${({ course_data_analysis: "DAE", course_excel_basic: "EBA", course_powerbi: "PBI", course_sql: "SQL", course_excel_biz: "EFBM" }[pageName])}')"
-             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-400/45 hover:border-emerald-300 transition shrink-0">
-            <span>🔐 Student Study Guides</span>
-          </button>
-          <a href="slides/dae_slide.html" target="_blank" rel="noopener"
-             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1220]/80 hover:bg-[#18243E] text-[#38BDF8] text-xs sm:text-sm font-bold border border-[#38BDF8]/40 hover:border-[#38BDF8] transition shrink-0">
-            <span>🔄 Interactive Automation Workflow</span>
-            <span>↗</span>
-          </a>
-        ` : ""}
-        ${pageName === "course_powerbi" ? `
-          <a href="slides/pbi_slide.html" target="_blank" rel="noopener"
-             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1220]/80 hover:bg-[#18243E] text-amber-400 text-xs sm:text-sm font-bold border border-amber-400/40 hover:border-amber-400 transition shrink-0">
-            <span>📊 Interactive Power BI Workflow</span>
-            <span>↗</span>
-          </a>
-        ` : ""}
-        <a href="${escapeHtml(formLink)}" ${formLink.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}
-           class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white text-xs sm:text-sm font-bold border border-[#38BDF8]/50 shadow-lg shadow-[#2F80ED]/25 transition shrink-0">
-          <span>💬 ${escapeHtml(btnText)}</span>
-          <span>➔</span>
-        </a>
+      <div class="grid grid-cols-2 gap-2.5 w-full lg:w-[440px] xl:w-[470px] shrink-0 lg:ml-auto">
+        ${workflowBtnHtml}
+        ${studyGuideBtnHtml}
+        ${examBtnHtml}
+        ${enrollBtnHtml}
       </div>
     </div>
   `;
