@@ -53,6 +53,7 @@
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
+      <div id="lessonVideoBtns" class="hidden items-center gap-1.5"></div>
       <div id="navArrows" class="hidden items-center gap-1.5">
         <button id="btnPrevDay" type="button" onclick="navigateLesson(currentPrevId)"
                 class="px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-xs font-semibold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition">
@@ -227,6 +228,31 @@
           document.getElementById("userChip").classList.remove("hidden");
         }
 
+        // Render comma-separated Video_URL buttons from Slide_Catalog
+        const videoBox = document.getElementById("lessonVideoBtns");
+        if (videoBox) {
+          const videos = String(l.video_url || "")
+            .split(",")
+            .map(v => v.trim())
+            .filter(Boolean);
+          if (videos.length > 0) {
+            videoBox.innerHTML = videos.map((url, idx) => {
+              const label = videos.length === 1 ? "🎬 Video" : `🎬 Video ${idx + 1}`;
+              return `<a href="${url.replace(/"/g, "&quot;")}" target="_blank" rel="noopener"
+                         class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/45 text-rose-300 text-xs font-bold transition shrink-0">
+                        <span>${label}</span>
+                        <span>↗</span>
+                      </a>`;
+            }).join("");
+            videoBox.classList.remove("hidden");
+            videoBox.classList.add("flex");
+          } else {
+            videoBox.innerHTML = "";
+            videoBox.classList.add("hidden");
+            videoBox.classList.remove("flex");
+          }
+        }
+
         currentPrevId = l.prev_unlocked ? l.prev_id : "";
         currentNextId = l.next_unlocked ? l.next_id : "";
         const btnPrev = document.getElementById("btnPrevDay");
@@ -236,9 +262,37 @@
         document.getElementById("navArrows").classList.remove("hidden");
         document.getElementById("navArrows").classList.add("flex");
 
-        // Render protected HTML inside sandboxed iframe
+        // Render protected HTML inside sandboxed iframe with automatic slide-link interceptor
+        const interceptorScript = `
+<script>
+document.addEventListener("click", function(e) {
+  var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+  if (!a) return;
+  var href = (a.getAttribute("href") || "").trim();
+  if (!href || href.startsWith("#") || href.startsWith("javascript:")) return;
+  var m = href.match(/(?:^|\/)(dae|eba|pbi|sql|efbm)[_-](\d+)\.html(?:[?#].*)?$/i);
+  if (m) {
+    e.preventDefault();
+    var cls = m[1].toUpperCase();
+    var num = m[2].length < 2 ? "0" + m[2] : m[2];
+    if (window.parent && typeof window.parent.navigateLesson === "function") {
+      window.parent.navigateLesson(cls + "-" + num);
+    }
+    return;
+  }
+  if (!a.getAttribute("target") && /^https?:\/\//i.test(href)) {
+    e.preventDefault();
+    window.open(href, "_blank", "noopener");
+  }
+}, true);
+<\/script>`;
+        const rawHtml = String(data.html || "");
+        const patchedHtml = rawHtml.includes("</body>")
+          ? rawHtml.replace("</body>", interceptorScript + "</body>")
+          : rawHtml + interceptorScript;
+
         const frame = document.getElementById("slideFrame");
-        frame.srcdoc = data.html;
+        frame.srcdoc = patchedHtml;
         document.getElementById("gateScreen").classList.add("hidden");
         frame.classList.remove("hidden");
       } catch (err) {

@@ -207,10 +207,22 @@ async function loadStudyGuidesCatalog(classCode = "DAE") {
               ${item.title_mm ? `<p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(item.title_mm)}</p>` : ""}
             </div>
             ${item.unlocked ? `
-              <a href="slides/study_guide.html?id=${encodeURIComponent(item.lesson_id)}" target="_blank" rel="noopener"
-                 class="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white text-xs font-bold text-center transition">
-                📖 Open Step-by-Step Guide ↗
-              </a>
+              <div class="space-y-2">
+                <a href="slides/study_guide.html?id=${encodeURIComponent(item.lesson_id)}" target="_blank" rel="noopener"
+                   class="block w-full py-2 px-3 rounded-lg bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white text-xs font-bold text-center transition">
+                  📖 Open Step-by-Step Guide ↗
+                </a>
+                ${(() => {
+                  const vids = String(item.video_url || "").split(",").map(v => v.trim()).filter(Boolean);
+                  if (!vids.length) return "";
+                  return `<div class="flex flex-wrap gap-1.5">${vids.map((url, idx) => `
+                    <a href="${escapeHtml(url)}" target="_blank" rel="noopener"
+                       class="flex-1 min-w-[90px] py-1.5 px-2.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-300 text-[11px] font-bold text-center transition">
+                      ${vids.length === 1 ? "🎬 Lesson Video ↗" : `🎬 Video ${idx + 1} ↗`}
+                    </a>
+                  `).join("")}</div>`;
+                })()}
+              </div>
             ` : `
               <div class="w-full py-2 px-3 rounded-lg bg-slate-800/70 text-slate-400 text-[11px] font-semibold text-center">
                 🔒 Access Locked
