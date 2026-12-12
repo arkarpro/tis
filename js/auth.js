@@ -207,6 +207,9 @@ function renderGoogleButton() {
 
 async function handleGoogleCredentialResponse(response) {
     showMessage("Google အကောင့် စစ်ဆေးနေပါသည်...", "success");
+    if (response && response.credential) {
+        localStorage.setItem('tis_google_token', response.credential);
+    }
     const result = await fetchAuthAPI({ action: 'google_login', token: response.credential });
     if (result.status === "success") saveLoginSession(result.email, result.userName);
     else showMessage(result.message, "error");

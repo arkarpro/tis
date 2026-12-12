@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIS Protected Study Guide — The Insights Solution</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      background-color: #0B1220;
+      color: #F8FAFC;
+      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .tech-grid-bg {
+      background-color: #0B1220;
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(47, 128, 237, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(0, 230, 118, 0.12) 0%, transparent 45%),
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+  </style>
+</head>
+<body class="tech-grid-bg">
+
+  <!-- Top Study Control Bar -->
+  <header class="h-13 shrink-0 bg-[#0B1220]/95 border-b border-slate-800 px-3 sm:px-5 py-2 flex items-center justify-between gap-3 z-20">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <a href="https://arkarpro.github.io/tis/"
+         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-xs font-semibold text-slate-200 transition shrink-0">
+        <span>🏠</span>
+        <span class="hidden sm:inline">TIS Home</span>
+      </a>
+      <a href="../#course_data_analysis"
+         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-xs font-semibold text-[#38BDF8] transition shrink-0">
+        <span>📚</span>
+        <span class="hidden md:inline">Course Page</span>
+      </a>
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="lessonBadge" class="px-2 py-0.5 rounded-md bg-[#2F80ED]/20 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-bold shrink-0">DAE-01</span>
+        <h1 id="lessonTitle" class="text-xs sm:text-sm font-bold text-white truncate">Loading Study Guide...</h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div id="navArrows" class="hidden items-center gap-1.5">
+        <button id="btnPrevDay" type="button" onclick="navigateLesson(currentPrevId)"
+                class="px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-xs font-semibold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition">
+          ◀ Prev
+        </button>
+        <button id="btnNextDay" type="button" onclick="navigateLesson(currentNextId)"
+                class="px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-xs font-semibold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition">
+          Next ▶
+        </button>
+      </div>
+      <div id="userChip" class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#131C31] border border-emerald-500/35 text-[11px] text-emerald-300 font-medium">
+        <span>●</span>
+        <span id="userEmailLabel" class="max-w-[140px] truncate"></span>
+        <button type="button" onclick="switchGoogleAccount()" class="text-slate-400 hover:text-white ml-1 underline">Switch</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Gate / Loading / Error Container -->
+  <main id="gateScreen" class="flex-1 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl bg-[#131C31]/95 border border-slate-700/80 shadow-2xl p-6 sm:p-8 text-center space-y-5">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#2F80ED]/15 border border-[#38BDF8]/40 flex items-center justify-center text-2xl">
+        🔐
+      </div>
+      <div>
+        <p class="text-[11px] uppercase tracking-widest text-[#38BDF8] font-bold">The Insights Solution</p>
+        <h2 id="gateHeading" class="text-lg sm:text-xl font-extrabold text-white mt-1">Student Study Guide Access</h2>
+        <p id="gateMessage" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+          သင်တန်းသားများအတွက် သီးသန့် Step-by-Step Guide ဖြစ်ပါသည်။ ခွင့်ပြုထားသော Gmail ဖြင့် Login ဝင်ရောက်ပေးပါ။
+        </p>
+      </div>
+
+      <!-- Loading Spinner -->
+      <div id="gateSpinner" class="hidden py-3">
+        <div class="w-8 h-8 mx-auto border-2 border-[#38BDF8] border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-xs text-slate-400 mt-2">Google အကောင့်နှင့် ခွင့်ပြုချက်ကို စစ်ဆေးနေပါသည်...</p>
+      </div>
+
+      <!-- Google Sign-In Button -->
+      <div id="googleGateBox" class="space-y-3 pt-1">
+        <div id="googleSignInBtn" class="flex justify-center"></div>
+        <p class="text-[11px] text-slate-400">သင်တန်းအပ်နှံစဉ်က ပေးထားသော Gmail ကိုသာ အသုံးပြုပါ။</p>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800 flex items-center justify-center gap-3">
+        <a href="https://arkarpro.github.io/tis/" class="text-xs text-slate-400 hover:text-[#38BDF8] transition">← TIS Main Website သို့ ပြန်သွားရန်</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Protected Slide Iframe -->
+  <iframe id="slideFrame"
+          class="hidden flex-1 w-full border-0 bg-[#0B1220]"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-forms">
+  </iframe>
+
+  <script>
+    const GOOGLE_CLIENT_ID = "710420508887-aekrb2bugfeeaa3hnhv71o5etts76gnn.apps.googleusercontent.com";
+    // 👇 TIS_Slides_Backend.gs Deploy လုပ်ပြီးရလာသော Web App URL ကို ဤနေရာတွင် ထည့်ပါ
+    const SLIDES_API_URL = "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentLessonId = (urlParams.get("id") || "DAE-01").trim().toUpperCase();
+    let currentPrevId = "";
+    let currentNextId = "";
+
+    document.getElementById("lessonBadge").textContent = currentLessonId;
+
+    window.addEventListener("load", () => {
+      initViewer();
+    });
+
+    function initViewer() {
+      const savedToken = localStorage.getItem("tis_google_token") || "";
+      if (savedToken) {
+        fetchProtectedSlide(savedToken, currentLessonId);
+      } else {
+        showGoogleLoginGate("ခွင့်ပြုထားသော Gmail ဖြင့် Login ဝင်ရောက်မှသာ ဤသင်ခန်းစာကို ဖတ်ရှုနိုင်ပါမည်။");
+      }
+    }
+
+    function renderGoogleSignIn() {
+      if (typeof google === "undefined" || !google.accounts || !google.accounts.id) {
+        setTimeout(renderGoogleSignIn, 300);
+        return;
+      }
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: onGoogleSignInSuccess
+      });
+      const container = document.getElementById("googleSignInBtn");
+      container.innerHTML = "";
+      google.accounts.id.renderButton(container, {
+        theme: "filled_blue",
+        size: "large",
+        shape: "pill",
+        width: 280
+      });
+    }
+
+    function onGoogleSignInSuccess(response) {
+      if (!response || !response.credential) return;
+      localStorage.setItem("tis_google_token", response.credential);
+      localStorage.setItem("tis_is_logged_in", "true");
+      fetchProtectedSlide(response.credential, currentLessonId);
+    }
+
+    function switchGoogleAccount() {
+      localStorage.removeItem("tis_google_token");
+      document.getElementById("slideFrame").classList.add("hidden");
+      document.getElementById("gateScreen").classList.remove("hidden");
+      showGoogleLoginGate("အခြား Gmail အကောင့်တစ်ခုဖြင့် ပြန်လည် Login ဝင်ရောက်ပါ။");
+    }
+
+    function showGoogleLoginGate(msg, showBtn = true) {
+      document.getElementById("gateSpinner").classList.add("hidden");
+      document.getElementById("gateScreen").classList.remove("hidden");
+      document.getElementById("slideFrame").classList.add("hidden");
+      document.getElementById("gateMessage").textContent = msg;
+      document.getElementById("googleGateBox").classList.toggle("hidden", !showBtn);
+      if (showBtn) renderGoogleSignIn();
+    }
+
+    function showLoadingState() {
+      document.getElementById("gateScreen").classList.remove("hidden");
+      document.getElementById("slideFrame").classList.add("hidden");
+      document.getElementById("googleGateBox").classList.add("hidden");
+      document.getElementById("gateSpinner").classList.remove("hidden");
+    }
+
+    async function fetchProtectedSlide(idToken, lessonId) {
+      if (!SLIDES_API_URL || SLIDES_API_URL === "YOUR_SLIDES_WEB_APP_URL") {
+        showGoogleLoginGate("Backend API URL (SLIDES_API_URL) ကို study_guide.html ထဲတွင် ထည့်သွင်းရန် လိုအပ်နေပါသေးသည်။", false);
+        return;
+      }
+
+      showLoadingState();
+      try {
+        const res = await fetch(SLIDES_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "getSlideContent",
+            id_token: idToken,
+            lesson_id: lessonId
+          })
+        });
+        const data = await res.json();
+
+        if (data.status !== "success") {
+          if (data.code === "TOKEN_INVALID" || data.code === "AUTH_REQUIRED") {
+            localStorage.removeItem("tis_google_token");
+            showGoogleLoginGate(data.message || "Google Session သက်တမ်းကုန်သွားပါပြီ။ ပြန်လည် Login ဝင်ပေးပါ။", true);
+          } else {
+            showGoogleLoginGate(data.message || "ဝင်ရောက်ခွင့် မရှိပါ။", true);
+          }
+          return;
+        }
+
+        // Sync user info
+        if (data.email) localStorage.setItem("tis_user_email", data.email);
+        if (data.fullName) localStorage.setItem("tis_user_name", data.fullName);
+
+        // Update Top Bar
+        const l = data.lesson || {};
+        document.getElementById("lessonBadge").textContent = l.lesson_id || lessonId;
+        document.getElementById("lessonTitle").textContent = l.title_en || l.title_mm || "Study Guide";
+        document.title = `${l.lesson_id || lessonId}: ${l.title_en || "Study Guide"} — TIS`;
+
+        if (data.email) {
+          document.getElementById("userEmailLabel").textContent = data.email;
+          document.getElementById("userChip").classList.remove("hidden");
+        }
+
+        currentPrevId = l.prev_unlocked ? l.prev_id : "";
+        currentNextId = l.next_unlocked ? l.next_id : "";
+        const btnPrev = document.getElementById("btnPrevDay");
+        const btnNext = document.getElementById("btnNextDay");
+        btnPrev.disabled = !currentPrevId;
+        btnNext.disabled = !currentNextId;
+        document.getElementById("navArrows").classList.remove("hidden");
+        document.getElementById("navArrows").classList.add("flex");
+
+        // Render protected HTML inside sandboxed iframe
+        const frame = document.getElementById("slideFrame");
+        frame.srcdoc = data.html;
+        document.getElementById("gateScreen").classList.add("hidden");
+        frame.classList.remove("hidden");
+      } catch (err) {
+        showGoogleLoginGate("Server နှင့် ချိတ်ဆက်ရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။", true);
+      }
+    }
+
+    function navigateLesson(nextId) {
+      if (!nextId) return;
+      currentLessonId = nextId;
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.set("id", nextId);
+      history.pushState(null, "", newUrl.toString());
+      const token = localStorage.getItem("tis_google_token") || "";
+      fetchProtectedSlide(token, nextId);
+    }
+  </script>
+</body>
+</html>

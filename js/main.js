@@ -766,7 +766,11 @@ function buildCourseBannerHtml(firstItem, pageName = "") {
             <span>↗</span>
           </a>
         ` : ""}
-        ${pageName === "course_data_analysis" ? `
+        ${({ course_data_analysis: "DAE", course_excel_basic: "EBA", course_powerbi: "PBI", course_sql: "SQL", course_excel_biz: "EFBM" }[pageName]) ? `
+          <button type="button" onclick="openStudyGuidesModal('${({ course_data_analysis: "DAE", course_excel_basic: "EBA", course_powerbi: "PBI", course_sql: "SQL", course_excel_biz: "EFBM" }[pageName])}')"
+             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-400/45 hover:border-emerald-300 transition shrink-0">
+            <span>🔐 Student Study Guides</span>
+          </button>
           <a href="slides/dae_slide.html" target="_blank" rel="noopener"
              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1220]/80 hover:bg-[#18243E] text-[#38BDF8] text-xs sm:text-sm font-bold border border-[#38BDF8]/40 hover:border-[#38BDF8] transition shrink-0">
             <span>🔄 Interactive Automation Workflow</span>

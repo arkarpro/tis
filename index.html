@@ -324,6 +324,11 @@
                 <p id="navAuthDropdownName" class="text-xs font-bold text-white truncate">Student</p>
                 <p class="text-[10px] text-emerald-400">● Signed in</p>
               </div>
+              <button type="button" onclick="closeAllNavMenus(); openStudyGuidesModal('DAE')"
+                      class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-[#38BDF8] hover:bg-[#38BDF8]/10 flex items-center gap-2 transition mb-1">
+                <span>📚</span>
+                <span>My Study Guides</span>
+              </button>
               <button type="button" onclick="confirmLogout()"
                       class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-red-400 hover:bg-red-500/15 flex items-center gap-2 transition">
                 <span>🚪</span>
@@ -932,6 +937,7 @@
   <script src="js/auth.js?v=20261209v5"></script>
   <script src="js/quiz.js?v=20261209v5"></script>
   <script src="js/api.js?v=20261209v5"></script>
+  <script src="js/study_guides.js?v=20261212v1"></script>
   <script src="js/main.js?v=20261209v5"></script>
 </body>
 </html>
