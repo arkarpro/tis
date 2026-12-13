@@ -2,7 +2,7 @@
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>TIS Protected Study Guide — The Insights Solution</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -10,15 +10,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       background-color: #0B1220;
       color: #F8FAFC;
       font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
       height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    body {
       display: flex;
       flex-direction: column;
-      overflow: hidden;
     }
     .tech-grid-bg {
       background-color: #0B1220;
@@ -29,47 +33,58 @@
         linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="tech-grid-bg">
 
-  <!-- Top Study Control Bar -->
-  <header class="h-13 shrink-0 bg-[#0B1220]/95 border-b border-slate-800 px-3 sm:px-5 py-2 flex items-center justify-between gap-3 z-20">
-    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-      <a href="https://arkarpro.github.io/tis/"
-         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-xs font-semibold text-slate-200 transition shrink-0">
-        <span>🏠</span>
-        <span class="hidden sm:inline">TIS Home</span>
-      </a>
-      <a href="../#course_data_analysis"
-         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-xs font-semibold text-[#38BDF8] transition shrink-0">
-        <span>📚</span>
-        <span class="hidden md:inline">Course Page</span>
-      </a>
-      <div class="flex items-center gap-2 min-w-0">
-        <span id="lessonBadge" class="px-2 py-0.5 rounded-md bg-[#2F80ED]/20 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-bold shrink-0">DAE-01</span>
-        <h1 id="lessonTitle" class="text-xs sm:text-sm font-bold text-white truncate">Loading Study Guide...</h1>
+  <!-- Top Study Control Bar (Responsive: 2-Row on Mobile when Videos exist, 1-Row on Desktop) -->
+  <header class="shrink-0 bg-[#0B1220]/95 backdrop-blur border-b border-slate-800 z-20">
+    <!-- Row 1: Core Navigation -->
+    <div class="px-2.5 sm:px-5 py-2 flex items-center justify-between gap-2 min-h-[48px]">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
+        <a href="https://arkarpro.github.io/tis/" title="TIS Main Website"
+           class="inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-xs font-semibold text-slate-200 transition shrink-0">
+          <span>🏠</span>
+          <span class="hidden md:inline">TIS Home</span>
+        </a>
+        <button id="btnAllLessons" type="button" onclick="openCourseHubView(currentClassCode)"
+                class="hidden items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-[#38BDF8]/40 text-xs font-semibold text-[#38BDF8] transition shrink-0">
+          <span>📚</span>
+          <span class="hidden sm:inline">All Lessons</span>
+        </button>
+        <span id="lessonBadge" class="px-2 py-0.5 rounded-md bg-[#2F80ED]/20 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-bold shrink-0">TIS</span>
+        <h1 id="lessonTitle" class="text-xs sm:text-sm font-bold text-white truncate min-w-0">Study Guide</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Desktop Inline Videos -->
+        <div id="lessonVideoBtnsDesktop" class="hidden md:flex items-center gap-1.5"></div>
+
+        <!-- Prev / Next (Lesson Mode Only) -->
+        <div id="navArrows" class="hidden items-center gap-1">
+          <button id="btnPrevDay" type="button" onclick="navigateLesson(currentPrevId)"
+                  class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-[11px] sm:text-xs font-semibold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition">
+            ◀<span class="hidden sm:inline"> Prev</span>
+          </button>
+          <button id="btnNextDay" type="button" onclick="navigateLesson(currentNextId)"
+                  class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-[11px] sm:text-xs font-semibold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition">
+            <span class="hidden sm:inline">Next </span>▶
+          </button>
+        </div>
+
+        <!-- User Chip (Compact on Mobile, Full Email on Desktop) -->
+        <div id="userChip" class="hidden items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-[#131C31] border border-emerald-500/35 text-[11px] text-emerald-300 font-medium">
+          <span>●</span>
+          <span id="userEmailLabel" class="hidden lg:inline max-w-[160px] truncate"></span>
+          <button type="button" onclick="switchGoogleAccount()" class="text-slate-300 hover:text-white underline text-[11px]">Switch</button>
+        </div>
       </div>
     </div>
 
-    <div class="flex items-center gap-2 shrink-0">
-      <div id="lessonVideoBtns" class="hidden items-center gap-1.5"></div>
-      <div id="navArrows" class="hidden items-center gap-1.5">
-        <button id="btnPrevDay" type="button" onclick="navigateLesson(currentPrevId)"
-                class="px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-xs font-semibold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition">
-          ◀ Prev
-        </button>
-        <button id="btnNextDay" type="button" onclick="navigateLesson(currentNextId)"
-                class="px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-xs font-semibold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition">
-          Next ▶
-        </button>
-      </div>
-      <div id="userChip" class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#131C31] border border-emerald-500/35 text-[11px] text-emerald-300 font-medium">
-        <span>●</span>
-        <span id="userEmailLabel" class="max-w-[140px] truncate"></span>
-        <button type="button" onclick="switchGoogleAccount()" class="text-slate-400 hover:text-white ml-1 underline">Switch</button>
-      </div>
-    </div>
+    <!-- Row 2 (Mobile Only): Dedicated Video Bar so buttons NEVER overlap on phones -->
+    <div id="lessonVideoBarMobile" class="hidden md:hidden px-2.5 pb-2 pt-0.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-800/60"></div>
   </header>
 
   <!-- Gate / Loading / Error Container -->
@@ -86,13 +101,11 @@
         </p>
       </div>
 
-      <!-- Loading Spinner -->
       <div id="gateSpinner" class="hidden py-3">
         <div class="w-8 h-8 mx-auto border-2 border-[#38BDF8] border-t-transparent rounded-full animate-spin"></div>
         <p class="text-xs text-slate-400 mt-2">Google အကောင့်နှင့် ခွင့်ပြုချက်ကို စစ်ဆေးနေပါသည်...</p>
       </div>
 
-      <!-- Google Sign-In Button -->
       <div id="googleGateBox" class="space-y-3 pt-1">
         <div id="googleSignInBtn" class="flex justify-center"></div>
         <p class="text-[11px] text-slate-400">သင်တန်းအပ်နှံစဉ်က ပေးထားသော Gmail ကိုသာ အသုံးပြုပါ။</p>
@@ -104,7 +117,12 @@
     </div>
   </main>
 
-  <!-- Protected Slide Iframe -->
+  <!-- Course Study Hub View (?class=PBI, ?class=DAE, etc.) -->
+  <section id="courseHubScreen" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 pb-20">
+    <div id="courseHubContent" class="max-w-5xl mx-auto space-y-5"></div>
+  </section>
+
+  <!-- Protected Slide Iframe (?id=PBI-02, ?id=DAE-01, etc.) -->
   <iframe id="slideFrame"
           class="hidden flex-1 w-full border-0 bg-[#0B1220]"
           sandbox="allow-scripts allow-same-origin allow-popups allow-forms">
@@ -112,26 +130,94 @@
 
   <script>
     const GOOGLE_CLIENT_ID = "710420508887-aekrb2bugfeeaa3hnhv71o5etts76gnn.apps.googleusercontent.com";
-    // 👇 TIS_Slides_Backend.gs Deploy လုပ်ပြီးရလာသော Web App URL ကို ဤနေရာတွင် ထည့်ပါ
     const SLIDES_API_URL = "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
 
-    const urlParams = new URLSearchParams(window.location.search);
-    let currentLessonId = (urlParams.get("id") || "DAE-01").trim().toUpperCase();
+    const COURSE_META = {
+      DAE: {
+        badge: "LIVE ZOOM / RECORDING",
+        title: "Data Analysis Full Package in Excel",
+        desc: "နေ့စဉ် Manual အလုပ်များကို ခလုတ်တစ်ချက်နှိပ်ရုံ (One-Click Automation) ဖြင့် Raw Data စုစည်းခြင်း၊ Auto Reconciliation နှင့် Management Dashboard များ တည်ဆောက်နည်း Step-by-Step Study Guides များဖြစ်ပါသည်။"
+      },
+      PBI: {
+        badge: "POWER BI BASIC TO MASTER",
+        title: "Power BI Basic to Master (100% Automated)",
+        desc: "Power Query ETL, Star Schema Data Modeling, DAX Measures နှင့် Executive Interactive Dashboards များကို လက်တွေ့တည်ဆောက်နိုင်မည့် Step-by-Step Study Guides များဖြစ်ပါသည်။"
+      },
+      EBA: {
+        badge: "EXCEL FOUNDATION TO ADVANCE",
+        title: "Excel Basics to Advance",
+        desc: "လုပ်ငန်းခွင်သုံး Excel အခြေခံမှစ၍ Formulas, Functions, Tables နှင့် Data Analysis စနစ်တကျ လေ့လာနိုင်မည့် Step-by-Step Study Guides များဖြစ်ပါသည်။"
+      },
+      EFBM: {
+        badge: "VIDEO CLASS",
+        title: "Excel for Business Management",
+        desc: "Bank Statement ရှင်းလင်းခြင်း၊ Table Structure များ စနစ်တကျ တည်ဆောက်ခြင်းနှင့် Pivot Tables သုံး၍ Business Report ဆွဲနည်း Step-by-Step Study Guides များဖြစ်ပါသည်။"
+      },
+      SQL: {
+        badge: "SQL DATA ANALYTICS",
+        title: "SQL for Data Analytics",
+        desc: "Database များမှ Data ထုတ်ယူခြင်း၊ Joins, CTEs, Window Functions နှင့် Data Warehouse ချိတ်ဆက်အသုံးပြုနည်း Step-by-Step Study Guides များဖြစ်ပါသည်။"
+      }
+    };
+
+    let currentMode = "hub"; // "hub" | "lesson"
+    let currentClassCode = "DAE";
+    let currentLessonId = "";
     let currentPrevId = "";
     let currentNextId = "";
 
-    document.getElementById("lessonBadge").textContent = currentLessonId;
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseRouteFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const idParam = (params.get("id") || "").trim().toUpperCase();
+      const classParam = (params.get("class") || "").trim().toUpperCase();
+
+      if (idParam) {
+        currentMode = "lesson";
+        currentLessonId = idParam;
+        const m = idParam.match(/^([A-Z]+)/);
+        currentClassCode = (m && COURSE_META[m[1]]) ? m[1] : (classParam || "DAE");
+      } else {
+        currentMode = "hub";
+        currentLessonId = "";
+        currentClassCode = COURSE_META[classParam] ? classParam : "DAE";
+      }
+    }
 
     window.addEventListener("load", () => {
+      parseRouteFromUrl();
+      initViewer();
+    });
+
+    window.addEventListener("popstate", () => {
+      parseRouteFromUrl();
       initViewer();
     });
 
     function initViewer() {
       const savedToken = localStorage.getItem("tis_google_token") || "";
-      if (savedToken) {
-        fetchProtectedSlide(savedToken, currentLessonId);
+      if (currentMode === "lesson") {
+        document.getElementById("lessonBadge").textContent = currentLessonId;
+        document.getElementById("lessonTitle").textContent = "Loading Study Guide...";
       } else {
-        showGoogleLoginGate("ခွင့်ပြုထားသော Gmail ဖြင့် Login ဝင်ရောက်မှသာ ဤသင်ခန်းစာကို ဖတ်ရှုနိုင်ပါမည်။");
+        const meta = COURSE_META[currentClassCode] || COURSE_META.DAE;
+        document.getElementById("lessonBadge").textContent = currentClassCode;
+        document.getElementById("lessonTitle").textContent = meta.title;
+        document.title = `${currentClassCode} Study Guides — TIS`;
+      }
+
+      if (savedToken) {
+        if (currentMode === "lesson") fetchProtectedSlide(savedToken, currentLessonId);
+        else fetchCourseHub(savedToken, currentClassCode);
+      } else {
+        showGoogleLoginGate("ခွင့်ပြုထားသော Gmail ဖြင့် Login ဝင်ရောက်မှသာ ဤသင်ခန်းစာများကို ဖတ်ရှုနိုင်ပါမည်။");
       }
     }
 
@@ -158,38 +244,222 @@
       if (!response || !response.credential) return;
       localStorage.setItem("tis_google_token", response.credential);
       localStorage.setItem("tis_is_logged_in", "true");
-      fetchProtectedSlide(response.credential, currentLessonId);
+      if (currentMode === "lesson") fetchProtectedSlide(response.credential, currentLessonId);
+      else fetchCourseHub(response.credential, currentClassCode);
     }
 
     function switchGoogleAccount() {
       localStorage.removeItem("tis_google_token");
-      document.getElementById("slideFrame").classList.add("hidden");
-      document.getElementById("gateScreen").classList.remove("hidden");
+      hideAllContentViews();
       showGoogleLoginGate("အခြား Gmail အကောင့်တစ်ခုဖြင့် ပြန်လည် Login ဝင်ရောက်ပါ။");
     }
 
+    function hideAllContentViews() {
+      document.getElementById("slideFrame").classList.add("hidden");
+      document.getElementById("courseHubScreen").classList.add("hidden");
+      document.getElementById("navArrows").classList.add("hidden");
+      document.getElementById("navArrows").classList.remove("flex");
+      document.getElementById("btnAllLessons").classList.add("hidden");
+      document.getElementById("btnAllLessons").classList.remove("inline-flex");
+      clearVideoBars();
+    }
+
+    function clearVideoBars() {
+      const desk = document.getElementById("lessonVideoBtnsDesktop");
+      const mob = document.getElementById("lessonVideoBarMobile");
+      if (desk) desk.innerHTML = "";
+      if (mob) {
+        mob.innerHTML = "";
+        mob.classList.add("hidden");
+      }
+    }
+
     function showGoogleLoginGate(msg, showBtn = true) {
+      hideAllContentViews();
       document.getElementById("gateSpinner").classList.add("hidden");
       document.getElementById("gateScreen").classList.remove("hidden");
-      document.getElementById("slideFrame").classList.add("hidden");
       document.getElementById("gateMessage").textContent = msg;
       document.getElementById("googleGateBox").classList.toggle("hidden", !showBtn);
       if (showBtn) renderGoogleSignIn();
     }
 
     function showLoadingState() {
+      hideAllContentViews();
       document.getElementById("gateScreen").classList.remove("hidden");
-      document.getElementById("slideFrame").classList.add("hidden");
       document.getElementById("googleGateBox").classList.add("hidden");
       document.getElementById("gateSpinner").classList.remove("hidden");
     }
 
-    async function fetchProtectedSlide(idToken, lessonId) {
-      if (!SLIDES_API_URL || SLIDES_API_URL === "YOUR_SLIDES_WEB_APP_URL") {
-        showGoogleLoginGate("Backend API URL (SLIDES_API_URL) ကို study_guide.html ထဲတွင် ထည့်သွင်းရန် လိုအပ်နေပါသေးသည်။", false);
-        return;
-      }
+    function updateUserChip(email) {
+      if (!email) return;
+      document.getElementById("userEmailLabel").textContent = email;
+      const chip = document.getElementById("userChip");
+      chip.classList.remove("hidden");
+      chip.classList.add("flex");
+    }
 
+    // =========================================================================
+    // 📚 MODE A: Course Study Hub (?class=PBI, ?class=DAE, etc.)
+    // =========================================================================
+    async function fetchCourseHub(idToken, classCode) {
+      showLoadingState();
+      try {
+        const res = await fetch(SLIDES_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "getSlideCatalog",
+            id_token: idToken,
+            class_code: classCode
+          })
+        });
+        const data = await res.json();
+
+        if (data.status !== "success") {
+          localStorage.removeItem("tis_google_token");
+          showGoogleLoginGate(data.message || "Google Session သက်တမ်းကုန်သွားပါပြီ။ ပြန်လည် Login ဝင်ပေးပါ။", true);
+          return;
+        }
+
+        if (data.email) localStorage.setItem("tis_user_email", data.email);
+        if (data.access && data.access.fullName) localStorage.setItem("tis_user_name", data.access.fullName);
+        updateUserChip(data.email);
+
+        const meta = COURSE_META[classCode] || { badge: classCode, title: `${classCode} Study Guides`, desc: "" };
+        document.getElementById("lessonBadge").textContent = classCode;
+        document.getElementById("lessonTitle").textContent = meta.title;
+        document.title = `${classCode}: ${meta.title} — TIS`;
+
+        const access = data.access || {};
+        const catalog = data.catalog || [];
+        const activeClasses = access.activeClasses || [];
+
+        const hubEl = document.getElementById("courseHubContent");
+        hubEl.innerHTML = `
+          <!-- Course Hero Card -->
+          <div class="rounded-2xl bg-gradient-to-r from-[#131C31] via-[#18243E] to-[#131C31] border border-[#38BDF8]/30 p-5 sm:p-6 shadow-xl space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="space-y-1.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-md bg-[#2F80ED]/20 border border-[#38BDF8]/40 text-[#38BDF8] text-[10px] font-bold tracking-wider uppercase">${escapeHtml(meta.badge)}</span>
+                <h2 class="text-lg sm:text-2xl font-extrabold text-white leading-tight">${escapeHtml(meta.title)}</h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">${escapeHtml(meta.desc)}</p>
+              </div>
+              <div class="shrink-0 flex items-center gap-2 text-xs">
+                <span class="px-3 py-1.5 rounded-xl bg-[#0B1220]/80 border border-slate-700 text-slate-300 font-semibold">
+                  📚 ${catalog.length} Lessons
+                </span>
+              </div>
+            </div>
+
+            ${access.allowed ? `
+              <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="font-bold text-emerald-300">✅ ${escapeHtml(access.fullName || "Student")}</span>
+                  ${access.studentId ? `<span class="px-2 py-0.5 rounded bg-slate-800 font-mono text-[10px] text-[#38BDF8]">${escapeHtml(access.studentId)}</span>` : ""}
+                  <span class="text-slate-400 text-[11px]">${escapeHtml(data.email || "")}</span>
+                </div>
+                ${activeClasses.length > 1 ? `
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400">My Classes:</span>
+                    ${activeClasses.map(cls => `
+                      <button type="button" onclick="openCourseHubView('${escapeHtml(cls)}')"
+                              class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${cls === classCode
+                                ? "bg-[#2F80ED] border-[#38BDF8] text-white"
+                                : "bg-[#0B1220] border-slate-700 text-slate-300 hover:border-[#38BDF8]"}">
+                        ${escapeHtml(cls)}
+                      </button>
+                    `).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            ` : `
+              <div class="p-4 rounded-xl bg-red-500/10 border border-red-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <p class="text-xs sm:text-sm text-red-300 font-semibold">${escapeHtml(access.reason || "ဤအတန်းအတွက် Active ခွင့်ပြုချက် မရှိသေးပါ။")}</p>
+                  ${activeClasses.length > 0 ? `
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                      <span class="text-[11px] text-slate-400">သင်ဝင်ခွင့်ရှိသော အတန်းများ:</span>
+                      ${activeClasses.map(cls => `
+                        <button type="button" onclick="openCourseHubView('${escapeHtml(cls)}')"
+                                class="px-2.5 py-1 rounded-lg bg-[#2F80ED]/20 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-bold hover:bg-[#2F80ED] hover:text-white transition">
+                          Open ${escapeHtml(cls)} →
+                        </button>
+                      `).join("")}
+                    </div>
+                  ` : ""}
+                </div>
+                <button type="button" onclick="switchGoogleAccount()"
+                        class="px-3 py-1.5 rounded-lg bg-[#0B1220] border border-slate-700 text-xs text-slate-200 hover:border-[#38BDF8] transition shrink-0">
+                  Switch Gmail
+                </button>
+              </div>
+            `}
+          </div>
+
+          <!-- Lessons Grid -->
+          ${catalog.length === 0 ? `
+            <div class="p-10 rounded-2xl bg-[#131C31]/80 border border-slate-800 text-center text-sm text-slate-400">
+              ${escapeHtml(classCode)} အတန်းအတွက် ထုတ်ပြန်ထားသော Study Guide မရှိသေးပါ။
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${catalog.map(item => {
+                const vids = String(item.video_url || "").split(",").map(v => v.trim()).filter(Boolean);
+                return `
+                  <div class="p-4 rounded-2xl border transition flex flex-col justify-between gap-3.5 ${item.unlocked
+                    ? "bg-[#131C31]/95 border-[#38BDF8]/30 hover:border-[#38BDF8]"
+                    : "bg-[#0B1220]/70 border-slate-800/80 opacity-75"}">
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${item.unlocked ? "bg-[#2F80ED]/20 text-[#38BDF8] border border-[#38BDF8]/40" : "bg-slate-800 text-slate-400"}">
+                          Day ${String(item.day_no).padStart(2, "0")} • ${escapeHtml(item.lesson_id)}
+                        </span>
+                        <span class="text-xs">${item.unlocked ? "🔓" : "🔒"}</span>
+                      </div>
+                      <h3 class="text-sm font-bold text-white leading-snug">${escapeHtml(item.title_en || item.lesson_id)}</h3>
+                      ${item.title_mm ? `<p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(item.title_mm)}</p>` : ""}
+                    </div>
+
+                    ${item.unlocked ? `
+                      <div class="space-y-2">
+                        <button type="button" onclick="navigateLesson('${escapeHtml(item.lesson_id)}')"
+                                class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white text-xs font-bold text-center transition">
+                          📖 Open Step-by-Step Guide →
+                        </button>
+                        ${vids.length > 0 ? `
+                          <div class="flex flex-wrap gap-1.5">
+                            ${vids.map((url, idx) => `
+                              <a href="${escapeHtml(url)}" target="_blank" rel="noopener"
+                                 class="flex-1 min-w-[90px] py-1.5 px-2.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-300 text-[11px] font-bold text-center transition">
+                                ${vids.length === 1 ? "🎬 Lesson Video ↗" : `🎬 Video ${idx + 1} ↗`}
+                              </a>
+                            `).join("")}
+                          </div>
+                        ` : ""}
+                      </div>
+                    ` : `
+                      <div class="w-full py-2 px-3 rounded-xl bg-slate-800/70 text-slate-400 text-xs font-semibold text-center">
+                        🔒 Access Locked
+                      </div>
+                    `}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+        `;
+
+        document.getElementById("gateScreen").classList.add("hidden");
+        document.getElementById("courseHubScreen").classList.remove("hidden");
+      } catch (err) {
+        showGoogleLoginGate("Server နှင့် ချိတ်ဆက်ရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။", true);
+      }
+    }
+
+    // =========================================================================
+    // 📖 MODE B: Single Lesson Viewer (?id=PBI-02, ?id=DAE-01, etc.)
+    // =========================================================================
+    async function fetchProtectedSlide(idToken, lessonId) {
       showLoadingState();
       try {
         const res = await fetch(SLIDES_API_URL, {
@@ -213,64 +483,74 @@
           return;
         }
 
-        // Sync user info
         if (data.email) localStorage.setItem("tis_user_email", data.email);
         if (data.fullName) localStorage.setItem("tis_user_name", data.fullName);
+        updateUserChip(data.email);
 
-        // Update Top Bar
         const l = data.lesson || {};
+        if (l.class_code) currentClassCode = l.class_code;
         document.getElementById("lessonBadge").textContent = l.lesson_id || lessonId;
         document.getElementById("lessonTitle").textContent = l.title_en || l.title_mm || "Study Guide";
         document.title = `${l.lesson_id || lessonId}: ${l.title_en || "Study Guide"} — TIS`;
 
-        if (data.email) {
-          document.getElementById("userEmailLabel").textContent = data.email;
-          document.getElementById("userChip").classList.remove("hidden");
-        }
+        const btnAll = document.getElementById("btnAllLessons");
+        btnAll.classList.remove("hidden");
+        btnAll.classList.add("inline-flex");
 
-        // Render comma-separated Video_URL buttons from Slide_Catalog
-        const videoBox = document.getElementById("lessonVideoBtns");
-        if (videoBox) {
-          const videos = String(l.video_url || "")
-            .split(",")
-            .map(v => v.trim())
-            .filter(Boolean);
-          if (videos.length > 0) {
-            videoBox.innerHTML = videos.map((url, idx) => {
-              const label = videos.length === 1 ? "🎬 Video" : `🎬 Video ${idx + 1}`;
-              return `<a href="${url.replace(/"/g, "&quot;")}" target="_blank" rel="noopener"
-                         class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/45 text-rose-300 text-xs font-bold transition shrink-0">
-                        <span>${label}</span>
-                        <span>↗</span>
-                      </a>`;
-            }).join("");
-            videoBox.classList.remove("hidden");
-            videoBox.classList.add("flex");
-          } else {
-            videoBox.innerHTML = "";
-            videoBox.classList.add("hidden");
-            videoBox.classList.remove("flex");
-          }
+        // Render comma-separated Video_URL buttons cleanly (Desktop inline + Mobile dedicated Row 2)
+        const videos = String(l.video_url || "").split(",").map(v => v.trim()).filter(Boolean);
+        const deskBox = document.getElementById("lessonVideoBtnsDesktop");
+        const mobBar = document.getElementById("lessonVideoBarMobile");
+        if (videos.length > 0) {
+          const btnsHtml = videos.map((url, idx) => {
+            const label = videos.length === 1 ? "🎬 Video" : `🎬 Video ${idx + 1}`;
+            return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/45 text-rose-300 text-[11px] sm:text-xs font-bold transition shrink-0">
+                      <span>${label}</span>
+                      <span>↗</span>
+                    </a>`;
+          }).join("");
+          deskBox.innerHTML = btnsHtml;
+          mobBar.innerHTML = `<span class="text-[10px] text-slate-400 font-semibold shrink-0">Videos:</span>${btnsHtml}`;
+          mobBar.classList.remove("hidden");
+        } else {
+          clearVideoBars();
         }
 
         currentPrevId = l.prev_unlocked ? l.prev_id : "";
         currentNextId = l.next_unlocked ? l.next_id : "";
-        const btnPrev = document.getElementById("btnPrevDay");
-        const btnNext = document.getElementById("btnNextDay");
-        btnPrev.disabled = !currentPrevId;
-        btnNext.disabled = !currentNextId;
+        document.getElementById("btnPrevDay").disabled = !currentPrevId;
+        document.getElementById("btnNextDay").disabled = !currentNextId;
         document.getElementById("navArrows").classList.remove("hidden");
         document.getElementById("navArrows").classList.add("flex");
 
-        // Render protected HTML inside sandboxed iframe with automatic slide-link interceptor
-        const interceptorScript = `
+        // Mobile Safe-Area CSS + Modal Fit + Automatic Slide-Link Interceptor
+        const injectedEnhancements = `
+<style>
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 96px !important;
+    min-height: 100dvh !important;
+  }
+  /* Keep expanded step modals & their top Close / bottom Next buttons always inside mobile viewport */
+  [id*="modal" i], [id*="Modal"], .fixed.inset-0 {
+    padding: 10px !important;
+    align-items: center !important;
+  }
+  [id*="modal" i] > div, [id*="Modal"] > div, .fixed.inset-0 > div {
+    max-height: calc(100dvh - 28px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}
+</style>
 <script>
 document.addEventListener("click", function(e) {
   var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
   if (!a) return;
   var href = (a.getAttribute("href") || "").trim();
   if (!href || href.startsWith("#") || href.startsWith("javascript:")) return;
-  var m = href.match(/(?:^|\/)(dae|eba|pbi|sql|efbm)[_-](\d+)\.html(?:[?#].*)?$/i);
+  var m = href.match(/(?:^|\\/)(dae|eba|pbi|sql|efbm)[_-](\\d+)\\.html(?:[?#].*)?$/i);
   if (m) {
     e.preventDefault();
     var cls = m[1].toUpperCase();
@@ -280,34 +560,53 @@ document.addEventListener("click", function(e) {
     }
     return;
   }
-  if (!a.getAttribute("target") && /^https?:\/\//i.test(href)) {
+  if (!a.getAttribute("target") && /^https?:\\/\\//i.test(href)) {
     e.preventDefault();
     window.open(href, "_blank", "noopener");
   }
 }, true);
-<\/script>`;
+<\\/script>`;
+
         const rawHtml = String(data.html || "");
         const patchedHtml = rawHtml.includes("</body>")
-          ? rawHtml.replace("</body>", interceptorScript + "</body>")
-          : rawHtml + interceptorScript;
+          ? rawHtml.replace("</body>", injectedEnhancements + "</body>")
+          : rawHtml + injectedEnhancements;
 
         const frame = document.getElementById("slideFrame");
         frame.srcdoc = patchedHtml;
         document.getElementById("gateScreen").classList.add("hidden");
+        document.getElementById("courseHubScreen").classList.add("hidden");
         frame.classList.remove("hidden");
       } catch (err) {
         showGoogleLoginGate("Server နှင့် ချိတ်ဆက်ရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။", true);
       }
     }
 
-    function navigateLesson(nextId) {
-      if (!nextId) return;
-      currentLessonId = nextId;
+    function openCourseHubView(classCode) {
+      const cls = String(classCode || currentClassCode || "DAE").toUpperCase();
+      currentMode = "hub";
+      currentClassCode = cls;
+      currentLessonId = "";
       const newUrl = new URL(window.location.href);
-      newUrl.searchParams.set("id", nextId);
+      newUrl.searchParams.delete("id");
+      newUrl.searchParams.set("class", cls);
       history.pushState(null, "", newUrl.toString());
       const token = localStorage.getItem("tis_google_token") || "";
-      fetchProtectedSlide(token, nextId);
+      if (token) fetchCourseHub(token, cls);
+      else showGoogleLoginGate("ခွင့်ပြုထားသော Gmail ဖြင့် Login ဝင်ရောက်ပေးပါ။");
+    }
+
+    function navigateLesson(nextId) {
+      if (!nextId) return;
+      currentMode = "lesson";
+      currentLessonId = String(nextId).toUpperCase();
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.delete("class");
+      newUrl.searchParams.set("id", currentLessonId);
+      history.pushState(null, "", newUrl.toString());
+      const token = localStorage.getItem("tis_google_token") || "";
+      if (token) fetchProtectedSlide(token, currentLessonId);
+      else showGoogleLoginGate("ခွင့်ပြုထားသော Gmail ဖြင့် Login ဝင်ရောက်ပေးပါ။");
     }
   </script>
 </body>
