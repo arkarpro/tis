@@ -407,6 +407,12 @@
       }).join('\n');
     }
 
+    function copySqlByNo(no, btn) {
+      const item = SQL_DATA.find(x => x.no === no);
+      if (!item) return;
+      const text = currentEnv === 'fabric' ? item.fab : item.ex;
+      copySql(text, btn);
+    }
     function copySql(text, btn) {
       const done = () => {
         const orig = btn.innerHTML;
@@ -552,7 +558,7 @@
 
         let rankBadge = `<span class="text-slate-500 font-mono-code text-xs">#${d.no}</span>`;
         if (d.rank) {
-          rankBadge = `<span class="px-2 py-0.5 rounded-full text-[10.5px] font-mono-code font-bold ${d.rank <= 10 ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'}">Top #${d.rank}</span>`;
+          rankBadge = `<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[10.5px] font-mono-code font-bold ${d.rank <= 10 ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'}">#${d.rank}</span>`;
         } else if (d.de) {
           rankBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono-code font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">DE</span>`;
         }
@@ -574,7 +580,7 @@
           <td class="py-3 px-4">
             <div class="rounded-xl bg-[#050A14] border border-slate-800 p-2.5 flex items-start justify-between gap-2">
               <pre class="m-0 font-mono-code text-[11.5px] leading-relaxed whitespace-pre-wrap break-words text-slate-200 flex-1">${highlightSql(displayCode)}</pre>
-              <button type="button" onclick='copySql(${JSON.stringify(activeCode)}, this)' class="shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-mono-code font-bold bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-400/35 transition">📋 Copy</button>
+              <button type="button" onclick="copySqlByNo(${d.no}, this)" class="shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-mono-code font-bold bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-400/35 transition">📋 Copy</button>
             </div>
           </td>
         </tr>`;
@@ -599,12 +605,12 @@
                 </div>
               </div>
             </div>
-            ${d.rank ? `<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono-code font-bold ${d.rank <= 10 ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'}">Top #${d.rank}</span>` : (d.de ? `<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono-code font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">DE</span>` : `<span class="shrink-0 text-[10px] font-mono-code text-slate-500">#${d.no}</span>`)}
+            ${d.rank ? `<span class="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-mono-code font-bold ${d.rank <= 10 ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'}">#${d.rank}</span>` : (d.de ? `<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono-code font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">DE</span>` : `<span class="shrink-0 text-[10px] font-mono-code text-slate-500">#${d.no}</span>`)}
           </div>
           <p class="text-xs text-slate-300 leading-relaxed mb-2.5">${escapeHtml(d.mm)}</p>
           <div class="rounded-xl bg-[#050A14] border border-slate-800 p-2.5 space-y-2">
             <pre class="m-0 font-mono-code text-[11px] leading-relaxed whitespace-pre-wrap break-words text-slate-200">${highlightSql(displayCode)}</pre>
-            <button type="button" onclick='copySql(${JSON.stringify(activeCode)}, this)' class="w-full py-1.5 rounded-lg text-[11px] font-mono-code font-bold bg-sky-500/20 active:bg-sky-500/35 text-sky-300 border border-sky-400/35 transition">📋 Copy SQL Clause</button>
+            <button type="button" onclick="copySqlByNo(${d.no}, this)" class="w-full py-1.5 rounded-lg text-[11px] font-mono-code font-bold bg-sky-500/20 active:bg-sky-500/35 text-sky-300 border border-sky-400/35 transition">📋 Copy SQL Clause</button>
           </div>
         </div>`;
       }).join('');
