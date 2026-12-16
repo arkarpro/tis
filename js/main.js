@@ -732,6 +732,14 @@ function buildCourseBannerHtml(firstItem, pageName = "") {
     course_sql: "SQL",
     course_excel_biz: "EFBM"
   })[pageName] || "";
+  const freeRefMap = {
+    course_excel_basic: { label: "📗 Excel Formulas ↗", url: "slides/excel_formulas.html", color: "text-emerald-400 hover:text-emerald-300" },
+    course_excel_biz: { label: "📗 Excel Formulas ↗", url: "slides/excel_formulas.html", color: "text-emerald-400 hover:text-emerald-300" },
+    course_data_analysis: { label: "📗 Excel Formulas ↗", url: "slides/excel_formulas.html", color: "text-emerald-400 hover:text-emerald-300" },
+    course_powerbi: { label: "📊 DAX Functions (382) ↗", url: "slides/dax_functions.html", color: "text-amber-400 hover:text-amber-300" },
+    course_sql: { label: "🗄️ SQL Commands ↗", url: "slides/sql_commands.html", color: "text-[#38BDF8] hover:text-sky-300" }
+  };
+  const freeRef = freeRefMap[pageName] || null;
   const promoFee = formatMMK(firstItem.Promo_Fee_MMK);
   const regFee = formatMMK(firstItem.Regular_Fee_MMK);
   const duration = firstItem.Duration || "";
@@ -794,6 +802,15 @@ function buildCourseBannerHtml(firstItem, pageName = "") {
           <div class="border-l border-slate-700/80 pl-4">
             <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Duration</span>
             <span class="text-sm font-semibold text-[#F8FAFC] mt-0.5 block">⏱️ ${escapeHtml(duration)}</span>
+          </div>
+        ` : ""}
+        ${freeRef ? `
+          <div class="border-l border-slate-700/80 pl-4">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Free Reference</span>
+            <a href="${escapeHtml(freeRef.url)}" target="_blank" rel="noopener"
+               class="text-sm font-semibold ${freeRef.color} hover:underline underline-offset-4 mt-0.5 inline-block transition">
+              ${escapeHtml(freeRef.label)}
+            </a>
           </div>
         ` : ""}
         ${schedule ? `
