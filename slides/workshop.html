@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TIS Free Workshop Player | The Insights Solution</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --app-height: 100dvh;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      height: var(--app-height, 100dvh);
+      overflow: hidden;
+      background-color: #051324;
+      color: #F8FAFC;
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, sans-serif;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    .workshop-topbar {
+      flex-shrink: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+      background: rgba(5, 19, 36, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #1E344D;
+    }
+    .stage-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-color: #051324;
+    }
+    #slideFrame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background-color: #051324;
+    }
+    .syllabus-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .syllabus-scroll::-webkit-scrollbar-thumb {
+      background: #1E344D;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Slim Top Bar: Lesson-Level Navigation (Prev Lesson | Lesson Picker | Next Lesson) -->
+  <header class="workshop-topbar z-30">
+    <div class="h-[46px] px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2 max-w-5xl mx-auto">
+
+      <!-- Left: Home + Prev Lesson -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <a
+          href="https://arkarpro.github.io/tis/"
+          title="The Insights Solution"
+          class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-[#112236] hover:bg-[#1E344D] border border-[#1E344D] text-slate-200 text-xs transition"
+        >
+          🏠
+        </a>
+        <button
+          id="btnPrevLesson"
+          type="button"
+          disabled
+          title="Previous Lesson (Shift + Left)"
+          class="h-8 px-2 sm:px-2.5 inline-flex items-center gap-1 rounded-lg bg-[#112236] hover:bg-[#1E344D] border border-[#1E344D] text-xs font-semibold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed active:scale-95 transition"
+        >
+          <span>◀</span>
+          <span class="hidden sm:inline">Prev</span>
+        </button>
+      </div>
+
+      <!-- Center: Lesson Selector Pill -->
+      <button
+        id="btnSyllabus"
+        type="button"
+        class="flex-1 min-w-0 max-w-md h-8 px-2.5 sm:px-3 rounded-lg bg-[#112236] hover:bg-[#162C46] border border-[#38BDF8]/35 flex items-center justify-center gap-1.5 text-xs transition active:scale-[0.99]"
+      >
+        <span id="lessonCountPill" class="px-1.5 py-0.5 rounded bg-[#38BDF8]/15 text-[#38BDF8] font-bold text-[10.5px] shrink-0">
+          1 / 1
+        </span>
+        <span id="lessonHeaderTitle" class="font-semibold text-slate-100 truncate">
+          Loading Workshop...
+        </span>
+        <span class="text-slate-400 text-[10px] shrink-0">▾</span>
+      </button>
+
+      <!-- Right: Optional Video/Dataset + Next Lesson -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <a
+          id="btnLessonVideo"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Watch Video"
+          class="hidden h-8 px-2 inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-semibold transition"
+        >
+          <span>🎬</span>
+          <span class="hidden md:inline">Video</span>
+        </a>
+        <button
+          id="btnNextLesson"
+          type="button"
+          disabled
+          title="Next Lesson (Shift + Right)"
+          class="h-8 px-2 sm:px-2.5 inline-flex items-center gap-1 rounded-lg bg-[#38BDF8] hover:bg-sky-300 text-[#051324] text-xs font-bold disabled:opacity-35 disabled:cursor-not-allowed active:scale-95 transition"
+        >
+          <span class="hidden sm:inline">Next</span>
+          <span>▶</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage-wrap">
+    <!-- Loading Overlay -->
+    <div id="loadingScreen" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-[#051324]">
+      <div class="w-9 h-9 border-2 border-[#38BDF8] border-t-transparent rounded-full animate-spin"></div>
+      <p id="loadingText" class="text-xs sm:text-sm text-slate-300 mt-3">Workshop သင်ခန်းစာကို ဖွင့်နေပါသည်...</p>
+    </div>
+
+    <!-- Error Screen -->
+    <div id="errorScreen" class="hidden absolute inset-0 z-20 flex items-center justify-center p-4 bg-[#051324]">
+      <div class="w-full max-w-md rounded-2xl bg-[#112236] border border-[#1E344D] p-6 text-center space-y-4 shadow-2xl">
+        <div class="w-12 h-12 mx-auto rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-xl">
+          ⚠️
+        </div>
+        <div>
+          <h2 id="errorHeading" class="text-base font-bold text-white">သင်ခန်းစာ ဖွင့်၍မရပါ</h2>
+          <p id="errorMessage" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed"></p>
+        </div>
+        <div class="flex items-center justify-center gap-2 pt-1">
+          <button
+            type="button"
+            onclick="location.reload()"
+            class="px-4 py-2 rounded-xl bg-[#38BDF8] text-[#051324] text-xs font-bold hover:bg-sky-300 transition"
+          >
+            ပြန်စမ်းမည်
+          </button>
+          <a
+            href="https://arkarpro.github.io/tis/"
+            class="px-4 py-2 rounded-xl bg-[#051324] border border-[#1E344D] text-slate-200 text-xs font-semibold hover:border-[#38BDF8]/50 transition"
+          >
+            TIS Home
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide iFrame -->
+    <iframe
+      id="slideFrame"
+      title="TIS Workshop Lesson"
+      class="hidden"
+      allow="clipboard-write"
+    ></iframe>
+  </main>
+
+  <!-- Syllabus / Lesson Switcher Modal -->
+  <div
+    id="syllabusOverlay"
+    class="fixed inset-0 z-50 hidden items-start justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-6 pt-14 sm:pt-16"
+    aria-hidden="true"
+  >
+    <div class="w-full max-w-lg rounded-2xl bg-[#112236] border border-[#1E344D] shadow-2xl overflow-hidden flex flex-col max-h-[80dvh]">
+      <div class="px-4 py-3.5 border-b border-[#1E344D] flex items-center justify-between gap-2 shrink-0 bg-[#081729]/80">
+        <div class="min-w-0">
+          <p id="syllabusTag" class="text-[10.5px] font-bold uppercase tracking-wider text-[#03EF62]">FREE WORKSHOP</p>
+          <h3 id="syllabusTitle" class="text-sm sm:text-base font-bold text-white truncate">Workshop Lessons</h3>
+        </div>
+        <button
+          id="btnCloseSyllabus"
+          type="button"
+          aria-label="Close"
+          class="p-1.5 rounded-lg bg-[#112236] border border-[#1E344D] text-slate-300 hover:text-white transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="syllabusList" class="syllabus-scroll flex-1 overflow-y-auto p-3 space-y-2"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TIS Unlisted Free Workshop Player (Option A — Link-Only, Protected Drive)
+    // Usage: https://arkarpro.github.io/tis/slides/workshop.html?w=FW_FABRIC
+    // =========================================================================
+    const SLIDES_API_URL = "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
+
+    // Optional friendly workshop titles (auto-fallback if new FW_* workshops are added later)
+    const WORKSHOP_META = {
+      FW_FABRIC: {
+        tag: "4-HOUR FREE WORKSHOP",
+        title: "Microsoft Fabric, SQL & Power BI Workshop"
+      }
+    };
+
+    // Viewport height lock for Mobile Chrome / Edge
+    function syncAppHeight() {
+      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty("--app-height", h + "px");
+    }
+    syncAppHeight();
+    window.addEventListener("resize", syncAppHeight);
+    window.addEventListener("orientationchange", syncAppHeight);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncAppHeight);
+    }
+
+    // State
+    let workshopCode = "";
+    let lessons = [];
+    let currentIdx = 0;
+    const slideHtmlCache = {};
+
+    // DOM
+    const btnPrevLesson = document.getElementById("btnPrevLesson");
+    const btnNextLesson = document.getElementById("btnNextLesson");
+    const btnSyllabus = document.getElementById("btnSyllabus");
+    const btnCloseSyllabus = document.getElementById("btnCloseSyllabus");
+    const btnLessonVideo = document.getElementById("btnLessonVideo");
+    const lessonCountPill = document.getElementById("lessonCountPill");
+    const lessonHeaderTitle = document.getElementById("lessonHeaderTitle");
+    const loadingScreen = document.getElementById("loadingScreen");
+    const loadingText = document.getElementById("loadingText");
+    const errorScreen = document.getElementById("errorScreen");
+    const errorHeading = document.getElementById("errorHeading");
+    const errorMessage = document.getElementById("errorMessage");
+    const slideFrame = document.getElementById("slideFrame");
+    const syllabusOverlay = document.getElementById("syllabusOverlay");
+    const syllabusTag = document.getElementById("syllabusTag");
+    const syllabusTitle = document.getElementById("syllabusTitle");
+    const syllabusList = document.getElementById("syllabusList");
+
+    function showLoading(msg) {
+      loadingText.textContent = msg || "Workshop သင်ခန်းစာကို ဖွင့်နေပါသည်...";
+      loadingScreen.classList.remove("hidden");
+      errorScreen.classList.add("hidden");
+    }
+
+    function hideLoading() {
+      loadingScreen.classList.add("hidden");
+    }
+
+    function showError(heading, msg) {
+      loadingScreen.classList.add("hidden");
+      slideFrame.classList.add("hidden");
+      errorHeading.textContent = heading || "သင်ခန်းစာ ဖွင့်၍မရပါ";
+      errorMessage.textContent = msg || "Link မှန်ကန်မှု ရှိ/မရှိ ပြန်လည်စစ်ဆေးပေးပါ။";
+      errorScreen.classList.remove("hidden");
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(SLIDES_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("Network error (" + res.status + ")");
+      return await res.json();
+    }
+
+    function openSyllabus() {
+      syllabusOverlay.classList.remove("hidden");
+      syllabusOverlay.classList.add("flex");
+      syllabusOverlay.setAttribute("aria-hidden", "false");
+    }
+
+    function closeSyllabus() {
+      syllabusOverlay.classList.add("hidden");
+      syllabusOverlay.classList.remove("flex");
+      syllabusOverlay.setAttribute("aria-hidden", "true");
+    }
+
+    function renderSyllabus() {
+      syllabusList.innerHTML = "";
+      lessons.forEach((item, idx) => {
+        const isActive = idx === currentIdx;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "w-full text-left p-3 rounded-xl border transition flex items-start gap-3 " +
+          (isActive
+            ? "bg-[#38BDF8]/15 border-[#38BDF8]/55 text-white"
+            : "bg-[#081729]/75 border-[#1E344D] text-slate-200 hover:border-[#38BDF8]/40");
+
+        const displayTitle = item.title_en || item.title_mm || item.lesson_id;
+        const subTitle = item.title_mm && item.title_mm !== displayTitle ? item.title_mm : "";
+
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${
+            isActive ? "bg-[#38BDF8] text-[#051324]" : "bg-[#112236] border border-[#1E344D] text-[#38BDF8]"
+          }">${idx + 1}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs sm:text-sm font-bold leading-snug ${isActive ? "text-white" : "text-slate-100"}">
+              ${escapeHtml(displayTitle)}
+            </div>
+            ${subTitle ? `<div class="text-[11.5px] text-slate-400 mt-0.5 leading-snug">${escapeHtml(subTitle)}</div>` : ""}
+            <div class="flex flex-wrap items-center gap-2 mt-1.5">
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#051324] text-slate-400 border border-[#1E344D]">${escapeHtml(item.lesson_id)}</span>
+              ${item.video_url ? `<span class="text-[10px] text-emerald-300 font-semibold">🎬 Video Included</span>` : ""}
+              ${isActive ? `<span class="text-[10px] text-[#03EF62] font-bold">● Playing</span>` : ""}
+            </div>
+          </div>
+        `;
+
+        btn.addEventListener("click", () => {
+          closeSyllabus();
+          loadLessonByIndex(idx);
+        });
+        syllabusList.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateTopBar() {
+      const item = lessons[currentIdx];
+      if (!item) return;
+
+      const label = item.title_en || item.title_mm || item.lesson_id;
+      lessonCountPill.textContent = `${currentIdx + 1} / ${lessons.length}`;
+      lessonHeaderTitle.textContent = label;
+      document.title = `${label} | The Insights Solution`;
+
+      btnPrevLesson.disabled = currentIdx <= 0;
+      btnNextLesson.disabled = currentIdx >= lessons.length - 1;
+
+      if (item.video_url) {
+        btnLessonVideo.href = item.video_url;
+        btnLessonVideo.classList.remove("hidden");
+        btnLessonVideo.classList.add("inline-flex");
+      } else {
+        btnLessonVideo.classList.add("hidden");
+        btnLessonVideo.classList.remove("inline-flex");
+      }
+
+      // Sync URL without reload so refresh stays on the current lesson
+      const url = new URL(window.location.href);
+      url.searchParams.set("w", workshopCode);
+      url.searchParams.set("lesson", item.lesson_id);
+      window.history.replaceState({}, "", url.toString());
+
+      renderSyllabus();
+    }
+
+    async function fetchLessonHtml(lessonId) {
+      if (slideHtmlCache[lessonId]) {
+        return slideHtmlCache[lessonId];
+      }
+      const data = await callApi({
+        action: "getWorkshopSlide",
+        workshop_code: workshopCode,
+        lesson_id: lessonId
+      });
+      if (data.status !== "success" || !data.html) {
+        throw new Error(data.message || "Slide ဖိုင်ကို ဖတ်၍မရပါ။");
+      }
+      slideHtmlCache[lessonId] = data.html;
+      return data.html;
+    }
+
+    function prefetchNextLesson(idx) {
+      const next = lessons[idx + 1];
+      if (!next || slideHtmlCache[next.lesson_id]) return;
+      fetchLessonHtml(next.lesson_id).catch(() => {});
+    }
+
+    async function loadLessonByIndex(idx) {
+      if (idx < 0 || idx >= lessons.length) return;
+      currentIdx = idx;
+      updateTopBar();
+
+      const item = lessons[idx];
+      const cached = slideHtmlCache[item.lesson_id];
+
+      if (!cached) {
+        showLoading(`Lesson ${idx + 1}: ${item.title_en || item.lesson_id} ကို ဖွင့်နေပါသည်...`);
+      }
+
+      try {
+        const html = cached || (await fetchLessonHtml(item.lesson_id));
+        slideFrame.classList.remove("hidden");
+        slideFrame.srcdoc = html;
+        hideLoading();
+        prefetchNextLesson(idx);
+      } catch (err) {
+        showError("သင်ခန်းစာ ဖွင့်၍မရပါ", err.message);
+      }
+    }
+
+    // Navigation Events
+    btnPrevLesson.addEventListener("click", () => loadLessonByIndex(currentIdx - 1));
+    btnNextLesson.addEventListener("click", () => loadLessonByIndex(currentIdx + 1));
+    btnSyllabus.addEventListener("click", openSyllabus);
+    btnCloseSyllabus.addEventListener("click", closeSyllabus);
+    syllabusOverlay.addEventListener("click", (e) => {
+      if (e.target === syllabusOverlay) closeSyllabus();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !syllabusOverlay.classList.contains("hidden")) {
+        closeSyllabus();
+      } else if (e.shiftKey && e.key === "ArrowRight") {
+        loadLessonByIndex(currentIdx + 1);
+      } else if (e.shiftKey && e.key === "ArrowLeft") {
+        loadLessonByIndex(currentIdx - 1);
+      }
+    });
+
+    // Boot
+    async function initWorkshop() {
+      const params = new URLSearchParams(window.location.search);
+      workshopCode = (params.get("w") || params.get("class") || "").trim().toUpperCase();
+      const requestedLesson = (params.get("lesson") || "").trim().toUpperCase();
+
+      if (!workshopCode || !workshopCode.startsWith("FW_")) {
+        showError(
+          "Workshop Link မပြည့်စုံပါ",
+          "သင်တန်းမှ မျှဝေပေးထားသော Workshop Link အပြည့်အစုံ (ဥပမာ ?w=FW_FABRIC) ဖြင့်သာ ဝင်ရောက်ကြည့်ရှုနိုင်ပါသည်။"
+        );
+        return;
+      }
+
+      const meta = WORKSHOP_META[workshopCode] || {
+        tag: "FREE WORKSHOP",
+        title: workshopCode.replace(/^FW_/, "").replace(/_/g, " ") + " Workshop"
+      };
+      syllabusTag.textContent = meta.tag;
+      syllabusTitle.textContent = meta.title;
+
+      showLoading("Workshop သင်ခန်းစာစာရင်းကို စစ်ဆေးနေပါသည်...");
+
+      try {
+        const res = await callApi({
+          action: "getWorkshopCatalog",
+          workshop_code: workshopCode
+        });
+
+        if (res.status !== "success" || !Array.isArray(res.catalog) || res.catalog.length === 0) {
+          showError(
+            "သင်ခန်းစာ မတွေ့ရှိပါ",
+            res.message || "ဤ Workshop အတွက် Published လုပ်ထားသော သင်ခန်းစာ မရှိသေးပါ။"
+          );
+          return;
+        }
+
+        lessons = res.catalog;
+
+        let startIdx = 0;
+        if (requestedLesson) {
+          const foundIdx = lessons.findIndex((l) => l.lesson_id === requestedLesson);
+          if (foundIdx !== -1) startIdx = foundIdx;
+        }
+
+        await loadLessonByIndex(startIdx);
+      } catch (err) {
+        showError("ချိတ်ဆက်မှု အမှားဖြစ်နေပါသည်", err.message);
+      }
+    }
+
+    initWorkshop();
+  </script>
+</body>
+</html>
