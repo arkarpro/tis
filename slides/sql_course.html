@@ -93,9 +93,9 @@
       const GOOGLE_CLIENT_ID = "710420508887-aekrb2bugfeeaa3hnhv71o5etts76gnn.apps.googleusercontent.com";
 
       const LEVEL_GROUPS = [
-        { code: "SQL_L1", label: "LEVEL 1 — Foundations" },
-        { code: "SQL_L2", label: "LEVEL 2 — Aggregation & Joins" },
-        { code: "SQL_L3", label: "LEVEL 3 — CTEs & Window Functions" }
+        { code: "SQL_L1_WEB", label: "LEVEL 1 — Foundations" },
+        { code: "SQL_L2_WEB", label: "LEVEL 2 — Aggregation & Joins" },
+        { code: "SQL_L3_WEB", label: "LEVEL 3 — CTEs & Window Functions" }
       ];
 
       let catalog = [];
@@ -376,7 +376,7 @@
             openLesson(target.lesson_id);
           } else {
             activeLessonLabel.textContent = "No published lessons yet";
-            stageOverlay.innerHTML = `<p class="text-xs text-slate-400">Slide_Catalog တွင် SQL_L1 / SQL_L2 / SQL_L3 သင်ခန်းစာများ ထည့်သွင်းပေးပါ။</p>`;
+            stageOverlay.innerHTML = `<p class="text-xs text-slate-400">Slide_Catalog တွင် SQL_L1_WEB / SQL_L2_WEB / SQL_L3_WEB သင်ခန်းစာများ ထည့်သွင်းပေးပါ။</p>`;
           }
         } catch (err) {
           stageOverlay.innerHTML = `<p class="text-xs text-rose-400 text-center">Error: ${err.message}</p>`;
