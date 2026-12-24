@@ -811,6 +811,16 @@ function buildCourseBannerHtml(firstItem, pageName = "") {
                class="text-sm font-semibold ${freeRef.color} hover:underline underline-offset-4 mt-0.5 inline-block transition">
               ${escapeHtml(freeRef.label)}
             </a>
+            ${pageName === "course_sql" ? `
+              <div class="mt-2">
+                <a href="slides/sql_course.html" target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500/20 to-rose-500/20 border border-amber-400/50 text-amber-300 hover:text-white text-xs font-semibold shadow-sm transition animate-pulse">
+                  <span>🔥</span>
+                  <span>Interactive SQL Web Course</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500 text-white uppercase">HOT</span>
+                </a>
+              </div>
+            ` : ""}
           </div>
         ` : ""}
         ${schedule ? `
