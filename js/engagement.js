@@ -93,6 +93,8 @@
   let pulseShownForPage = "";
   let pulseCurrentVoteId = "";
   let pulseSelectedChip = null;
+  let appViewObserver = null;
+  let hydrateDebounceTimer = null;
 
   // Helpers
   function getClientId() {
@@ -157,30 +159,50 @@
   }
 
   function hydrateRenderedLikeButtons() {
-    const buttons = document.querySelectorAll('button[onclick*="handleLike("]');
-    buttons.forEach((btn) => {
-      const oc = btn.getAttribute("onclick") || "";
-      const match = oc.match(/handleLike\(\s*'([^']+)'/);
-      if (!match) return;
-      const contentId = match[1];
-      const countEl = btn.querySelector(".like-count");
-      if (!countEl) return;
+    const appView = document.getElementById("app-view");
+    if (appViewObserver) {
+      appViewObserver.disconnect();
+    }
+    try {
+      const buttons = document.querySelectorAll('button[onclick*="handleLike("]');
+      buttons.forEach((btn) => {
+        const oc = btn.getAttribute("onclick") || "";
+        const match = oc.match(/handleLike\(\s*'([^']+)'/);
+        if (!match) return;
+        const contentId = match[1];
+        const countEl = btn.querySelector(".like-count");
+        if (!countEl) return;
 
-      // Capture original base count once so we never double-add
-      if (!btn.dataset.baseCaptured) {
-        const rendered = parseInt(String(countEl.textContent).replace(/,/g, ""), 10) || 0;
+        // Capture original base count once so we never double-add
+        if (!btn.dataset.baseCaptured) {
+          const rendered = parseInt(String(countEl.textContent).replace(/,/g, ""), 10) || 0;
+          const localLiked = localStorage.getItem("tis_like_" + contentId) === "1";
+          btn.dataset.baseCount = String(Math.max(0, rendered - (localLiked ? 1 : 0)));
+          btn.dataset.baseCaptured = "1";
+        }
+
+        const base = parseInt(btn.dataset.baseCount || "0", 10);
+        const dbLive = parseInt(window.TIS_LIVE_LIKES[contentId] || "0", 10);
         const localLiked = localStorage.getItem("tis_like_" + contentId) === "1";
-        btn.dataset.baseCount = String(Math.max(0, rendered - (localLiked ? 1 : 0)));
-        btn.dataset.baseCaptured = "1";
+        const total = base + (summaryLoaded ? Math.max(dbLive, localLiked ? 1 : 0) : localLiked ? 1 : 0);
+        const formatted = total.toLocaleString("en-US");
+        if (countEl.textContent.trim() !== formatted) {
+          countEl.textContent = formatted;
+        }
+      });
+    } finally {
+      if (appViewObserver && appView) {
+        appViewObserver.observe(appView, { childList: true, subtree: true });
       }
+    }
+  }
 
-      const base = parseInt(btn.dataset.baseCount || "0", 10);
-      const dbLive = parseInt(window.TIS_LIVE_LIKES[contentId] || "0", 10);
-      const localLiked = localStorage.getItem("tis_like_" + contentId) === "1";
-      // If DB already includes live likes, add dbLive; if localLiked & dbLive is 0, ensure at least +1
-      const total = base + (summaryLoaded ? Math.max(dbLive, localLiked ? 1 : 0) : localLiked ? 1 : 0);
-      countEl.textContent = total.toLocaleString("en-US");
-    });
+  function scheduleHydrateLikes() {
+    if (hydrateDebounceTimer) clearTimeout(hydrateDebounceTimer);
+    hydrateDebounceTimer = setTimeout(() => {
+      hydrateDebounceTimer = null;
+      hydrateRenderedLikeButtons();
+    }, 100);
   }
 
   // Override global handleLike to persist to TIS_Users_DB
@@ -622,13 +644,13 @@
     loadEngagementSummary();
     schedulePulseForCurrentPage();
 
-    // Observe dynamic page renders inside #app-view to hydrate live like counts
+    // Observe dynamic page renders inside #app-view (debounced + disconnect-safe)
     const appView = document.getElementById("app-view");
     if (appView) {
-      const obs = new MutationObserver(() => {
-        hydrateRenderedLikeButtons();
+      appViewObserver = new MutationObserver(() => {
+        scheduleHydrateLikes();
       });
-      obs.observe(appView, { childList: true, subtree: true });
+      appViewObserver.observe(appView, { childList: true, subtree: true });
     }
 
     window.addEventListener("hashchange", () => {
