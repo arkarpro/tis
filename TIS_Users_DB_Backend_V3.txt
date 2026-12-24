@@ -1,0 +1,1014 @@
+/**
+ * =========================================================================
+ * 🔐 The Insights Solution (TIS) - Unified User Auth, Exam & Protected Slides Backend
+ * Database: TIS_Users_DB
+ * Sheets: 'Users', 'Exam_Records', 'Student_Data', 'Slide_Catalog', 'Slide_Audit_Log'
+ * Supported Class Codes: DAE, EBA, PBI, SQL, EFBM
+ * =========================================================================
+ */
+
+var TIS_GOOGLE_CLIENT_ID = "https://www.google.com/search?q=710420508887-aekrb2bugfeeaa3hnhv71o5etts76gnn.apps.googleusercontent.com";
+
+function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "online",
+    message: "TIS Users, Exam & Protected Slides Service API is active."
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  function jsonResponse(obj) {
+    return ContentService.createTextOutput(JSON.stringify(obj))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  try {
+    if (!e || !e.postData || !e.postData.contents) {
+      return jsonResponse({ status: "error", message: "No payload received." });
+    }
+
+    var payload = JSON.parse(e.postData.contents);
+    var action = payload.action;
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // Users Sheet ကို စစ်ဆေးခြင်း (မရှိပါက Header များဖြင့် အလိုအလျောက် ဖန်တီးမည်)
+    var usersSheet = ss.getSheetByName("Users");
+    if (!usersSheet) {
+      usersSheet = ss.insertSheet("Users");
+      usersSheet.appendRow(["Name", "Email", "Password", "Phone", "OTP", "OTP_Expiry", "Join_Date", "Login_Method"]);
+    }
+
+    var usersData = usersSheet.getDataRange().getValues();
+
+    // Helper: စာလုံးအကြီး/အသေး ကွဲပြားမှု မရှိစေဘဲ Email ရှာဖွေခြင်း
+    function findUserRow(email) {
+      if (!email) return -1;
+      var cleanTarget = email.toString().trim().toLowerCase();
+      for (var i = 1; i < usersData.length; i++) {
+        var sheetEmail = usersData[i][1];
+        if (sheetEmail && sheetEmail.toString().trim().toLowerCase() === cleanTarget) {
+          return i + 1; // 1-based row index
+        }
+      }
+      return -1;
+    }
+
+    // =========================================================================
+    // ၁။ GOOGLE OAUTH LOGIN (အဓိက ဦးစားပေး Login စနစ်)
+    // =========================================================================
+    if (action === 'google_login') {
+      if (!payload.token) {
+        return jsonResponse({ status: "error", message: "Google Token မရရှိပါ။" });
+      }
+
+      var tokenCheck = verifyGoogleIdToken_(payload.token);
+      if (!tokenCheck.valid) {
+        return jsonResponse({ status: "error", message: tokenCheck.message });
+      }
+
+      var gEmail = tokenCheck.email;
+      var gName = tokenCheck.name || "Google User";
+      var row = findUserRow(gEmail);
+
+      if (row === -1) {
+        usersSheet.appendRow([gName, gEmail, "N/A", "N/A", "", "", new Date(), "Google OAuth"]);
+      } else {
+        var existingName = usersSheet.getRange(row, 1).getValue();
+        if (existingName) gName = existingName;
+      }
+
+      return jsonResponse({ status: "success", userName: gName, email: gEmail });
+    }
+
+    // =========================================================================
+    // ၂။ သာမန် LOGIN (Email & Password ဖြင့် ဝင်ရောက်ခြင်း)
+    // =========================================================================
+    if (action === 'login') {
+      var email = (payload.email || "").toString().trim().toLowerCase();
+      var password = (payload.password || "").toString().trim();
+
+      if (!email || !password) {
+        return jsonResponse({ status: "error", message: "Email နှင့် Password ကို ပြည့်စုံစွာ ဖြည့်သွင်းပါ။" });
+      }
+
+      var row = findUserRow(email);
+      if (row !== -1) {
+        var statusMethod = usersSheet.getRange(row, 8).getValue();
+        if (statusMethod === 'Pending') {
+          return jsonResponse({ status: "error", message: "သင့်အကောင့်ကို Gmail သို့ ပို့ထားသော 6 လုံးပါ OTP ဖြင့် အတည်ပြုရန် လိုအပ်နေသေးပါသည်။" });
+        }
+
+        var savedPassword = usersSheet.getRange(row, 3).getValue().toString().trim();
+        if (savedPassword === password) {
+          var userName = usersSheet.getRange(row, 1).getValue();
+          return jsonResponse({ status: "success", userName: userName, email: email });
+        }
+      }
+      return jsonResponse({ status: "error", message: "Email သို့မဟုတ် စကားဝှက် (Password) မှားယွင်းနေပါသည်။" });
+    }
+
+    // =========================================================================
+    // ၃။ REGISTER အသစ် (Gmail သို့ 6 လုံးပါ OTP ပို့ခြင်း)
+    // =========================================================================
+    if (action === 'request_register') {
+      var email = (payload.email || "").toString().trim().toLowerCase();
+      var name = (payload.name || "").toString().trim();
+      var password = (payload.password || "").toString().trim();
+      var phone = (payload.phone || "").toString().trim();
+
+      if (!email || !password || !name) {
+        return jsonResponse({ status: "error", message: "အချက်အလက်များကို ပြည့်စုံစွာ ဖြည့်သွင်းပေးပါ။" });
+      }
+
+      var row = findUserRow(email);
+      if (row !== -1) {
+        var existingMethod = usersSheet.getRange(row, 8).getValue();
+        if (existingMethod !== 'Pending') {
+          return jsonResponse({ status: "error", message: "ဤ Email ဖြင့် အကောင့်ဖွင့်ပြီးသား ဖြစ်နေပါသည်။ Login ဝင်ရောက်ပါ။" });
+        }
+        usersSheet.getRange(row, 1).setValue(name);
+        usersSheet.getRange(row, 3).setValue(password);
+        usersSheet.getRange(row, 4).setValue(phone);
+      } else {
+        usersSheet.appendRow([name, email, password, phone, "", "", new Date(), "Pending"]);
+        row = usersSheet.getLastRow();
+      }
+
+      var otp = Math.floor(100000 + Math.random() * 900000).toString();
+      var expiry = new Date(new Date().getTime() + 10 * 60000);
+
+      usersSheet.getRange(row, 5).setValue("'" + otp);
+      usersSheet.getRange(row, 6).setValue(expiry);
+
+      MailApp.sendEmail({
+        to: email,
+        subject: "TIS Academy - အကောင့်ဖွင့်ရန် OTP ကုဒ် (Verification Code)",
+        htmlBody: `
+          <div style="font-family: Arial, sans-serif; max-width: 500px; margin: auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+            <div style="text-align: center; margin-bottom: 20px;">
+              <h2 style="color: #1e3a8a; margin: 0; font-size: 20px;">The Insights Solution</h2>
+              <p style="color: #64748b; font-size: 12px; margin-top: 4px;">Data Strategy & Executive Academy</p>
+            </div>
+            <p style="color: #334155; font-size: 14px;">မင်္ဂလာပါ <b>${name}</b>၊</p>
+            <p style="color: #475569; font-size: 14px; line-height: 1.6;">
+              TIS Academy တွင် အကောင့်သစ်ဖွင့်လှစ်ရန် သင်၏ 6 လုံးပါ လျှို့ဝှက်ကုဒ် (OTP) မှာ အောက်ပါအတိုင်း ဖြစ်ပါသည်-
+            </p>
+            <div style="text-align: center; margin: 25px 0;">
+              <span style="display: inline-block; font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #2563eb; background: #eff6ff; padding: 12px 28px; border-radius: 8px; border: 1px dashed #3b82f6;">${otp}</span>
+            </div>
+            <p style="color: #dc2626; font-size: 12px; text-align: center;">⚠️ ဤကုဒ်သည် ၁၀ မိနစ်အတွင်းသာ အသုံးပြုနိုင်ပါသည်။ မည်သူ့ကိုမျှ မျှဝေခြင်း မပြုပါနှင့်။</p>
+            <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 20px 0;">
+            <p style="color: #94a3b8; font-size: 11px; text-align: center;">© The Insights Solution. All rights reserved.</p>
+          </div>
+        `
+      });
+
+      return jsonResponse({ status: "success", message: "သင့် Gmail သို့ 6 လုံးပါ OTP ကုဒ် ပို့ပေးလိုက်ပါပြီ။" });
+    }
+
+    // =========================================================================
+    // ၄။ FORGOT PASSWORD (Gmail သို့ 6 လုံးပါ OTP ပို့ခြင်း)
+    // =========================================================================
+    if (action === 'forgot_password') {
+      var email = (payload.email || "").toString().trim().toLowerCase();
+      if (!email) {
+        return jsonResponse({ status: "error", message: "Email လိပ်စာ ထည့်သွင်းပေးပါ။" });
+      }
+
+      var row = findUserRow(email);
+      if (row === -1) {
+        return jsonResponse({ status: "error", message: "ဤ Email ဖြင့် ဖွင့်ထားသော အကောင့် ရှာမတွေ့ပါ။" });
+      }
+
+      var userName = usersSheet.getRange(row, 1).getValue() || "User";
+      var otp = Math.floor(100000 + Math.random() * 900000).toString();
+      var expiry = new Date(new Date().getTime() + 10 * 60000);
+
+      usersSheet.getRange(row, 5).setValue("'" + otp);
+      usersSheet.getRange(row, 6).setValue(expiry);
+
+      MailApp.sendEmail({
+        to: email,
+        subject: "TIS Academy - စကားဝှက်အသစ် ပြောင်းလဲရန် OTP ကုဒ် (Password Reset)",
+        htmlBody: `
+          <div style="font-family: Arial, sans-serif; max-width: 500px; margin: auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+            <div style="text-align: center; margin-bottom: 20px;">
+              <h2 style="color: #1e3a8a; margin: 0; font-size: 20px;">The Insights Solution</h2>
+              <p style="color: #64748b; font-size: 12px; margin-top: 4px;">Data Strategy & Executive Academy</p>
+            </div>
+            <p style="color: #334155; font-size: 14px;">မင်္ဂလာပါ <b>${userName}</b>၊</p>
+            <p style="color: #475569; font-size: 14px; line-height: 1.6;">
+              သင်၏ အကောင့် စကားဝှက် ပြန်လည်သတ်မှတ်ရန် တောင်းဆိုမှုအရ 6 လုံးပါ OTP ကုဒ်ကို ပို့ပေးထားပါသည်-
+            </p>
+            <div style="text-align: center; margin: 25px 0;">
+              <span style="display: inline-block; font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #7c3aed; background: #f5f3ff; padding: 12px 28px; border-radius: 8px; border: 1px dashed #8b5cf6;">${otp}</span>
+            </div>
+            <p style="color: #dc2626; font-size: 12px; text-align: center;">⚠️ ဤကုဒ်သည် ၁၀ မိနစ်အတွင်းသာ အသုံးပြုနိုင်ပါသည်။ သင်ကိုယ်တိုင် တောင်းဆိုခဲ့ခြင်း မဟုတ်ပါက လျစ်လျူရှုနိုင်ပါသည်။</p>
+          </div>
+        `
+      });
+
+      return jsonResponse({ status: "success", message: "သင့် Gmail သို့ စကားဝှက်ပြင်ရန် OTP ပို့လိုက်ပါပြီ။" });
+    }
+
+    // =========================================================================
+    // ၅။ OTP စစ်ဆေးခြင်း (Register နှင့် Forgot Password ၂ မျိုးလုံးအတွက်)
+    // =========================================================================
+    if (action === 'verify_otp') {
+      var email = (payload.email || "").toString().trim().toLowerCase();
+      var inputOtp = (payload.otp || "").toString().trim();
+
+      var row = findUserRow(email);
+      if (row === -1) {
+        return jsonResponse({ status: "error", message: "အကောင့်ရှာမတွေ့ပါ။" });
+      }
+
+      var savedOtp = (usersSheet.getRange(row, 5).getValue() || "").toString().trim();
+      var expiryRaw = usersSheet.getRange(row, 6).getValue();
+      var expiry = new Date(expiryRaw);
+
+      if (savedOtp !== inputOtp) {
+        return jsonResponse({ status: "error", message: "OTP ကုဒ် မှားယွင်းနေပါသည်။ ပြန်လည်စစ်ဆေးပါ။" });
+      }
+
+      if (isNaN(expiry.getTime()) || new Date() > expiry) {
+        return jsonResponse({ status: "error", message: "OTP ကုဒ် သက်တမ်းကုန်ဆုံးသွားပါပြီ။ အသစ်ပြန်တောင်းပါ။" });
+      }
+
+      return jsonResponse({ status: "success", message: "OTP မှန်ကန်ပါသည်။" });
+    }
+
+    // =========================================================================
+    // ၆။ REGISTER အပြီးသတ် အတည်ပြုခြင်း
+    // =========================================================================
+    if (action === 'finalize_register') {
+      var email = (payload.email || "").toString().trim().toLowerCase();
+      var row = findUserRow(email);
+      if (row === -1) {
+        return jsonResponse({ status: "error", message: "အကောင့်ရှာမတွေ့ပါ။" });
+      }
+
+      usersSheet.getRange(row, 8).setValue("Standard");
+      usersSheet.getRange(row, 5).clearContent();
+      usersSheet.getRange(row, 6).clearContent();
+
+      var userName = usersSheet.getRange(row, 1).getValue() || "Student";
+      return jsonResponse({
+        status: "success",
+        userName: userName,
+        email: email,
+        message: "အကောင့်ဖွင့်လှစ်ခြင်း အောင်မြင်ပါသည်။"
+      });
+    }
+
+    // =========================================================================
+    // ၇။ စကားဝှက်အသစ် ပြောင်းလဲခြင်း
+    // =========================================================================
+    if (action === 'reset_password') {
+      var email = (payload.email || "").toString().trim().toLowerCase();
+      var newPassword = (payload.password || "").toString().trim();
+
+      if (!newPassword || newPassword.length < 6) {
+        return jsonResponse({ status: "error", message: "စကားဝှက်သည် အနည်းဆုံး ၆ လုံး ရှိရပါမည်။" });
+      }
+
+      var row = findUserRow(email);
+      if (row === -1) {
+        return jsonResponse({ status: "error", message: "အကောင့်ရှာမတွေ့ပါ။" });
+      }
+
+      usersSheet.getRange(row, 3).setValue(newPassword);
+      usersSheet.getRange(row, 5).clearContent();
+      usersSheet.getRange(row, 6).clearContent();
+
+      var userName = usersSheet.getRange(row, 1).getValue() || "Student";
+      return jsonResponse({
+        status: "success",
+        userName: userName,
+        email: email,
+        message: "စကားဝှက် အသစ်ပြောင်းလဲခြင်း အောင်မြင်ပါသည်။"
+      });
+    }
+
+    // =========================================================================
+    // ၈။ စာမေးပွဲ ဖြေဆိုမှု မှတ်တမ်းတင်ခြင်း (Exam_Records Tab)
+    // =========================================================================
+    if (action === 'submit_exam_record' || action === 'submit_report') {
+      var examSheet = ss.getSheetByName("Exam_Records");
+      if (!examSheet) {
+        examSheet = ss.insertSheet("Exam_Records");
+        examSheet.appendRow([
+          "Timestamp", "Student_Email", "Student_Name", "Exam_Title", "Exam_No",
+          "Score", "Total_Questions", "Percentage", "Status", "Time_Taken", "Certificate_ID"
+        ]);
+      }
+
+      var studentEmail = (payload.email || "N/A").toString().trim();
+      var studentName = (payload.name || "Student").toString().trim();
+      var examTitle = (payload.examTitle || payload.testName || "Mock Test").toString().trim();
+      var examNo = (payload.examNo || payload.testNo || "1").toString().trim();
+      var scoreVal = Number(payload.score !== undefined ? payload.score : 0);
+      var totalQ = Number(payload.totalQuestions || payload.total || 0);
+      var pct = payload.percentage ? (payload.percentage.toString().includes('%') ? payload.percentage : payload.percentage + '%') : "0%";
+      var examStatus = payload.status || (scoreVal >= 70 ? "Pass" : "Fail");
+      var timeTaken = (payload.timeTaken || "00:00").toString().trim();
+      var certId = (payload.certificateId || payload.certId || "N/A").toString().trim();
+
+      examSheet.appendRow([
+        new Date(),
+        studentEmail,
+        studentName,
+        examTitle,
+        examNo,
+        scoreVal,
+        totalQ,
+        pct,
+        examStatus,
+        timeTaken,
+        certId
+      ]);
+
+      return jsonResponse({ status: "success", message: "စာမေးပွဲဖြေဆိုမှု မှတ်တမ်းတင်ပြီးပါပြီ။" });
+    }
+
+    // =========================================================================
+    // ၉။ PROTECTED STUDY GUIDES - CATALOG (Option B: Student_Data + Slide_Catalog)
+    // =========================================================================
+    if (action === 'getSlideCatalog') {
+      var idToken = (payload.id_token || "").toString().trim();
+      if (!idToken) {
+        return jsonResponse({ status: "error", code: "AUTH_REQUIRED", message: "Google ဖြင့် Login ဝင်ရောက်ရန် လိုအပ်ပါသည်။" });
+      }
+      var tokenCheck = verifyGoogleIdToken_(idToken);
+      if (!tokenCheck.valid) {
+        return jsonResponse({ status: "error", code: "TOKEN_INVALID", message: tokenCheck.message });
+      }
+
+      var classCode = (payload.class_code || "DAE").toString().trim().toUpperCase();
+      return jsonResponse(handleGetSlideCatalog_(ss, tokenCheck.email, classCode));
+    }
+
+    // =========================================================================
+    // ၁၀။ PROTECTED STUDY GUIDES - CONTENT DELIVERY (Option B: Private Drive HTML)
+    // =========================================================================
+    if (action === 'getSlideContent') {
+      var idToken = (payload.id_token || "").toString().trim();
+      if (!idToken) {
+        return jsonResponse({ status: "error", code: "AUTH_REQUIRED", message: "Google ဖြင့် Login ဝင်ရောက်ရန် လိုအပ်ပါသည်။" });
+      }
+      var tokenCheck = verifyGoogleIdToken_(idToken);
+      if (!tokenCheck.valid) {
+        return jsonResponse({ status: "error", code: "TOKEN_INVALID", message: tokenCheck.message });
+      }
+
+      var lessonId = (payload.lesson_id || "").toString().trim().toUpperCase();
+      return jsonResponse(handleGetSlideContent_(ss, tokenCheck.email, lessonId));
+    }
+
+    // =========================================================================
+    // ၁၁။ FREE WORKSHOP PLAYER - CATALOG (Option A: Link-Only, FW_* Only)
+    // =========================================================================
+    if (action === 'getWorkshopCatalog') {
+      var wCode = (payload.workshop_code || "").toString().trim().toUpperCase();
+      if (!wCode || wCode.indexOf("FW_") !== 0) {
+        return jsonResponse({ status: "error", message: "Invalid workshop code." });
+      }
+      return jsonResponse(handleGetWorkshopCatalog_(ss, wCode));
+    }
+
+    // =========================================================================
+    // ၁၂။ FREE WORKSHOP PLAYER - SLIDE CONTENT (Option A: Private Drive HTML)
+    // =========================================================================
+    if (action === 'getWorkshopSlide') {
+      var wCode2 = (payload.workshop_code || "").toString().trim().toUpperCase();
+      var wLessonId = (payload.lesson_id || "").toString().trim().toUpperCase();
+      if (!wCode2 || wCode2.indexOf("FW_") !== 0 || !wLessonId) {
+        return jsonResponse({ status: "error", message: "Invalid workshop request." });
+      }
+      return jsonResponse(handleGetWorkshopSlide_(ss, wCode2, wLessonId));
+    }
+
+    // =========================================================================
+    // ၁၃။ ENGAGEMENT SUMMARY (Live Likes & Approved Comment Counts)
+    // =========================================================================
+    if (action === 'get_engagement_summary') {
+      return jsonResponse(handleGetEngagementSummary_(ss));
+    }
+
+    // =========================================================================
+    // ၁၄။ CONTENT LIKES - TOGGLE & SAVE (Content_Likes Tab)
+    // =========================================================================
+    if (action === 'toggle_like') {
+      var likeContentId = (payload.content_id || "").toString().trim();
+      var likeDelta = parseInt(payload.delta, 10) === -1 ? -1 : 1;
+      if (!likeContentId) {
+        return jsonResponse({ status: "error", message: "Missing content_id." });
+      }
+      return jsonResponse(handleToggleLike_(ss, likeContentId, likeDelta));
+    }
+
+    // =========================================================================
+    // ၁၅။ CONTENT COMMENTS - READ APPROVED (Content_Comments Tab)
+    // =========================================================================
+    if (action === 'get_comments') {
+      var cContentId = (payload.content_id || "").toString().trim();
+      if (!cContentId) {
+        return jsonResponse({ status: "error", message: "Missing content_id." });
+      }
+      return jsonResponse(handleGetComments_(ss, cContentId));
+    }
+
+    // =========================================================================
+    // ၁၆။ CONTENT COMMENTS - POST WITH MODERATION (Content_Comments Tab)
+    // =========================================================================
+    if (action === 'post_comment') {
+      var pContentId = (payload.content_id || "").toString().trim();
+      var pAuthor = (payload.author_name || "").toString().trim().slice(0, 60);
+      var pEmail = (payload.email || "").toString().trim().toLowerCase();
+      var pText = (payload.comment_text || "").toString().trim().slice(0, 400);
+      if (!pContentId || !pAuthor || !pText) {
+        return jsonResponse({ status: "error", message: "အမည်နှင့် Comment ကို ပြည့်စုံစွာ ဖြည့်ပေးပါ။" });
+      }
+      return jsonResponse(handlePostComment_(ss, pContentId, pAuthor, pEmail, pText));
+    }
+
+    // =========================================================================
+    // ၁၇။ MICRO-FEEDBACK POPUP - QUICK PULSE (Visitor_Feedback Tab)
+    // =========================================================================
+    if (action === 'submit_feedback') {
+      return jsonResponse(handleSubmitFeedback_(ss, payload));
+    }
+
+    return jsonResponse({ status: "error", message: "Unknown action: " + action });
+
+  } catch (err) {
+    return jsonResponse({ status: "error", message: err.toString() });
+  }
+}
+
+// =========================================================================
+// 🔐 Helper Functions for Protected Study Guides (Student_Data + Slide_Catalog)
+// =========================================================================
+
+function verifyGoogleIdToken_(idToken) {
+  try {
+    var url = "https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken);
+    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) {
+      return { valid: false, message: "Google Session သက်တမ်းကုန်ဆုံးသွားပါပြီ။ ပြန်လည် Login ဝင်ပေးပါ။" };
+    }
+    var payload = JSON.parse(res.getContentText());
+    if (payload.error || !payload.email) {
+      return { valid: false, message: "Google အကောင့် စစ်ဆေးခြင်း မအောင်မြင်ပါ။" };
+    }
+    // Token verified directly by Google tokeninfo (works across both tis and tisv2 Client IDs)
+    if (String(payload.email_verified) !== "true") {
+      return { valid: false, message: "Verified Gmail account မဟုတ်ပါ။" };
+    }
+    return {
+      valid: true,
+      email: payload.email.toString().trim().toLowerCase(),
+      name: (payload.name || "").toString().trim()
+    };
+  } catch (err) {
+    return { valid: false, message: "Google Token စစ်ဆေးရာတွင် အမှားဖြစ်ပေါ်နေပါသည်။" };
+  }
+}
+
+/**
+ * Student_Data Tab Schema:
+ * StudentID | Name | Email Adress | Class | Status
+ * - No 'ALL' wildcard: each Class must have its own Active row.
+ * - Supported Class codes: DAE, EBA, PBI, SQL, EFBM
+ */
+function getStudentEnrolledClasses_(ss, userEmail) {
+  var sheet = ss.getSheetByName("Student_Data");
+  if (!sheet) {
+    return { found: false, activeClasses: [], allClasses: [], studentId: "", name: "", reason: "Student_Data tab မတွေ့ပါ။" };
+  }
+
+  var rows = sheetToObjects_(sheet);
+  var matches = rows.filter(function(r) {
+    var rawEmails = (r["Email Adress"] || r["Email Address"] || r["Email"] || "").toString().toLowerCase();
+    var list = rawEmails.split(",").map(function(e) { return e.trim(); }).filter(Boolean);
+    return list.indexOf(userEmail) !== -1;
+  });
+
+  if (matches.length === 0) {
+    return {
+      found: false,
+      activeClasses: [],
+      allClasses: [],
+      studentId: "",
+      name: "",
+      reason: "သင်၏ Gmail (" + userEmail + ") သည် Student_Data စာရင်းတွင် မရှိသေးပါ။ Admin သို့ ဆက်သွယ်ပါ။"
+    };
+  }
+
+  var activeClasses = [];
+  var allClasses = [];
+  var studentId = "";
+  var studentName = "";
+
+  matches.forEach(function(m) {
+    var cls = (m["Class"] || "").toString().trim().toUpperCase();
+    var st = (m["Status"] || "").toString().trim().toLowerCase();
+    if (!studentId && m["StudentID"]) studentId = m["StudentID"].toString().trim();
+    if (!studentName && m["Name"]) studentName = m["Name"].toString().trim();
+    if (cls) {
+      if (allClasses.indexOf(cls) === -1) allClasses.push(cls);
+      if (st === "active" && activeClasses.indexOf(cls) === -1) {
+        activeClasses.push(cls);
+      }
+    }
+  });
+
+  return {
+    found: true,
+    activeClasses: activeClasses,
+    allClasses: allClasses,
+    studentId: studentId,
+    name: studentName,
+    reason: activeClasses.length === 0
+      ? "သင်၏ အကောင့် (" + userEmail + ") သည် Inactive ဖြစ်နေပါသည်။ Active ဖြစ်ရန် Admin သို့ ဆက်သွယ်ပါ။"
+      : ""
+  };
+}
+
+function handleGetSlideCatalog_(ss, userEmail, classCode) {
+  var catalogSheet = ss.getSheetByName("Slide_Catalog");
+  if (!catalogSheet) {
+    return { status: "error", message: "Slide_Catalog tab မရှိသေးပါ။ Apps Script ထဲမှ setupSlideCatalog() ကို run ပေးပါ။" };
+  }
+
+  var student = getStudentEnrolledClasses_(ss, userEmail);
+  var isClassActive = student.activeClasses.indexOf(classCode) !== -1;
+
+  var allLessons = sheetToObjects_(catalogSheet)
+    .filter(function(l) {
+      var pub = (l["Is_Published"] || "").toString().trim().toUpperCase() === "TRUE";
+      var rowCls = (l["Class"] || l["Course_Code"] || "").toString().trim().toUpperCase();
+      return pub && rowCls === classCode;
+    })
+    .sort(function(a, b) {
+      return (parseInt(a["Day_No"], 10) || 999) - (parseInt(b["Day_No"], 10) || 999);
+    });
+
+  var catalog = allLessons.map(function(l) {
+    return {
+      lesson_id: (l["Lesson_ID"] || "").toString().trim().toUpperCase(),
+      class_code: (l["Class"] || l["Course_Code"] || "").toString().trim().toUpperCase(),
+      day_no: parseInt(l["Day_No"], 10) || 0,
+      title_en: (l["Title_EN"] || "").toString().trim(),
+      title_mm: (l["Title_MM"] || "").toString().trim(),
+      dataset_url: (l["Dataset_URL"] || "").toString().trim(),
+      video_url: (l["Video_URL"] || "").toString().trim(),
+      unlocked: isClassActive
+    };
+  });
+
+  var denyReason = "";
+  if (!isClassActive) {
+    if (!student.found) {
+      denyReason = student.reason;
+    } else if (student.allClasses.indexOf(classCode) !== -1) {
+      denyReason = classCode + " အတန်းအတွက် သင်၏ Status မှာ Inactive ဖြစ်နေပါသည်။";
+    } else {
+      denyReason = "သင်၏ Gmail (" + userEmail + ") သည် " + classCode + " အတန်းအတွက် ခွင့်ပြုထားခြင်း မရှိပါ။";
+    }
+  }
+
+  return {
+    status: "success",
+    email: userEmail,
+    class_code: classCode,
+    access: {
+      allowed: isClassActive,
+      studentId: student.studentId,
+      fullName: student.name,
+      activeClasses: student.activeClasses,
+      reason: denyReason
+    },
+    catalog: catalog
+  };
+}
+
+function handleGetSlideContent_(ss, userEmail, lessonId) {
+  var catalogSheet = ss.getSheetByName("Slide_Catalog");
+  if (!catalogSheet) {
+    return { status: "error", code: "NO_CATALOG", message: "Slide_Catalog tab မတွေ့ပါ။" };
+  }
+
+  var allLessons = sheetToObjects_(catalogSheet)
+    .filter(function(l) {
+      return (l["Is_Published"] || "").toString().trim().toUpperCase() === "TRUE";
+    })
+    .sort(function(a, b) {
+      return (parseInt(a["Day_No"], 10) || 999) - (parseInt(b["Day_No"], 10) || 999);
+    });
+
+  var idx = -1;
+  for (var i = 0; i < allLessons.length; i++) {
+    if ((allLessons[i]["Lesson_ID"] || "").toString().trim().toUpperCase() === lessonId) {
+      idx = i;
+      break;
+    }
+  }
+
+  if (idx === -1) {
+    return { status: "error", code: "NOT_FOUND", message: "သင်ခန်းစာ (" + lessonId + ") ကို ရှာမတွေ့ပါ။" };
+  }
+
+  var lesson = allLessons[idx];
+  var lessonClass = (lesson["Class"] || lesson["Course_Code"] || "").toString().trim().toUpperCase();
+  var student = getStudentEnrolledClasses_(ss, userEmail);
+
+  if (student.activeClasses.indexOf(lessonClass) === -1) {
+    var msg = !student.found
+      ? student.reason
+      : "သင်၏ Gmail (" + userEmail + ") သည် " + lessonClass + " အတန်းအတွက် Active ခွင့်ပြုချက် မရှိသေးပါ။";
+    return { status: "error", code: "ACCESS_DENIED", message: msg };
+  }
+
+  var driveFileId = extractDriveFileId_((lesson["Drive_File_ID"] || "").toString().trim());
+  if (!driveFileId) {
+    return { status: "error", code: "NO_FILE", message: lessonId + " အတွက် Drive_File_ID ထည့်သွင်းထားခြင်း မရှိသေးပါ။" };
+  }
+
+  var htmlContent = "";
+  try {
+    htmlContent = DriveApp.getFileById(driveFileId).getBlob().getDataAsString("UTF-8");
+  } catch (err) {
+    return { status: "error", code: "DRIVE_READ_ERROR", message: "Google Drive မှ Slide ဖိုင်ကို ဖတ်ရှု၍ မရပါ။ Drive_File_ID ကို စစ်ဆေးပါ။" };
+  }
+
+  // Prev / Next within same Class
+  var classLessons = allLessons.filter(function(l) {
+    return (l["Class"] || l["Course_Code"] || "").toString().trim().toUpperCase() === lessonClass;
+  });
+  var cIdx = -1;
+  for (var j = 0; j < classLessons.length; j++) {
+    if ((classLessons[j]["Lesson_ID"] || "").toString().trim().toUpperCase() === lessonId) {
+      cIdx = j;
+      break;
+    }
+  }
+  var prevLesson = cIdx > 0 ? classLessons[cIdx - 1] : null;
+  var nextLesson = (cIdx >= 0 && cIdx < classLessons.length - 1) ? classLessons[cIdx + 1] : null;
+
+  logSlideAccess_(ss, student.studentId, userEmail, student.name, lessonId, lessonClass);
+
+  return {
+    status: "success",
+    email: userEmail,
+    studentId: student.studentId,
+    fullName: student.name,
+    lesson: {
+      lesson_id: lessonId,
+      class_code: lessonClass,
+      day_no: parseInt(lesson["Day_No"], 10) || 0,
+      title_en: (lesson["Title_EN"] || "").toString().trim(),
+      title_mm: (lesson["Title_MM"] || "").toString().trim(),
+      dataset_url: (lesson["Dataset_URL"] || "").toString().trim(),
+      video_url: (lesson["Video_URL"] || "").toString().trim(),
+      prev_id: prevLesson ? (prevLesson["Lesson_ID"] || "").toString().trim().toUpperCase() : "",
+      prev_unlocked: prevLesson ? true : false,
+      next_id: nextLesson ? (nextLesson["Lesson_ID"] || "").toString().trim().toUpperCase() : "",
+      next_unlocked: nextLesson ? true : false
+    },
+    html: htmlContent
+  };
+}
+
+function logSlideAccess_(ss, studentId, email, fullName, lessonId, classCode) {
+  try {
+    var logSheet = ss.getSheetByName("Slide_Audit_Log");
+    if (!logSheet) {
+      logSheet = ss.insertSheet("Slide_Audit_Log");
+      logSheet.appendRow(["Timestamp", "StudentID", "Email", "Name", "Lesson_ID", "Class"]);
+    }
+    logSheet.appendRow([new Date(), studentId, email, fullName, lessonId, classCode]);
+  } catch (e) {}
+}
+
+function extractDriveFileId_(input) {
+  if (!input) return "";
+  var match = input.match(/[-\w]{25,}/);
+  return match ? match[0] : input;
+}
+
+function sheetToObjects_(sheet) {
+  var values = sheet.getDataRange().getValues();
+  if (values.length < 2) return [];
+  var headers = values[0].map(function(h) { return String(h).trim(); });
+  return values.slice(1).map(function(row) {
+    var obj = {};
+    headers.forEach(function(h, i) { obj[h] = row[i]; });
+    return obj;
+  });
+}
+
+// =========================================================================
+// 🛠️ One-Time Setup Helper: Apps Script Editor မှ Run နှိပ်၍ Tab များ Auto ဆောက်ရန်
+// =========================================================================
+function setupSlideCatalog() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  // 1. Student_Data (မရှိသေးမှသာ ဆောက်မည်)
+  var studentSheet = ss.getSheetByName("Student_Data");
+  if (!studentSheet) {
+    studentSheet = ss.insertSheet("Student_Data");
+    studentSheet.appendRow(["StudentID", "Name", "Email Adress", "Class", "Status"]);
+    studentSheet.getRange(1, 1, 1, 5).setFontWeight("bold").setBackground("#0B1220").setFontColor("#38BDF8");
+    studentSheet.appendRow(["DB-EXL-1005101", "Sai Aung Kyaw Oo", "drsaiaungkyawoo.fitness@gmail.com", "DAE", "Active"]);
+    studentSheet.appendRow(["DB-EXL-1005102", "Su Su Hlaing", "susu.025@gmail.com", "DAE", "Inactive"]);
+    studentSheet.setFrozenRows(1);
+  }
+
+  // 2. Slide_Catalog (DAE-01..20 & PBI-01..30 + EBA/SQL/EFBM placeholder)
+  var catalogSheet = ss.getSheetByName("Slide_Catalog");
+  if (!catalogSheet) {
+    catalogSheet = ss.insertSheet("Slide_Catalog");
+    catalogSheet.appendRow([
+      "Lesson_ID", "Class", "Day_No", "Title_EN", "Title_MM",
+      "Drive_File_ID", "Dataset_URL", "Video_URL", "Is_Published"
+    ]);
+    catalogSheet.getRange(1, 1, 1, 9).setFontWeight("bold").setBackground("#0B1220").setFontColor("#38BDF8");
+
+    var daeTitles = [
+      ["Importing Multiple Tables to Dashboard (Sales Automation)", "ဇယားများစွာကို ချိတ်ဆက်ပြီး Sales Dashboard တည်ဆောက်ခြင်း"],
+      ["KBZ Bank Statement Automation (Single CSV to Folder)", "Bank Statement များကို Auto စုစည်းသန့်စင်ခြင်း"],
+      ["Unpivoting & Merging Multi-Region Sales Data", "Region နှင့် Salesperson Data များ ပေါင်းစည်းခြင်း"]
+    ];
+
+    // DAE-01 to DAE-20
+    for (var d = 1; d <= 20; d++) {
+      var pad = d < 10 ? "0" + d : "" + d;
+      var t = daeTitles[d - 1] || ["DAE Day " + pad + " Step-by-Step Guide", "DAE သင်ခန်းစာ အဆင့် (" + d + ")"];
+      catalogSheet.appendRow([
+        "DAE-" + pad,
+        "DAE",
+        d,
+        t[0],
+        t[1],
+        "",
+        "https://arkarpro.github.io/tis/slides/onedrive_dataset_guide.html",
+        "",
+        d <= 3 ? "TRUE" : "FALSE"
+      ]);
+    }
+
+    // PBI-01 to PBI-30
+    for (var p = 1; p <= 30; p++) {
+      var pPad = p < 10 ? "0" + p : "" + p;
+      catalogSheet.appendRow([
+        "PBI-" + pPad,
+        "PBI",
+        p,
+        "Power BI Day " + pPad + " Step-by-Step Guide",
+        "Power BI သင်ခန်းစာ အဆင့် (" + p + ")",
+        "",
+        "https://arkarpro.github.io/tis/slides/onedrive_dataset_guide.html",
+        "",
+        "FALSE"
+      ]);
+    }
+
+    catalogSheet.setFrozenRows(1);
+  }
+
+  // 3. Slide_Audit_Log
+  var logSheet = ss.getSheetByName("Slide_Audit_Log");
+  if (!logSheet) {
+    logSheet = ss.insertSheet("Slide_Audit_Log");
+    logSheet.appendRow(["Timestamp", "StudentID", "Email", "Name", "Lesson_ID", "Class"]);
+    logSheet.getRange(1, 1, 1, 6).setFontWeight("bold").setBackground("#0B1220").setFontColor("#38BDF8");
+    logSheet.setFrozenRows(1);
+  }
+}
+
+
+// =========================================================================
+// 🎓 Helper Functions for Free Workshop Player (Option A: Link-Only, FW_* Only)
+// =========================================================================
+function handleGetWorkshopCatalog_(ss, workshopCode) {
+  var catalogSheet = ss.getSheetByName("Slide_Catalog");
+  if (!catalogSheet) {
+    return { status: "error", message: "Slide_Catalog tab မတွေ့ပါ။" };
+  }
+
+  var rows = sheetToObjects_(catalogSheet)
+    .filter(function(l) {
+      var pub = (l["Is_Published"] || "").toString().trim().toUpperCase() === "TRUE";
+      var rowCls = (l["Class"] || l["Course_Code"] || "").toString().trim().toUpperCase();
+      return pub && rowCls === workshopCode;
+    })
+    .sort(function(a, b) {
+      return (parseInt(a["Day_No"], 10) || 999) - (parseInt(b["Day_No"], 10) || 999);
+    });
+
+  var catalog = rows.map(function(l) {
+    return {
+      lesson_id: (l["Lesson_ID"] || "").toString().trim().toUpperCase(),
+      class_code: workshopCode,
+      day_no: parseInt(l["Day_No"], 10) || 0,
+      title_en: (l["Title_EN"] || "").toString().trim(),
+      title_mm: (l["Title_MM"] || "").toString().trim(),
+      dataset_url: (l["Dataset_URL"] || "").toString().trim(),
+      video_url: (l["Video_URL"] || "").toString().trim()
+    };
+  });
+
+  return {
+    status: "success",
+    workshop_code: workshopCode,
+    catalog: catalog
+  };
+}
+
+function handleGetWorkshopSlide_(ss, workshopCode, lessonId) {
+  var catalogSheet = ss.getSheetByName("Slide_Catalog");
+  if (!catalogSheet) {
+    return { status: "error", message: "Slide_Catalog tab မတွေ့ပါ။" };
+  }
+
+  var rows = sheetToObjects_(catalogSheet).filter(function(l) {
+    var pub = (l["Is_Published"] || "").toString().trim().toUpperCase() === "TRUE";
+    var rowCls = (l["Class"] || l["Course_Code"] || "").toString().trim().toUpperCase();
+    return pub && rowCls === workshopCode;
+  });
+
+  var target = null;
+  for (var i = 0; i < rows.length; i++) {
+    if ((rows[i]["Lesson_ID"] || "").toString().trim().toUpperCase() === lessonId) {
+      target = rows[i];
+      break;
+    }
+  }
+
+  if (!target) {
+    return { status: "error", message: "သင်ခန်းစာ (" + lessonId + ") ကို ရှာမတွေ့ပါ။" };
+  }
+
+  var driveFileId = extractDriveFileId_((target["Drive_File_ID"] || "").toString().trim());
+  if (!driveFileId) {
+    return { status: "error", message: lessonId + " အတွက် Drive_File_ID မထည့်ရသေးပါ။" };
+  }
+
+  try {
+    var htmlContent = DriveApp.getFileById(driveFileId).getBlob().getDataAsString("UTF-8");
+    return {
+      status: "success",
+      lesson_id: lessonId,
+      html: htmlContent
+    };
+  } catch (err) {
+    return { status: "error", message: "Google Drive မှ Slide ဖိုင်ကို ဖတ်၍မရပါ။ Drive_File_ID ကို စစ်ဆေးပါ။" };
+  }
+}
+
+
+// =========================================================================
+// 💬 Helper Functions for Live Likes, Comments & Micro-Feedback Popup
+// =========================================================================
+
+function getOrCreateSheet_(ss, name, headers) {
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length)
+      .setFontWeight("bold")
+      .setBackground("#0B1220")
+      .setFontColor("#38BDF8");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function handleGetEngagementSummary_(ss) {
+  var likesMap = {};
+  var likesSheet = ss.getSheetByName("Content_Likes");
+  if (likesSheet && likesSheet.getLastRow() >= 2) {
+    var lVals = likesSheet.getDataRange().getValues();
+    for (var i = 1; i < lVals.length; i++) {
+      var cid = String(lVals[i][0] || "").trim();
+      var cnt = parseInt(lVals[i][1], 10) || 0;
+      if (cid) likesMap[cid] = cnt;
+    }
+  }
+
+  var commentCounts = {};
+  var cSheet = ss.getSheetByName("Content_Comments");
+  if (cSheet && cSheet.getLastRow() >= 2) {
+    var cVals = cSheet.getDataRange().getValues();
+    for (var j = 1; j < cVals.length; j++) {
+      var ccid = String(cVals[j][1] || "").trim();
+      var st = String(cVals[j][5] || "").trim().toLowerCase();
+      if (ccid && st === "approved") {
+        commentCounts[ccid] = (commentCounts[ccid] || 0) + 1;
+      }
+    }
+  }
+
+  return {
+    status: "success",
+    likes: likesMap,
+    comment_counts: commentCounts
+  };
+}
+
+function handleToggleLike_(ss, contentId, delta) {
+  var sheet = getOrCreateSheet_(ss, "Content_Likes", ["Content_ID", "Live_Likes", "Last_Updated"]);
+  var values = sheet.getDataRange().getValues();
+  var now = new Date();
+
+  for (var i = 1; i < values.length; i++) {
+    if (String(values[i][0] || "").trim() === contentId) {
+      var current = parseInt(values[i][1], 10) || 0;
+      var updated = Math.max(0, current + delta);
+      sheet.getRange(i + 1, 2).setValue(updated);
+      sheet.getRange(i + 1, 3).setValue(now);
+      return { status: "success", content_id: contentId, live_likes: updated };
+    }
+  }
+
+  var initial = Math.max(0, delta);
+  sheet.appendRow([contentId, initial, now]);
+  return { status: "success", content_id: contentId, live_likes: initial };
+}
+
+function handleGetComments_(ss, contentId) {
+  var sheet = ss.getSheetByName("Content_Comments");
+  if (!sheet || sheet.getLastRow() < 2) {
+    return { status: "success", comments: [] };
+  }
+
+  var tz = Session.getScriptTimeZone() || "Asia/Yangon";
+  var values = sheet.getDataRange().getValues();
+  var comments = [];
+
+  for (var i = 1; i < values.length; i++) {
+    var rowCid = String(values[i][1] || "").trim();
+    var status = String(values[i][5] || "").trim().toLowerCase();
+    if (rowCid === contentId && status === "approved") {
+      var tsVal = values[i][0];
+      var tsStr = tsVal instanceof Date
+        ? Utilities.formatDate(tsVal, tz, "dd MMM yyyy, HH:mm")
+        : String(tsVal || "");
+      comments.push({
+        timestamp: tsStr,
+        author_name: String(values[i][2] || "Visitor"),
+        comment_text: String(values[i][4] || "")
+      });
+    }
+  }
+
+  comments.reverse();
+  return { status: "success", comments: comments };
+}
+
+function handlePostComment_(ss, contentId, authorName, email, commentText) {
+  var sheet = getOrCreateSheet_(ss, "Content_Comments", [
+    "Timestamp", "Content_ID", "Author_Name", "Email", "Comment_Text", "Status"
+  ]);
+
+  // Logged-in users auto-approve; guests go to Pending for moderation
+  var moderationStatus = email ? "Approved" : "Pending";
+  sheet.appendRow([new Date(), contentId, authorName, email || "Guest", commentText, moderationStatus]);
+
+  return {
+    status: "success",
+    moderation_status: moderationStatus
+  };
+}
+
+function handleSubmitFeedback_(ss, payload) {
+  var sheet = getOrCreateSheet_(ss, "Visitor_Feedback", [
+    "Timestamp", "Feedback_ID", "Page_Key", "Topic", "Question", "Choice", "Note", "Email", "Client_ID"
+  ]);
+
+  var feedbackId = (payload.feedback_id || ("fb_" + new Date().getTime())).toString().trim();
+  var pageKey = (payload.page_key || "").toString().trim();
+  var topic = (payload.topic || "").toString().trim();
+  var question = (payload.question || "").toString().trim();
+  var choice = (payload.choice || "").toString().trim();
+  var note = (payload.note || "").toString().trim().slice(0, 300);
+  var email = (payload.email || "Guest").toString().trim();
+  var clientId = (payload.client_id || "").toString().trim();
+  var now = new Date();
+
+  // If this feedback_id already exists (Step 2 optional note update), update the same row
+  var values = sheet.getDataRange().getValues();
+  for (var i = values.length - 1; i >= 1; i--) {
+    if (String(values[i][1] || "").trim() === feedbackId) {
+      if (choice) sheet.getRange(i + 1, 6).setValue(choice);
+      if (note) sheet.getRange(i + 1, 7).setValue(note);
+      sheet.getRange(i + 1, 1).setValue(now);
+      return { status: "success", updated: true, feedback_id: feedbackId };
+    }
+  }
+
+  sheet.appendRow([now, feedbackId, pageKey, topic, question, choice, note, email, clientId]);
+  return { status: "success", updated: false, feedback_id: feedbackId };
+}
