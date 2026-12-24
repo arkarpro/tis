@@ -1,16 +1,23 @@
 /**
  * =========================================================================
- * 💬 The Insights Solution (TIS) — Live Engagement & Micro-Feedback Engine
- * 1. Real Database Likes (Content_Likes tab in TIS_Users_DB)
- * 2. Moderated Comments inside #detailModal (Content_Comments tab)
- * 3. Google Maps-Style Micro-Feedback Popup (Visitor_Feedback tab)
+ * 💬 The Insights Solution (TIS) — Live Engagement & Micro-Feedback Engine (v3)
+ * 1. Real Likes -> Written directly to TIS_Academy_Master_DB (via MASTER_API)
+ * 2. Real Comments -> Comma-separated write-back to TIS_Academy_Master_DB
+ * 3. Google Maps-Style Micro-Feedback Popup -> Visitor_Feedback in TIS_Users_DB
  * =========================================================================
  */
 
 (function () {
   "use strict";
 
-  const ENGAGEMENT_API_URL =
+  // TIS_Academy_Master_DB Web App API (for Likes & Comments)
+  const MASTER_CONTENT_API =
+    typeof MASTER_API !== "undefined" && MASTER_API
+      ? MASTER_API
+      : "https://script.google.com/macros/s/AKfycbwuwM_avvTVZyYqgXVwzF_IAd5klnlvdmJ13JwBWiByUxXAq7dXKAiuLB5sjSornBfH/exec";
+
+  // TIS_Users_DB Web App API (for Visitor_Feedback Quick Pulse only)
+  const FEEDBACK_API_URL =
     "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
 
   const PULSE_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days per page
@@ -84,17 +91,10 @@
     }
   };
 
-  // In-memory state
-  window.TIS_LIVE_LIKES = {};
-  window.TIS_COMMENT_COUNTS = {};
-  let summaryLoaded = false;
-  let activeModalContentId = "";
   let pulseTimer = null;
   let pulseShownForPage = "";
   let pulseCurrentVoteId = "";
   let pulseSelectedChip = null;
-  let appViewObserver = null;
-  let hydrateDebounceTimer = null;
 
   // Helpers
   function getClientId() {
@@ -131,8 +131,32 @@
     return typeof window.currentPage === "string" ? window.currentPage : "about";
   }
 
-  async function postEngagement(payload) {
-    const res = await fetch(ENGAGEMENT_API_URL, {
+  function parseRegKey(regKey) {
+    const str = String(regKey || "");
+    const sepIdx = str.indexOf("__");
+    if (sepIdx === -1) return { tab: "", id: str };
+    return {
+      tab: str.slice(0, sepIdx).trim(),
+      id: str.slice(sepIdx + 2).trim()
+    };
+  }
+
+  function invalidateTabSessionCache(tabName) {
+    if (!tabName) return;
+    try {
+      sessionStorage.removeItem("tis_live_" + tabName);
+    } catch (e) {}
+  }
+
+  async function callMasterAction(paramsObj) {
+    const qs = new URLSearchParams(paramsObj).toString();
+    const res = await fetch(MASTER_CONTENT_API + "?" + qs);
+    if (!res.ok) throw new Error("Network error (" + res.status + ")");
+    return await res.json();
+  }
+
+  async function postFeedback(payload) {
+    const res = await fetch(FEEDBACK_API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
@@ -142,70 +166,8 @@
   }
 
   // =========================================================================
-  // 1. REAL DATABASE LIKES (Optimistic UI + Sync with Content_Likes Tab)
+  // 1. REAL LIKES -> DIRECTLY TO TIS_Academy_Master_DB (Tab -> Likes Column)
   // =========================================================================
-  async function loadEngagementSummary() {
-    try {
-      const data = await postEngagement({ action: "get_engagement_summary" });
-      if (data && data.status === "success") {
-        window.TIS_LIVE_LIKES = data.likes || {};
-        window.TIS_COMMENT_COUNTS = data.comment_counts || {};
-        summaryLoaded = true;
-        hydrateRenderedLikeButtons();
-      }
-    } catch (err) {
-      // Fail silently so UI continues working seamlessly
-    }
-  }
-
-  function hydrateRenderedLikeButtons() {
-    const appView = document.getElementById("app-view");
-    if (appViewObserver) {
-      appViewObserver.disconnect();
-    }
-    try {
-      const buttons = document.querySelectorAll('button[onclick*="handleLike("]');
-      buttons.forEach((btn) => {
-        const oc = btn.getAttribute("onclick") || "";
-        const match = oc.match(/handleLike\(\s*'([^']+)'/);
-        if (!match) return;
-        const contentId = match[1];
-        const countEl = btn.querySelector(".like-count");
-        if (!countEl) return;
-
-        // Capture original base count once so we never double-add
-        if (!btn.dataset.baseCaptured) {
-          const rendered = parseInt(String(countEl.textContent).replace(/,/g, ""), 10) || 0;
-          const localLiked = localStorage.getItem("tis_like_" + contentId) === "1";
-          btn.dataset.baseCount = String(Math.max(0, rendered - (localLiked ? 1 : 0)));
-          btn.dataset.baseCaptured = "1";
-        }
-
-        const base = parseInt(btn.dataset.baseCount || "0", 10);
-        const dbLive = parseInt(window.TIS_LIVE_LIKES[contentId] || "0", 10);
-        const localLiked = localStorage.getItem("tis_like_" + contentId) === "1";
-        const total = base + (summaryLoaded ? Math.max(dbLive, localLiked ? 1 : 0) : localLiked ? 1 : 0);
-        const formatted = total.toLocaleString("en-US");
-        if (countEl.textContent.trim() !== formatted) {
-          countEl.textContent = formatted;
-        }
-      });
-    } finally {
-      if (appViewObserver && appView) {
-        appViewObserver.observe(appView, { childList: true, subtree: true });
-      }
-    }
-  }
-
-  function scheduleHydrateLikes() {
-    if (hydrateDebounceTimer) clearTimeout(hydrateDebounceTimer);
-    hydrateDebounceTimer = setTimeout(() => {
-      hydrateDebounceTimer = null;
-      hydrateRenderedLikeButtons();
-    }, 100);
-  }
-
-  // Override global handleLike to persist to TIS_Users_DB
   window.handleLike = function (regKey, btn) {
     if (!regKey || !btn) return;
     const localLikesKey = "tis_like_" + regKey;
@@ -229,30 +191,41 @@
     }
     countEl.textContent = current.toLocaleString("en-US");
 
-    // Update local memory cache immediately
-    const prevLive = parseInt(window.TIS_LIVE_LIKES[regKey] || "0", 10);
-    window.TIS_LIVE_LIKES[regKey] = Math.max(0, prevLive + delta);
+    const parsed = parseRegKey(regKey);
+    const entry = window.TIS_ITEM_REGISTRY && window.TIS_ITEM_REGISTRY[regKey];
+    const tabName = (entry && entry.tabName) || parsed.tab;
+    const rowId = parsed.id;
+    if (!tabName || !rowId) return;
 
-    // Persist asynchronously to TIS_Users_DB (Content_Likes)
-    const user = getAuthUserSafe();
-    postEngagement({
-      action: "toggle_like",
-      content_id: regKey,
-      delta: delta,
-      client_id: getClientId(),
-      user_email: user ? user.email || "" : ""
+    callMasterAction({
+      action: "like",
+      tab: tabName,
+      id: rowId,
+      delta: String(delta)
     })
       .then((res) => {
-        if (res && res.status === "success" && typeof res.live_likes === "number") {
-          window.TIS_LIVE_LIKES[regKey] = res.live_likes;
+        if (res && res.status === "success" && typeof res.likes === "number") {
+          countEl.textContent = res.likes.toLocaleString("en-US");
+          if (entry && entry.item) {
+            entry.item.Likes = res.likes;
+          }
+          invalidateTabSessionCache(tabName);
         }
       })
       .catch(() => {});
   };
 
   // =========================================================================
-  // 2. MODERATED COMMENTS INSIDE #detailModal (Content_Comments Tab)
+  // 2. REAL COMMENTS -> COMMA-SEPARATED IN TIS_Academy_Master_DB
   // =========================================================================
+  function splitMasterComments(rawComments) {
+    if (!rawComments) return [];
+    return String(rawComments)
+      .split(/\s*,\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
   function ensureCommentSection() {
     let wrap = document.getElementById("detailModalComments");
     if (wrap) return wrap;
@@ -267,35 +240,37 @@
     return wrap;
   }
 
-  function renderCommentsUI(contentId, comments, loading) {
+  function renderCommentsUI(regKey) {
     const wrap = ensureCommentSection();
     if (!wrap) return;
+
+    const entry = window.TIS_ITEM_REGISTRY && window.TIS_ITEM_REGISTRY[regKey];
+    const parsed = parseRegKey(regKey);
+    const tabName = (entry && entry.tabName) || parsed.tab;
+    const rowId = parsed.id;
+    const rawComments = entry && entry.item ? entry.item.Comments || entry.item.Comment || "" : "";
+    const comments = splitMasterComments(rawComments);
 
     const user = getAuthUserSafe();
     const defaultName = user ? user.userName || user.name || "" : "";
 
-    const listHtml = loading
-      ? `<p class="text-xs text-slate-400">Comments များကို ဖတ်နေပါသည်...</p>`
-      : comments.length === 0
-      ? `<p class="text-xs text-slate-400">ပထမဆုံး Comment သို့မဟုတ် မေးခွန်း ရေးသားနိုင်ပါသည်။</p>`
-      : comments
-          .map(
-            (c) => `
-          <div class="p-3 rounded-xl bg-[#0B1220]/70 border border-slate-800/80 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-[#38BDF8]">${esc(c.author_name || "Visitor")}</span>
-              <span class="text-[10.5px] text-slate-500">${esc(c.timestamp || "")}</span>
-            </div>
-            <p class="text-xs text-slate-200 leading-relaxed whitespace-pre-line">${esc(c.comment_text)}</p>
+    const listHtml =
+      comments.length === 0
+        ? `<p class="text-xs text-slate-400">ပထမဆုံး Comment သို့မဟုတ် မေးခွန်း ရေးသားနိုင်ပါသည်။</p>`
+        : comments
+            .map(
+              (text) => `
+          <div class="p-3 rounded-xl bg-[#0B1220]/70 border border-slate-800/80">
+            <p class="text-xs text-slate-200 leading-relaxed whitespace-pre-line">${esc(text)}</p>
           </div>`
-          )
-          .join("");
+            )
+            .join("");
 
     wrap.innerHTML = `
       <div class="flex items-center justify-between">
         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
           <span>💬</span>
-          <span>Comments &amp; Questions (${loading ? "..." : comments.length})</span>
+          <span>Comments &amp; Reviews (${comments.length})</span>
         </h4>
       </div>
       <div id="tisCommentsList" class="space-y-2 max-h-48 overflow-y-auto pr-1">${listHtml}</div>
@@ -305,16 +280,15 @@
             id="tisCommentName"
             type="text"
             value="${esc(defaultName)}"
-            placeholder="Your Name"
-            maxlength="60"
-            required
-            class="sm:w-44 px-3 py-2 rounded-xl bg-[#0B1220] border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#38BDF8]"
+            placeholder="Your Name (optional)"
+            maxlength="50"
+            class="sm:w-40 px-3 py-2 rounded-xl bg-[#0B1220] border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#38BDF8]"
           />
           <input
             id="tisCommentText"
             type="text"
             placeholder="Write a comment or question..."
-            maxlength="400"
+            maxlength="350"
             required
             class="flex-1 px-3 py-2 rounded-xl bg-[#0B1220] border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#38BDF8]"
           />
@@ -339,43 +313,44 @@
         const btnEl = document.getElementById("tisCommentSubmitBtn");
         const statusEl = document.getElementById("tisCommentStatus");
 
-        const authorName = nameEl.value.trim();
-        const commentText = textEl.value.trim();
-        if (!authorName || !commentText) return;
+        const authorName = nameEl.value.trim().replace(/,/g, " ");
+        // Replace internal commas with a safe separator so comma-split stays intact
+        const cleanBody = textEl.value.trim().replace(/,/g, "၊");
+        if (!cleanBody || !tabName || !rowId) return;
+
+        const formattedComment = authorName ? `${authorName}: ${cleanBody}` : cleanBody;
 
         btnEl.disabled = true;
-        btnEl.textContent = "Sending...";
+        btnEl.textContent = "Saving...";
         statusEl.classList.add("hidden");
 
         try {
-          const authUser = getAuthUserSafe();
-          const res = await postEngagement({
-            action: "post_comment",
-            content_id: contentId,
-            author_name: authorName,
-            email: authUser ? authUser.email || "" : "",
-            comment_text: commentText
+          const res = await callMasterAction({
+            action: "comment",
+            tab: tabName,
+            id: rowId,
+            comment: formattedComment
           });
 
           if (res && res.status === "success") {
-            textEl.value = "";
-            if (res.moderation_status === "Approved") {
-              statusEl.textContent = "Comment တင်ပြီးပါပြီ!";
-              statusEl.className = "text-[11px] text-emerald-400";
-              loadCommentsForModal(contentId);
-            } else {
-              statusEl.textContent = "ကျေးဇူးတင်ပါတယ်! Admin စစ်ဆေးပြီးပါက မကြာမီ ပေါ်လာပါမည်။";
-              statusEl.className = "text-[11px] text-[#38BDF8]";
+            if (entry && entry.item) {
+              entry.item.Comments = res.comments || (rawComments ? rawComments + ", " + formattedComment : formattedComment);
             }
-            statusEl.classList.remove("hidden");
+            invalidateTabSessionCache(tabName);
+            renderCommentsUI(regKey);
+            const newStatus = document.getElementById("tisCommentStatus");
+            if (newStatus) {
+              newStatus.textContent = "Comment ကို Master DB တွင် သိမ်းဆည်းပြီးပါပြီ!";
+              newStatus.className = "text-[11px] text-emerald-400";
+              newStatus.classList.remove("hidden");
+            }
           } else {
             throw new Error((res && res.message) || "Comment ပို့၍မရပါ။");
           }
         } catch (err) {
-          statusEl.textContent = err.message || "Error sending comment.";
+          statusEl.textContent = err.message || "Error saving comment.";
           statusEl.className = "text-[11px] text-rose-400";
           statusEl.classList.remove("hidden");
-        } finally {
           btnEl.disabled = false;
           btnEl.textContent = "Post";
         }
@@ -383,32 +358,13 @@
     }
   }
 
-  async function loadCommentsForModal(contentId) {
-    activeModalContentId = contentId;
-    renderCommentsUI(contentId, [], true);
-    try {
-      const res = await postEngagement({
-        action: "get_comments",
-        content_id: contentId
-      });
-      if (activeModalContentId !== contentId) return;
-      const list = res && res.status === "success" && Array.isArray(res.comments) ? res.comments : [];
-      renderCommentsUI(contentId, list, false);
-    } catch (err) {
-      if (activeModalContentId === contentId) {
-        renderCommentsUI(contentId, [], false);
-      }
-    }
-  }
-
-  // Wrap existing openDetailModal cleanly
   function hookDetailModal() {
     if (typeof window.openDetailModal !== "function" || window.openDetailModal._tisWrapped) return;
     const origOpen = window.openDetailModal;
     window.openDetailModal = function (regKey) {
       origOpen.apply(this, arguments);
       if (regKey) {
-        loadCommentsForModal(regKey);
+        renderCommentsUI(regKey);
       }
     };
     window.openDetailModal._tisWrapped = true;
@@ -444,7 +400,6 @@
 
     const card = document.createElement("div");
     card.id = "tisPulseWidget";
-    // Positioned bottom-left on desktop, and left-3 right-20 on mobile so it NEVER overlaps the right Floating Action Stack
     card.className =
       "fixed bottom-4 left-3 right-20 sm:right-auto sm:bottom-6 sm:left-6 sm:w-[340px] z-40 rounded-2xl bg-[#131C31]/95 backdrop-blur-md border border-[#38BDF8]/40 shadow-2xl shadow-black/50 p-4 transition-all duration-300 translate-y-4 opacity-0";
 
@@ -512,14 +467,12 @@
       card.classList.remove("translate-y-4", "opacity-0");
     });
 
-    // Close button
     document.getElementById("tisPulseClose").addEventListener("click", () => {
       markPulseDone(pageKey);
       card.classList.add("translate-y-4", "opacity-0");
       setTimeout(removePulseWidget, 220);
     });
 
-    // Chip clicks (Step 1 -> immediate DB save + Step 2 reveal)
     card.querySelectorAll(".tis-pulse-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = parseInt(btn.getAttribute("data-chip-idx"), 10);
@@ -528,7 +481,6 @@
         pulseSelectedChip = chip;
         markPulseDone(pageKey);
 
-        // Highlight selected chip
         card.querySelectorAll(".tis-pulse-chip").forEach((b) => {
           b.className =
             "tis-pulse-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-[#0B1220]/50 border border-slate-800 text-slate-500 transition";
@@ -536,7 +488,6 @@
         btn.className =
           "tis-pulse-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-[#38BDF8]/20 border border-[#38BDF8] text-[#38BDF8] transition";
 
-        // Reveal Step 2
         const step2 = document.getElementById("tisPulseStep2");
         const ack = document.getElementById("tisPulseAck");
         const viberBtn = document.getElementById("tisPulseViberBtn");
@@ -551,10 +502,9 @@
           viberBtn.classList.remove("inline-flex");
         }
 
-        // Save initial vote to Visitor_Feedback immediately
         pulseCurrentVoteId = "fb_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
         const user = getAuthUserSafe();
-        postEngagement({
+        postFeedback({
           action: "submit_feedback",
           feedback_id: pulseCurrentVoteId,
           page_key: pageKey,
@@ -568,7 +518,6 @@
       });
     });
 
-    // Optional note submit (Step 2)
     document.getElementById("tisPulseSendNote").addEventListener("click", async () => {
       const noteEl = document.getElementById("tisPulseNote");
       const sendBtn = document.getElementById("tisPulseSendNote");
@@ -584,7 +533,7 @@
       sendBtn.textContent = "Saving...";
       try {
         const user = getAuthUserSafe();
-        await postEngagement({
+        await postFeedback({
           action: "submit_feedback",
           feedback_id: pulseCurrentVoteId,
           page_key: pageKey,
@@ -638,24 +587,13 @@
     }
   }
 
-  // Boot
+  // Boot (zero MutationObserver overhead — Master DB is single source of truth)
   document.addEventListener("DOMContentLoaded", () => {
     hookDetailModal();
-    loadEngagementSummary();
     schedulePulseForCurrentPage();
-
-    // Observe dynamic page renders inside #app-view (debounced + disconnect-safe)
-    const appView = document.getElementById("app-view");
-    if (appView) {
-      appViewObserver = new MutationObserver(() => {
-        scheduleHydrateLikes();
-      });
-      appViewObserver.observe(appView, { childList: true, subtree: true });
-    }
 
     window.addEventListener("hashchange", () => {
       setTimeout(() => {
-        hydrateRenderedLikeButtons();
         schedulePulseForCurrentPage();
       }, 250);
     });
