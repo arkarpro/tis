@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>သင်တန်း စာရင်းသွင်းရန် | The Insights Solution (TIS)</title>
+  <meta name="description" content="The Insights Solution (TIS) သင်တန်းများ (Excel, Power BI, SQL) အပ်နှံစာရင်းသွင်းရန် တရားဝင် Enrollment Form" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0B1220;
+      color: #F8FAFC;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(47, 128, 237, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(13, 148, 136, 0.10) 0%, transparent 45%);
+      min-height: 100dvh;
+    }
+    .class-type-card input:checked + div {
+      border-color: #38BDF8;
+      background-color: rgba(47, 128, 237, 0.18);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#38BDF8]/30">
+  <div class="max-w-2xl mx-auto px-4 py-6 sm:py-10">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-3 mb-6">
+      <a href="https://arkarpro.github.io/tis/" class="flex items-center gap-3 group">
+        <img src="Media_Files/branding/logo1.webp" onerror="this.style.display='none'" alt="TIS" class="w-10 h-10 rounded-xl border border-slate-700 object-cover" />
+        <div>
+          <p class="text-sm font-extrabold tracking-wide text-white group-hover:text-[#38BDF8] transition">THE INSIGHTS SOLUTION</p>
+          <p class="text-[11px] text-slate-400">Course Enrollment Form</p>
+        </div>
+      </a>
+      <a href="https://arkarpro.github.io/tis/" class="px-3 py-1.5 rounded-lg bg-[#131C31] border border-slate-700 hover:border-[#38BDF8] text-xs font-semibold text-slate-200 transition">
+        ← Website သို့
+      </a>
+    </header>
+
+    <!-- Main Form Card -->
+    <main class="rounded-2xl bg-[#131C31]/95 border border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 sm:px-7 py-5 bg-gradient-to-r from-[#131C31] via-[#172542] to-[#131C31] border-b border-slate-800">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#38BDF8]/15 border border-[#38BDF8]/30 text-[#38BDF8]">
+          <span>📝</span> Official Course Registration
+        </span>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-white mt-2.5">သင်တန်း စာရင်းသွင်းရန် (Enrollment Form)</h1>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+          အောက်ပါ အချက်အလက်များကို ဖြည့်သွင်းပြီး စာရင်းပေးသွင်းနိုင်ပါသည်။ TIS Admin Team မှ Viber ဖြင့် တိုက်ရိုက် ပြန်လည်ဆက်သွယ်ပေးပါမည်။
+        </p>
+      </div>
+
+      <!-- Form Section -->
+      <form id="enrollForm" class="p-5 sm:p-7 space-y-5">
+        <!-- 1. Name for Certificate -->
+        <div>
+          <label for="fullName" class="block text-xs sm:text-sm font-bold text-slate-100 mb-1">
+            အမည် <span class="text-rose-400">*</span>
+          </label>
+          <p class="text-[11px] text-[#38BDF8] mb-2">Certificate တွင် ဖော်ပြမည့်အမည်ကို စာရင်းသွင်းရန် (အင်္ဂလိပ်လို စာလုံးပေါင်းအမှန် ရေးပေးပါ)</p>
+          <input
+            id="fullName"
+            type="text"
+            required
+            maxlength="80"
+            placeholder="ဥပမာ — Mg Kyaw Zin Htet"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1220] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#38BDF8] transition"
+          />
+        </div>
+
+        <!-- 2. Viber Phone -->
+        <div>
+          <label for="viberPhone" class="block text-xs sm:text-sm font-bold text-slate-100 mb-1">
+            ဖုန်းနံပါတ် <span class="text-rose-400">*</span>
+          </label>
+          <p class="text-[11px] text-slate-400 mb-2">Viber မှ ဆက်သွယ်နိုင်သော ဖုန်းနံပါတ်</p>
+          <input
+            id="viberPhone"
+            type="tel"
+            required
+            maxlength="30"
+            placeholder="ဥပမာ — 09-XXXXXXXXX"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1220] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#38BDF8] transition"
+          />
+        </div>
+
+        <!-- 3. Gmail Address (Strict @gmail.com only) -->
+        <div>
+          <label for="gmailAddress" class="block text-xs sm:text-sm font-bold text-slate-100 mb-1">
+            Gmail Address <span class="text-rose-400">*</span>
+          </label>
+          <p class="text-[11px] text-slate-400 mb-2">Google Drive Video Recordings, Study Guides နှင့် Resources များ Access ရရန် (<strong class="text-[#38BDF8]">@gmail.com</strong> ဖြင့်သာ ဖြည့်သွင်းပေးပါ)</p>
+          <input
+            id="gmailAddress"
+            type="text"
+            inputmode="email"
+            autocomplete="email"
+            required
+            maxlength="100"
+            placeholder="example@gmail.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1220] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#38BDF8] transition"
+          />
+          <p id="gmailError" class="hidden mt-1.5 text-xs font-semibold text-rose-400">
+            ⚠️ Gmail Address အမှန် (@gmail.com) သာ လက်ခံပါသည်။ Space မခြားဘဲ example@gmail.com ပုံစံအတိုင်း ရေးပေးပါ။
+          </p>
+        </div>
+
+        <!-- 4. Course Selection -->
+        <div>
+          <label for="courseName" class="block text-xs sm:text-sm font-bold text-slate-100 mb-1.5">
+            အပ်မည့်သင်တန်းအမည် <span class="text-rose-400">*</span>
+          </label>
+          <select
+            id="courseName"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1220] border border-slate-700 text-sm text-white focus:outline-none focus:border-[#38BDF8] transition"
+          >
+            <option value="">-- သင်တန်း ရွေးချယ်ပါ --</option>
+            <option value="Excel Basic to Advance (EBA)">Excel: Basic to Advance (EBA)</option>
+            <option value="Excel for Business Management (EFBM)">Excel for Business Management (EFBM)</option>
+            <option value="Data Analysis Full Package in Excel (DAE)">Data Analysis Full Package in Excel (DAE)</option>
+            <option value="Power BI Basic to Master (PBI)">Power BI: Basic to Master (PBI)</option>
+            <option value="SQL for Data Exploration & Data Warehouse (SQL)">SQL for Data Exploration &amp; Data Warehouse (SQL)</option>
+            <option value="Interactive SQL Online Lab (SQL_Level 1-3)">Interactive SQL Online Course (Level 1 - 3)</option>
+          </select>
+        </div>
+
+        <!-- 5. Class Type (Visible Checkboxes) -->
+        <div>
+          <span class="block text-xs sm:text-sm font-bold text-slate-100 mb-2">
+            သင်တန်းအမျိုးအစား <span class="text-rose-400">*</span>
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="cursor-pointer flex items-start gap-3 p-3.5 rounded-xl bg-[#0B1220] border border-slate-700 hover:border-[#38BDF8]/60 has-[:checked]:border-[#38BDF8] has-[:checked]:bg-[#2F80ED]/15 transition">
+              <input
+                type="checkbox"
+                name="classType"
+                value="Zoom / Live Class"
+                checked
+                class="mt-0.5 w-4 h-4 rounded accent-[#38BDF8] cursor-pointer shrink-0"
+              />
+              <div>
+                <p class="text-sm font-bold text-white flex items-center gap-1.5"><span>🎥</span> Zoom / Live Class</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">တိုက်ရိုက် Live သင်ကြားမှု + 1-Year Recording Access</p>
+              </div>
+            </label>
+            <label class="cursor-pointer flex items-start gap-3 p-3.5 rounded-xl bg-[#0B1220] border border-slate-700 hover:border-[#38BDF8]/60 has-[:checked]:border-[#38BDF8] has-[:checked]:bg-[#2F80ED]/15 transition">
+              <input
+                type="checkbox"
+                name="classType"
+                value="Video Recording Class"
+                class="mt-0.5 w-4 h-4 rounded accent-[#38BDF8] cursor-pointer shrink-0"
+              />
+              <div>
+                <p class="text-sm font-bold text-white flex items-center gap-1.5"><span>▶️</span> Video Recording Class</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">အချိန်မရွေး လေ့လာနိုင်သော 1-Year Drive Recording</p>
+              </div>
+            </label>
+          </div>
+          <p id="classTypeError" class="hidden mt-1.5 text-xs font-semibold text-rose-400">
+            ⚠️ Zoom / Live Class သို့မဟုတ် Video Recording Class အနည်းဆုံး (၁) ခုကို အမှန်ခြစ် ရွေးချယ်ပေးပါ။
+          </p>
+        </div>
+
+        <!-- 6. Optional Note -->
+        <div>
+          <label for="enrollNote" class="block text-xs sm:text-sm font-bold text-slate-100 mb-1.5">
+            မှတ်ချက် / မေးမြန်းလိုသည်များ <span class="text-slate-400 font-normal">(Optional)</span>
+          </label>
+          <textarea
+            id="enrollNote"
+            rows="2"
+            maxlength="300"
+            placeholder="ဥပမာ — Installment ဖြင့် ပေးသွင်းလိုပါသည် / ဘယ်နေ့စမလဲ သိချင်ပါသည်..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1220] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#38BDF8] resize-none transition"
+          ></textarea>
+        </div>
+
+        <!-- Error Box -->
+        <div id="enrollError" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-300 font-medium"></div>
+
+        <!-- Submit Button -->
+        <button
+          id="submitBtn"
+          type="submit"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white font-bold text-sm shadow-lg shadow-blue-900/40 transition active:scale-[0.99]"
+        >
+          စာရင်းပေးသွင်းမည် (Submit Registration) ➔
+        </button>
+
+        <!-- Bottom Info: Thank You, Payment Info & Do Not Pre-Pay Warning -->
+        <div class="pt-4 border-t border-slate-800 space-y-3">
+          <!-- Warning Callout -->
+          <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/40">
+            <p class="text-xs sm:text-[13px] font-bold text-amber-300 flex items-center gap-1.5">
+              <span>⚠️</span> အရေးကြီးသတိပေးချက် — ငွေကြိုတင် မလွှဲပါနှင့်
+            </p>
+            <p class="text-xs text-amber-100/90 mt-1 leading-relaxed">
+              စာရင်းသွင်းပြီးပါက <strong>TIS ဘက်မှ Viber (09-425320949) ဖြင့် တိုက်ရိုက် ဆက်သွယ်လာပါမည်။</strong> TIS မှ ဆက်သွယ်၍ တန်းခွဲနှင့် နေရာအတည်ပြုပြီးမှသာ သင်တန်းကြေး ပေးသွင်းပေးပါရန် မေတ္တာရပ်ခံအပ်ပါသည်။
+            </p>
+          </div>
+
+          <!-- Payment & Thank You Card -->
+          <div class="p-4 rounded-xl bg-[#0B1220]/80 border border-slate-800 space-y-2">
+            <p class="text-xs font-bold text-[#00E676]">🙏 The Insights Solution (TIS) ကို ယုံကြည်ရွေးချယ်ပေးသည့်အတွက် ကျေးဇူးအထူးတင်ရှိပါသည်။</p>
+            <div class="text-xs text-slate-300 space-y-1 leading-relaxed">
+              <p><strong class="text-white">💳 လက်ခံသော ငွေပေးချေမှုနည်းလမ်းများ:</strong> KBZPay, WavePay, UABPay, AYAPay, A+Wallet</p>
+              <p><strong class="text-white">👤 Account Name:</strong> Arkar Linn <span class="text-slate-400">(ငွေလွှဲရမည့် ဖုန်းနံပါတ်/အကောင့်အသေးစိတ်ကို Viber မှတစ်ဆင့် ပေးပို့အတည်ပြုပေးပါမည်)</span></p>
+              <p><strong class="text-white">📞 တိုက်ရိုက်ဆက်သွယ်ရန် (Viber):</strong> <a href="viber://chat?number=%2B959425320949" class="text-[#38BDF8] hover:underline font-semibold">09-425320949</a></p>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Success State -->
+      <div id="enrollSuccess" class="hidden p-6 sm:p-8 text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-3xl">✅</div>
+        <h2 class="text-xl font-extrabold text-white">စာရင်းပေးသွင်းမှု အောင်မြင်ပါပြီ!</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md mx-auto">
+          The Insights Solution (TIS) ကို ရွေးချယ်ပေးသည့်အတွက် ကျေးဇူးအထူးတင်ပါသည်။ မကြာမီ TIS ဘက်မှ လူကြီးမင်း၏ <strong>Viber</strong> သို့ တိုက်ရိုက် ဆက်သွယ်ပေးပါမည်။
+        </p>
+        <div id="enrollReceipt" class="text-left max-w-md mx-auto p-4 rounded-xl bg-[#0B1220] border border-slate-800 text-xs text-slate-300 space-y-1.5"></div>
+        <div class="max-w-md mx-auto p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/40 text-xs text-amber-200 leading-relaxed">
+          ⚠️ <strong>ငွေကြိုတင် မလွှဲပါနှင့်</strong> — TIS Viber (09-425320949) မှ ဆက်သွယ်အတည်ပြုပြီးမှသာ KPay / WavePay / Bank (Account Name: Arkar Linn) ဖြင့် ပေးသွင်းပါရန်။
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <a href="viber://chat?number=%2B959425320949" class="px-4 py-2.5 rounded-xl bg-[#7360F2] hover:bg-[#634EE8] text-white text-xs font-bold transition">
+            💬 Viber မှ တိုက်ရိုက်မေးရန်
+          </a>
+          <a href="https://arkarpro.github.io/tis/" class="px-4 py-2.5 rounded-xl bg-[#131C31] border border-slate-700 hover:border-[#38BDF8] text-slate-200 text-xs font-bold transition">
+            🏠 Website သို့ ပြန်သွားရန်
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const USERS_API_URL = "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
+
+      const COURSE_PARAM_MAP = {
+        EBA: "Excel Basic to Advance (EBA)",
+        EFBM: "Excel for Business Management (EFBM)",
+        DAE: "Data Analysis Full Package in Excel (DAE)",
+        PBI: "Power BI Basic to Master (PBI)",
+        SQL: "SQL for Data Exploration & Data Warehouse (SQL)",
+        SQL_LAB: "Interactive SQL Online Lab (SQL_Level 1-3)"
+      };
+
+      // Pre-select course from ?course=EBA|PBI|SQL...
+      const params = new URLSearchParams(window.location.search);
+      const cParam = (params.get("course") || "").trim().toUpperCase();
+      const courseSelect = document.getElementById("courseName");
+      if (cParam && COURSE_PARAM_MAP[cParam]) {
+        courseSelect.value = COURSE_PARAM_MAP[cParam];
+      }
+
+      // Pre-fill Gmail & Name if logged into TIS Website
+      try {
+        const raw = localStorage.getItem("tis_auth_user") || localStorage.getItem("tis_user");
+        if (raw) {
+          const u = JSON.parse(raw);
+          if (u && u.email) document.getElementById("gmailAddress").value = u.email;
+          if (u && (u.userName || u.name)) document.getElementById("fullName").value = u.userName || u.name;
+        }
+      } catch (e) {}
+
+      const form = document.getElementById("enrollForm");
+      const errBox = document.getElementById("enrollError");
+      const submitBtn = document.getElementById("submitBtn");
+      const gmailInput = document.getElementById("gmailAddress");
+      const gmailError = document.getElementById("gmailError");
+      const classTypeError = document.getElementById("classTypeError");
+
+      const GMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
+
+      function validateGmailField() {
+        const val = gmailInput.value.trim();
+        if (!val) {
+          gmailError.classList.add("hidden");
+          gmailInput.classList.remove("border-rose-500");
+          return false;
+        }
+        const ok = GMAIL_REGEX.test(val);
+        if (!ok) {
+          gmailError.classList.remove("hidden");
+          gmailInput.classList.add("border-rose-500");
+        } else {
+          gmailError.classList.add("hidden");
+          gmailInput.classList.remove("border-rose-500");
+        }
+        return ok;
+      }
+
+      gmailInput.addEventListener("blur", validateGmailField);
+      gmailInput.addEventListener("input", () => {
+        if (!gmailError.classList.contains("hidden")) validateGmailField();
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errBox.classList.add("hidden");
+        classTypeError.classList.add("hidden");
+
+        const fullName = document.getElementById("fullName").value.trim();
+        const viberPhone = document.getElementById("viberPhone").value.trim();
+        const gmailRaw = gmailInput.value.trim();
+        const gmail = gmailRaw.toLowerCase();
+        const courseName = courseSelect.value;
+        const checkedTypes = Array.from(document.querySelectorAll('input[name="classType"]:checked')).map((el) => el.value);
+        const classType = checkedTypes.join(" + ");
+        const note = document.getElementById("enrollNote").value.trim();
+
+        if (!fullName || !viberPhone || !gmailRaw || !courseName) {
+          errBox.textContent = "လိုအပ်သော အချက်အလက်များကို ပြည့်စုံစွာ ဖြည့်သွင်းပေးပါ။";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        if (!GMAIL_REGEX.test(gmailRaw)) {
+          gmailError.classList.remove("hidden");
+          gmailInput.classList.add("border-rose-500");
+          gmailInput.focus();
+          errBox.textContent = "Gmail Address သည် @gmail.com ဖြင့် အဆုံးသတ်ပြီး Space မပါဝင်ရပါ။";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        if (checkedTypes.length === 0) {
+          classTypeError.classList.remove("hidden");
+          errBox.textContent = "သင်တန်းအမျိုးအစား (Zoom / Live Class သို့မဟုတ် Video Recording Class) ကို အမှန်ခြစ် ရွေးချယ်ပေးပါ။";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "စာရင်းသိမ်းဆည်းနေပါသည်... ⏳";
+
+        try {
+          const res = await fetch(USERS_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "submit_enrollment",
+              name: fullName,
+              phone: viberPhone,
+              email: gmail,
+              course_name: courseName,
+              class_type: classType,
+              note: note
+            })
+          });
+          const data = await res.json();
+          if (!data || data.status !== "success") {
+            throw new Error((data && data.message) || "စာရင်းသွင်းရာတွင် အမှားဖြစ်ပေါ်နေပါသည်။");
+          }
+
+          form.classList.add("hidden");
+          const receipt = document.getElementById("enrollReceipt");
+          receipt.innerHTML = `
+            <p><strong class="text-white">Registration ID:</strong> <span class="text-[#38BDF8]">${data.enrollment_id || "TIS-REG"}</span></p>
+            <p><strong class="text-white">Certificate အမည်:</strong> ${fullName.replace(/</g, "&lt;")}</p>
+            <p><strong class="text-white">Viber ဖုန်း:</strong> ${viberPhone.replace(/</g, "&lt;")}</p>
+            <p><strong class="text-white">Gmail:</strong> ${gmail.replace(/</g, "&lt;")}</p>
+            <p><strong class="text-white">သင်တန်း:</strong> ${courseName.replace(/</g, "&lt;")} (${classType.replace(/</g, "&lt;")})</p>
+          `;
+          document.getElementById("enrollSuccess").classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (err) {
+          errBox.textContent = err.message || "ချိတ်ဆက်မှု အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားပေးပါ။";
+          errBox.classList.remove("hidden");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "စာရင်းပေးသွင်းမည် (Submit Registration) ➔";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
