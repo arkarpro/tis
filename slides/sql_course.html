@@ -660,7 +660,8 @@
           .replace(/"/g, "&quot;");
       }
 
-      // ---- Centralized Light-Mode Contrast Fix for Embedded Slides ----
+      // ---- Centralized Light-Mode Contrast Fix + Pure JS SQL Autocomplete Injector ----
+      const TIS_SQL_AUTOCOMPLETE_JS = "\n(function () {\n  if (window.__TIS_SQL_AC_INIT__) return;\n  window.__TIS_SQL_AC_INIT__ = true;\n\n  var STORAGE_KEY = \"tis_sql_autohint\";\n  function isHintEnabled() {\n    try { return localStorage.getItem(STORAGE_KEY) !== \"off\"; } catch (e) { return true; }\n  }\n  function setHintEnabled(val) {\n    try { localStorage.setItem(STORAGE_KEY, val ? \"on\" : \"off\"); } catch (e) {}\n  }\n\n  var SQL_KEYWORDS = [\n    \"SELECT\", \"FROM\", \"WHERE\", \"GROUP BY\", \"HAVING\", \"ORDER BY\", \"LIMIT\", \"OFFSET\",\n    \"AS\", \"DISTINCT\", \"AND\", \"OR\", \"NOT\", \"IN\", \"NOT IN\", \"BETWEEN\", \"LIKE\",\n    \"IS NULL\", \"IS NOT NULL\", \"ASC\", \"DESC\",\n    \"INNER JOIN\", \"LEFT JOIN\", \"RIGHT JOIN\", \"JOIN\", \"ON\",\n    \"UNION\", \"UNION ALL\", \"CASE\", \"WHEN\", \"THEN\", \"ELSE\", \"END\",\n    \"WITH\", \"OVER\", \"PARTITION BY\"\n  ];\n  var SQL_FUNCTIONS = [\n    { label: \"COUNT(*)\", insert: \"COUNT(*)\", cursorBack: 0 },\n    { label: \"COUNT(DISTINCT )\", insert: \"COUNT(DISTINCT )\", cursorBack: 1 },\n    { label: \"COUNT()\", insert: \"COUNT()\", cursorBack: 1 },\n    { label: \"SUM()\", insert: \"SUM()\", cursorBack: 1 },\n    { label: \"AVG()\", insert: \"AVG()\", cursorBack: 1 },\n    { label: \"MIN()\", insert: \"MIN()\", cursorBack: 1 },\n    { label: \"MAX()\", insert: \"MAX()\", cursorBack: 1 },\n    { label: \"ROUND()\", insert: \"ROUND(, 2)\", cursorBack: 4 },\n    { label: \"COALESCE()\", insert: \"COALESCE(, 0)\", cursorBack: 4 },\n    { label: \"IFNULL()\", insert: \"IFNULL(, 0)\", cursorBack: 4 },\n    { label: \"UPPER()\", insert: \"UPPER()\", cursorBack: 1 },\n    { label: \"LOWER()\", insert: \"LOWER()\", cursorBack: 1 },\n    { label: \"LENGTH()\", insert: \"LENGTH()\", cursorBack: 1 },\n    { label: \"SUBSTR()\", insert: \"SUBSTR(, 1, 4)\", cursorBack: 7 },\n    { label: \"STRFTIME()\", insert: \"STRFTIME('%Y-%m', )\", cursorBack: 1 },\n    { label: \"ROW_NUMBER() OVER ()\", insert: \"ROW_NUMBER() OVER ()\", cursorBack: 1 },\n    { label: \"RANK() OVER ()\", insert: \"RANK() OVER ()\", cursorBack: 1 },\n    { label: \"DENSE_RANK() OVER ()\", insert: \"DENSE_RANK() OVER ()\", cursorBack: 1 }\n  ];\n\n  var SKIP_COL_TOKENS = {\n    \"PRIMARY\": 1, \"KEY\": 1, \"FOREIGN\": 1, \"CONSTRAINT\": 1, \"UNIQUE\": 1, \"CHECK\": 1,\n    \"INTEGER\": 1, \"INT\": 1, \"TEXT\": 1, \"REAL\": 1, \"NUMERIC\": 1, \"BLOB\": 1, \"VARCHAR\": 1,\n    \"DECIMAL\": 1, \"DATE\": 1, \"DATETIME\": 1, \"BOOLEAN\": 1, \"NOT\": 1, \"NULL\": 1, \"DEFAULT\": 1,\n    \"AUTOINCREMENT\": 1, \"REFERENCES\": 1\n  };\n\n  function collectSchemaCatalog() {\n    var tables = {};\n    var cols = {};\n\n    // 1. Parse CREATE TABLE statements from inline <script> blocks\n    var scripts = document.querySelectorAll(\"script\");\n    var ctRegex = /CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?[`\"'\\[]?([a-zA-Z_][a-zA-Z0-9_]*)[`\"'\\]]?\\s*\\(([^;]+?)\\)/gi;\n    for (var s = 0; s < scripts.length; s++) {\n      var txt = scripts[s].textContent || \"\";\n      if (txt.indexOf(\"CREATE TABLE\") === -1 && txt.indexOf(\"create table\") === -1) continue;\n      // Unescape \\n inside JS string literals so column lines parse cleanly\n      var normalized = txt.replace(/\\\\n/g, \"\\n\").replace(/\\\\t/g, \" \");\n      var m;\n      ctRegex.lastIndex = 0;\n      while ((m = ctRegex.exec(normalized)) !== null) {\n        var tName = m[1];\n        if (tName && !SKIP_COL_TOKENS[tName.toUpperCase()]) tables[tName] = true;\n        var body = m[2] || \"\";\n        // Split top-level commas (ignore commas inside DECIMAL(10,2))\n        var depth = 0, start = 0, parts = [];\n        for (var i = 0; i < body.length; i++) {\n          var ch = body[i];\n          if (ch === \"(\") depth++;\n          else if (ch === \")\") depth = Math.max(0, depth - 1);\n          else if (ch === \",\" && depth === 0) { parts.push(body.slice(start, i)); start = i + 1; }\n        }\n        parts.push(body.slice(start));\n        for (var p = 0; p < parts.length; p++) {\n          var line = parts[p].trim();\n          var cm = line.match(/^[`\"'\\[]?([a-zA-Z_][a-zA-Z0-9_]*)[`\"'\\]]?\\s+/);\n          if (cm && cm[1] && !SKIP_COL_TOKENS[cm[1].toUpperCase()]) {\n            cols[cm[1]] = true;\n          }\n        }\n      }\n    }\n\n    // 2. Scan rendered Practice Table <th> headers as fallback/supplement\n    var ths = document.querySelectorAll(\"table th\");\n    for (var t = 0; t < ths.length; t++) {\n      var h = (ths[t].textContent || \"\").trim();\n      if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(h) && !SKIP_COL_TOKENS[h.toUpperCase()]) {\n        cols[h] = true;\n      }\n    }\n\n    // 3. Live SQLite db if exposed on window\n    try {\n      if (window.db && typeof window.db.exec === \"function\") {\n        var res = window.db.exec(\"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'\");\n        if (res && res[0] && res[0].values) {\n          res[0].values.forEach(function (row) {\n            var tn = String(row[0] || \"\");\n            if (tn) {\n              tables[tn] = true;\n              var info = window.db.exec(\"PRAGMA table_info(\" + tn + \")\");\n              if (info && info[0] && info[0].values) {\n                info[0].values.forEach(function (r) { if (r[1]) cols[String(r[1])] = true; });\n              }\n            }\n          });\n        }\n      }\n    } catch (e) {}\n\n    var items = [];\n    Object.keys(tables).sort().forEach(function (name) {\n      items.push({ label: name, insert: name, cursorBack: 0, kind: \"TBL\", kindLabel: \"TABLE\" });\n    });\n    Object.keys(cols).sort().forEach(function (name) {\n      if (!tables[name]) items.push({ label: name, insert: name, cursorBack: 0, kind: \"COL\", kindLabel: \"COL\" });\n    });\n    SQL_KEYWORDS.forEach(function (kw) {\n      items.push({ label: kw, insert: kw, cursorBack: 0, kind: \"KW\", kindLabel: \"SQL\" });\n    });\n    SQL_FUNCTIONS.forEach(function (fn) {\n      items.push({ label: fn.label, insert: fn.insert, cursorBack: fn.cursorBack, kind: \"FN\", kindLabel: \"FUNC\" });\n    });\n    return items;\n  }\n\n  function isSqlTextarea(ta) {\n    if (!ta || ta.tagName !== \"TEXTAREA\") return false;\n    if (ta.readOnly || ta.disabled) return false;\n    var id = (ta.id || \"\").toLowerCase();\n    if (id.indexOf(\"share\") !== -1 || id.indexOf(\"feedback\") !== -1 || id.indexOf(\"note\") !== -1) return false;\n    var cls = (ta.className || \"\").toLowerCase();\n    var ph = (ta.getAttribute(\"placeholder\") || \"\").toLowerCase();\n    var val = (ta.value || \"\").toUpperCase();\n    if (id.indexOf(\"sql\") !== -1 || id.indexOf(\"query\") !== -1 || id.indexOf(\"editor\") !== -1) return true;\n    if (cls.indexOf(\"sql\") !== -1 || cls.indexOf(\"code\") !== -1 || cls.indexOf(\"font-mono\") !== -1) return true;\n    if (ph.indexOf(\"select\") !== -1 || ph.indexOf(\"sql\") !== -1 || ph.indexOf(\"query\") !== -1) return true;\n    if (val.indexOf(\"SELECT\") !== -1 || val.indexOf(\"-- \") !== -1) return true;\n    return false;\n  }\n\n  // Caret coordinate calculator using a hidden mirror div\n  var MIRROR_PROPS = [\n    \"direction\", \"boxSizing\", \"width\", \"height\", \"overflowX\", \"overflowY\",\n    \"borderTopWidth\", \"borderRightWidth\", \"borderBottomWidth\", \"borderLeftWidth\",\n    \"paddingTop\", \"paddingRight\", \"paddingBottom\", \"paddingLeft\",\n    \"fontStyle\", \"fontVariant\", \"fontWeight\", \"fontStretch\", \"fontSize\",\n    \"fontSizeAdjust\", \"lineHeight\", \"fontFamily\", \"textAlign\", \"textTransform\",\n    \"textIndent\", \"textDecoration\", \"letterSpacing\", \"wordSpacing\", \"tabSize\"\n  ];\n  function getCaretViewportPos(ta, pos) {\n    var div = document.createElement(\"div\");\n    var style = window.getComputedStyle(ta);\n    div.style.position = \"fixed\";\n    div.style.visibility = \"hidden\";\n    div.style.whiteSpace = \"pre-wrap\";\n    div.style.wordWrap = \"break-word\";\n    div.style.top = \"0px\";\n    div.style.left = \"-9999px\";\n    for (var i = 0; i < MIRROR_PROPS.length; i++) {\n      var p = MIRROR_PROPS[i];\n      div.style[p] = style[p];\n    }\n    div.textContent = ta.value.substring(0, pos);\n    var span = document.createElement(\"span\");\n    span.textContent = ta.value.substring(pos) || \".\";\n    div.appendChild(span);\n    document.body.appendChild(div);\n    var rect = ta.getBoundingClientRect();\n    var lh = parseFloat(style.lineHeight) || (parseFloat(style.fontSize) || 14) * 1.4;\n    var left = rect.left + span.offsetLeft - ta.scrollLeft;\n    var top = rect.top + span.offsetTop - ta.scrollTop + lh + 2;\n    document.body.removeChild(div);\n    return { left: left, top: top };\n  }\n\n  var popup = null;\n  var activeTa = null;\n  var activeMatches = [];\n  var activeIdx = 0;\n  var activeTokenStart = 0;\n  var catalogCache = null;\n\n  function ensurePopup() {\n    if (popup) return popup;\n    popup = document.createElement(\"div\");\n    popup.id = \"tis-sql-ac-popup\";\n    popup.className = \"tis-sql-ac-popup\";\n    popup.style.display = \"none\";\n    document.body.appendChild(popup);\n    return popup;\n  }\n\n  function hidePopup() {\n    if (popup) popup.style.display = \"none\";\n    activeMatches = [];\n    activeIdx = 0;\n  }\n\n  function getMatches(prefix, forceAll) {\n    if (!catalogCache || catalogCache.length < 35) catalogCache = collectSchemaCatalog();\n    var up = (prefix || \"\").toUpperCase();\n    if (!up && !forceAll) return [];\n    var starts = [], contains = [];\n    for (var i = 0; i < catalogCache.length; i++) {\n      var it = catalogCache[i];\n      var lblUp = it.label.toUpperCase();\n      if (!up) {\n        starts.push(it);\n      } else if (lblUp === up) {\n        // Exact match already typed \u2014 don't pop up unless forced\n        if (forceAll) starts.push(it);\n      } else if (lblUp.indexOf(up) === 0) {\n        starts.push(it);\n      } else if (up.length >= 2 && lblUp.indexOf(up) !== -1) {\n        contains.push(it);\n      }\n    }\n    // Sort prefix matches: exact prefix shorter labels first, keeping TBL/COL/KW balanced\n    var rank = { KW: 1, TBL: 2, COL: 2, FN: 3 };\n    starts.sort(function (a, b) {\n      if (rank[a.kind] !== rank[b.kind]) return rank[a.kind] - rank[b.kind];\n      return a.label.length - b.label.length;\n    });\n    return starts.concat(contains).slice(0, 8);\n  }\n\n  function applySelection(idx) {\n    if (!activeTa || !activeMatches[idx]) return;\n    var item = activeMatches[idx];\n    var val = activeTa.value;\n    var end = activeTa.selectionStart;\n    var before = val.substring(0, activeTokenStart);\n    var after = val.substring(end);\n    activeTa.value = before + item.insert + after;\n    var newCaret = before.length + item.insert.length - (item.cursorBack || 0);\n    activeTa.setSelectionRange(newCaret, newCaret);\n    activeTa.focus();\n    activeTa.dispatchEvent(new Event(\"input\", { bubbles: true }));\n    hidePopup();\n  }\n\n  function renderPopup(ta) {\n    var box = ensurePopup();\n    if (!activeMatches.length) { hidePopup(); return; }\n    box.innerHTML = \"\";\n    activeMatches.forEach(function (item, idx) {\n      var row = document.createElement(\"div\");\n      row.className = \"tis-sql-ac-item\" + (idx === activeIdx ? \" is-active\" : \"\");\n      row.innerHTML =\n        '<span class=\"tis-sql-ac-label\">' + item.label.replace(/</g, \"&lt;\") + '</span>' +\n        '<span class=\"tis-sql-ac-badge tis-ac-' + item.kind.toLowerCase() + '\">' + item.kindLabel + '</span>';\n      row.addEventListener(\"mousedown\", function (e) {\n        e.preventDefault();\n        applySelection(idx);\n      });\n      box.appendChild(row);\n    });\n    var pos = getCaretViewportPos(ta, ta.selectionStart);\n    box.style.display = \"block\";\n    var bw = box.offsetWidth || 230;\n    var bh = box.offsetHeight || 180;\n    var left = Math.min(Math.max(8, pos.left), Math.max(8, window.innerWidth - bw - 12));\n    var top = pos.top;\n    if (top + bh > window.innerHeight - 10) {\n      top = Math.max(8, pos.top - bh - 26);\n    }\n    box.style.left = left + \"px\";\n    box.style.top = top + \"px\";\n  }\n\n  function updateAutocomplete(ta, forceAll) {\n    if (!isHintEnabled() && !forceAll) { hidePopup(); return; }\n    var pos = ta.selectionStart;\n    if (pos !== ta.selectionEnd) { hidePopup(); return; }\n    var textBefore = ta.value.substring(0, pos);\n    // Do not trigger inside single-quoted string or -- comment on current line\n    var lineStart = textBefore.lastIndexOf(\"\\n\") + 1;\n    var curLine = textBefore.substring(lineStart);\n    if (curLine.indexOf(\"--\") !== -1) { hidePopup(); return; }\n    var quotes = (curLine.match(/'/g) || []).length;\n    if (quotes % 2 === 1) { hidePopup(); return; }\n\n    var m = textBefore.match(/([a-zA-Z_][a-zA-Z0-9_]*)$/);\n    var prefix = m ? m[1] : \"\";\n    if (!prefix && !forceAll) { hidePopup(); return; }\n    activeTa = ta;\n    activeTokenStart = pos - prefix.length;\n    activeMatches = getMatches(prefix, forceAll);\n    activeIdx = 0;\n    renderPopup(ta);\n  }\n\n  function refreshAllToggleButtons() {\n    var on = isHintEnabled();\n    var btns = document.querySelectorAll(\".tis-ac-toggle-btn\");\n    for (var i = 0; i < btns.length; i++) {\n      btns[i].classList.toggle(\"is-on\", on);\n      btns[i].textContent = on ? \"\u2728 Auto-Hint: ON\" : \"Auto-Hint: OFF\";\n      btns[i].title = on ? \"SQL Code Autocomplete \u1016\u103d\u1004\u1037\u103a\u1011\u102c\u1038\u1015\u102b\u101e\u100a\u103a (\u1015\u102d\u1010\u103a\u101b\u1014\u103a\u1014\u103e\u102d\u1015\u103a\u1015\u102b)\" : \"SQL Code Autocomplete \u1015\u102d\u1010\u103a\u1011\u102c\u1038\u1015\u102b\u101e\u100a\u103a (\u1016\u103d\u1004\u1037\u103a\u101b\u1014\u103a\u1014\u103e\u102d\u1015\u103a\u1015\u102b)\";\n    }\n    if (!on) hidePopup();\n  }\n\n  function attachToggleNear(ta) {\n    if (ta.dataset.tisAcToggleAttached) return;\n    ta.dataset.tisAcToggleAttached = \"1\";\n    var btn = document.createElement(\"button\");\n    btn.type = \"button\";\n    btn.className = \"tis-ac-toggle-btn\";\n    btn.addEventListener(\"click\", function (e) {\n      e.preventDefault();\n      e.stopPropagation();\n      setHintEnabled(!isHintEnabled());\n      refreshAllToggleButtons();\n      ta.focus();\n    });\n\n    // Try placing cleanly inside the nearest editor header bar if present\n    var placed = false;\n    var prev = ta.previousElementSibling;\n    if (prev && prev.tagName === \"DIV\" && prev.children.length >= 1 && prev.offsetHeight > 16 && prev.offsetHeight < 56) {\n      var rightGroup = document.createElement(\"div\");\n      rightGroup.style.display = \"inline-flex\";\n      rightGroup.style.alignItems = \"center\";\n      rightGroup.style.gap = \"8px\";\n      if (prev.lastElementChild && prev.children.length >= 2) {\n        var lastEl = prev.lastElementChild;\n        prev.insertBefore(rightGroup, lastEl);\n        rightGroup.appendChild(btn);\n        rightGroup.appendChild(lastEl);\n      } else {\n        prev.appendChild(btn);\n      }\n      placed = true;\n    }\n    if (!placed && ta.parentNode) {\n      var bar = document.createElement(\"div\");\n      bar.style.display = \"flex\";\n      bar.style.justifyContent = \"flex-end\";\n      bar.style.marginBottom = \"4px\";\n      bar.appendChild(btn);\n      ta.parentNode.insertBefore(bar, ta);\n    }\n    refreshAllToggleButtons();\n  }\n\n  function attachToTextarea(ta) {\n    if (!isSqlTextarea(ta) || ta.dataset.tisAcBound) return;\n    ta.dataset.tisAcBound = \"1\";\n    attachToggleNear(ta);\n\n    ta.addEventListener(\"input\", function () {\n      updateAutocomplete(ta, false);\n    });\n    ta.addEventListener(\"keydown\", function (e) {\n      if (e.ctrlKey && e.code === \"Space\") {\n        e.preventDefault();\n        catalogCache = collectSchemaCatalog();\n        updateAutocomplete(ta, true);\n        return;\n      }\n      if (!popup || popup.style.display === \"none\" || !activeMatches.length) return;\n      if (e.key === \"ArrowDown\") {\n        e.preventDefault();\n        activeIdx = (activeIdx + 1) % activeMatches.length;\n        renderPopup(ta);\n      } else if (e.key === \"ArrowUp\") {\n        e.preventDefault();\n        activeIdx = (activeIdx - 1 + activeMatches.length) % activeMatches.length;\n        renderPopup(ta);\n      } else if (e.key === \"Tab\" || (e.key === \"Enter\" && !e.ctrlKey && !e.metaKey)) {\n        e.preventDefault();\n        applySelection(activeIdx);\n      } else if (e.key === \"Escape\") {\n        e.preventDefault();\n        hidePopup();\n      }\n    });\n    ta.addEventListener(\"blur\", function () {\n      setTimeout(hidePopup, 140);\n    });\n    ta.addEventListener(\"scroll\", hidePopup);\n  }\n\n  function scanEditors() {\n    catalogCache = collectSchemaCatalog();\n    var list = document.querySelectorAll(\"textarea\");\n    for (var i = 0; i < list.length; i++) attachToTextarea(list[i]);\n  }\n\n  if (document.readyState === \"loading\") {\n    document.addEventListener(\"DOMContentLoaded\", scanEditors);\n  } else {\n    scanEditors();\n  }\n  setTimeout(scanEditors, 500);\n  setTimeout(scanEditors, 1600);\n\n  if (window.MutationObserver) {\n    var obs = new MutationObserver(function () {\n      var list = document.querySelectorAll(\"textarea\");\n      for (var i = 0; i < list.length; i++) attachToTextarea(list[i]);\n    });\n    if (document.body) obs.observe(document.body, { childList: true, subtree: true });\n  }\n})();\n";
       function patchSlideLightModeHtml(rawHtml) {
         if (!rawHtml || typeof rawHtml !== "string") return rawHtml;
         const twConfigTag = `<script>if (window.tailwind) { tailwind.config = { darkMode: 'class' }; }<\/script>`;
@@ -682,7 +683,99 @@
             background-color: #F8FAFC !important;
             border-color: #CBD5E1 !important;
           }
+
+          .tis-sql-ac-popup {
+            position: fixed;
+            z-index: 99999;
+            min-width: 215px;
+            max-width: 310px;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+            padding: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12.5px;
+            color: #0F172A;
+          }
+          body.dark .tis-sql-ac-popup, html.dark .tis-sql-ac-popup {
+            background: #0F172A;
+            border-color: #334155;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+            color: #F1F5F9;
+          }
+          .tis-sql-ac-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 9px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.1s ease;
+          }
+          .tis-sql-ac-item:hover, .tis-sql-ac-item.is-active {
+            background: #ECFDF5;
+            color: #065F46;
+          }
+          body.dark .tis-sql-ac-item:hover, body.dark .tis-sql-ac-item.is-active,
+          html.dark .tis-sql-ac-item:hover, html.dark .tis-sql-ac-item.is-active {
+            background: rgba(31, 138, 112, 0.25);
+            color: #6EE7B7;
+          }
+          .tis-sql-ac-label {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+          .tis-sql-ac-badge {
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            letter-spacing: 0.03em;
+            flex-shrink: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+          }
+          .tis-ac-kw { background: #EFF6FF; color: #1D4ED8; }
+          .tis-ac-fn { background: #FAF5FF; color: #7E22CE; }
+          .tis-ac-tbl { background: #FEF3C7; color: #B45309; }
+          .tis-ac-col { background: #ECFDF5; color: #047857; }
+          body.dark .tis-ac-kw, html.dark .tis-ac-kw { background: rgba(59,130,246,0.2); color: #93C5FD; }
+          body.dark .tis-ac-fn, html.dark .tis-ac-fn { background: rgba(168,85,247,0.2); color: #D8B4FE; }
+          body.dark .tis-ac-tbl, html.dark .tis-ac-tbl { background: rgba(245,158,11,0.2); color: #FCD34D; }
+          body.dark .tis-ac-col, html.dark .tis-ac-col { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+          .tis-ac-toggle-btn {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid #CBD5E1;
+            background: #F8FAFC;
+            color: #64748B;
+            cursor: pointer;
+            line-height: 1.3;
+            transition: all 0.15s ease;
+          }
+          .tis-ac-toggle-btn.is-on {
+            border-color: #1F8A70;
+            background: #ECFDF5;
+            color: #0F766E;
+          }
+          body.dark .tis-ac-toggle-btn, html.dark .tis-ac-toggle-btn {
+            border-color: #334155;
+            background: #1E293B;
+            color: #94A3B8;
+          }
+          body.dark .tis-ac-toggle-btn.is-on, html.dark .tis-ac-toggle-btn.is-on {
+            border-color: #1F8A70;
+            background: rgba(31, 138, 112, 0.22);
+            color: #6EE7B7;
+          }
+
         <\/style>`;
+        const acScriptTag = `<script id="tis-sql-autocomplete">\n` + TIS_SQL_AUTOCOMPLETE_JS + `\n<\/script>`;
         let out = rawHtml;
         if (out.includes("cdn.tailwindcss.com")) {
           out = out.replace(/(<script[^>]*cdn\.tailwindcss\.com[^>]*><\/script>)/i, `$1\n${twConfigTag}`);
@@ -691,6 +784,11 @@
           out = out.replace("</head>", `${lightCssTag}\n</head>`);
         } else {
           out = `${twConfigTag}\n${lightCssTag}\n` + out;
+        }
+        if (out.includes("</body>")) {
+          out = out.replace("</body>", `${acScriptTag}\n</body>`);
+        } else {
+          out = out + `\n${acScriptTag}`;
         }
         return out;
       }
