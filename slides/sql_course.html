@@ -153,6 +153,26 @@
     body.dark .gh-2 { background-color: #006D32; }
     body.dark .gh-3 { background-color: #26A641; }
     body.dark .gh-4 { background-color: #39D353; }
+
+    @keyframes sqlBubblePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); }
+    }
+    .sql-bubble-dot {
+      animation: sqlBubblePulse 3.4s ease-in-out infinite;
+    }
+    .sql-float-pill {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-col);
+      color: var(--text-main);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+    .sql-float-popover {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-col);
+      color: var(--text-main);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -767,6 +787,62 @@
         { code: "SQL_L3_WEB", title: "Advanced SQL", short: "Advanced SQL" }
       ];
 
+      const SQL_LEVEL_OFFERS = {
+        SQL_L1_WEB: { code: "SQL_L1_WEB", label: "SQL Level 1", subtitle: "Basic SQL", price: "30,000 MMK", href: "../enroll.html?course=SQL_L1" },
+        SQL_L2_WEB: { code: "SQL_L2_WEB", label: "SQL Level 2", subtitle: "Intermediate SQL", price: "35,000 MMK", href: "../enroll.html?course=SQL_L2" },
+        SQL_L3_WEB: { code: "SQL_L3_WEB", label: "SQL Level 3", subtitle: "Advanced SQL", price: "35,000 MMK", href: "../enroll.html?course=SQL_L3" }
+      };
+
+      function updateSqlUpgradeFloat(viewName) {
+        const wrap = document.getElementById("sqlUpgradeFloat");
+        const pop = document.getElementById("sqlUpgradePopover");
+        const listEl = document.getElementById("sqlUpgradeList");
+        if (!wrap || !listEl) return;
+
+        const v = viewName || currentView;
+        const allowedViews = ["profile", "practice", "learn"];
+        const dismissed = sessionStorage.getItem("tis_sql_bubble_dismissed") === "1";
+        const unlocked = (dashboard && Array.isArray(dashboard.unlocked_classes)) ? dashboard.unlocked_classes : [];
+        const levelKeys = ["SQL_L1_WEB", "SQL_L2_WEB", "SQL_L3_WEB"];
+        const allUnlocked = levelKeys.every((k) => unlocked.includes(k));
+
+        if (!dashboard || !allowedViews.includes(v) || dismissed || allUnlocked) {
+          wrap.classList.add("hidden");
+          wrap.classList.remove("flex");
+          if (pop) pop.classList.add("hidden");
+          return;
+        }
+
+        listEl.innerHTML = levelKeys.map((key) => {
+          const item = SQL_LEVEL_OFFERS[key];
+          const owned = unlocked.includes(key);
+          return `
+            <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl surface-subtle">
+              <div class="min-w-0">
+                <div class="text-xs font-medium leading-tight">${item.label} <span class="text-muted">• ${item.subtitle}</span></div>
+                <div class="text-[11px] text-sky-600 dark:text-sky-300 mt-0.5">${item.price}</div>
+              </div>
+              ${owned
+                ? `<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">✓ Unlocked</span>`
+                : `<a href="${item.href}" data-sql-popover-enroll class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-sky-500 hover:bg-sky-400 text-white transition whitespace-nowrap">Unlock →</a>`
+              }
+            </div>`;
+        }).join("");
+
+        listEl.querySelectorAll("[data-sql-popover-enroll]").forEach((a) => {
+          a.addEventListener("click", (e) => {
+            if (pop) pop.classList.add("hidden");
+            if (window.openTisEnrollPopup) {
+              e.preventDefault();
+              window.openTisEnrollPopup(a.href);
+            }
+          });
+        });
+
+        wrap.classList.remove("hidden");
+        wrap.classList.add("flex");
+      }
+
       let catalog = [];
       let dashboard = null;
       let currentView = "profile";
@@ -997,6 +1073,7 @@
         } else if (viewName === "reader") {
           document.getElementById("viewReader").classList.remove("hidden");
         }
+        updateSqlUpgradeFloat(viewName);
         window.scrollTo({ top: 0, behavior: "instant" });
       }
 
@@ -1359,10 +1436,19 @@
       function renderLearnView() {
         const stats = computeStats();
         const container = document.getElementById("learnSectionsContainer");
+        const unlockedClasses = (dashboard && Array.isArray(dashboard.unlocked_classes)) ? dashboard.unlocked_classes : [];
         container.innerHTML = LEARN_GROUPS.map((grp) => {
           const items = stats.lessons.filter((l) => l.class_code === grp.code);
           const doneCnt = items.filter((l) => stats.solvedLessons.has(l.lesson_id)).length;
           const isOpen = learnFoldState[grp.code] !== false;
+          const isGrpUnlocked = unlockedClasses.includes(grp.code);
+          const grpOffer = SQL_LEVEL_OFFERS[grp.code];
+          const unlockPillHtml = (!isGrpUnlocked && grpOffer)
+            ? `<a href="${grpOffer.href}" data-level-unlock-btn
+                  class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/25 hover:bg-sky-500/20 transition whitespace-nowrap">
+                 🔓 Unlock • ${grpOffer.price}
+               </a>`
+            : "";
           const cardsHtml = items.length === 0
             ? `<div class="col-span-full text-center py-6 text-xs text-muted surface-subtle rounded-xl">Coming soon — Slide_Catalog တွင် ${grp.code} သင်ခန်းစာများ ထည့်သွင်းသည်နှင့် အလိုအလျောက် ပေါ်လာပါမည်။</div>`
             : items.map((l, idx) => {
@@ -1391,16 +1477,19 @@
 
           return `
             <div class="space-y-5">
-              <button type="button" data-toggle-learn-grp="${grp.code}"
-                      class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl surface-card hover:border-rose-400/60 transition">
+              <div role="button" tabindex="0" data-toggle-learn-grp="${grp.code}"
+                   class="w-full cursor-pointer flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 rounded-xl surface-card hover:border-rose-400/60 transition">
                 <span class="flex items-center gap-2.5 text-lg sm:text-xl font-extrabold tracking-tight">
                   <span class="text-rose-500 text-base">${isOpen ? "▾" : "▸"}</span>
                   <span>${grp.title}</span>
                 </span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold surface-subtle text-muted">
-                  ${doneCnt} / ${items.length} Lessons
-                </span>
-              </button>
+                <div class="flex items-center gap-2">
+                  ${unlockPillHtml}
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold surface-subtle text-muted">
+                    ${doneCnt} / ${items.length} Lessons
+                  </span>
+                </div>
+              </div>
               <div class="${isOpen ? "grid" : "hidden"} grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 ${cardsHtml}
               </div>
@@ -1412,6 +1501,16 @@
             const code = btn.getAttribute("data-toggle-learn-grp");
             learnFoldState[code] = !(learnFoldState[code] !== false);
             renderLearnView();
+          });
+        });
+
+        container.querySelectorAll("[data-level-unlock-btn]").forEach((link) => {
+          link.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (window.openTisEnrollPopup) {
+              e.preventDefault();
+              window.openTisEnrollPopup(link.href);
+            }
           });
         });
 
@@ -1998,6 +2097,125 @@
         if (initParams.get("lesson")) sessionStorage.setItem("tis_pending_lesson", initParams.get("lesson"));
       } catch (_) {}
       bootstrapPortal("profile");
+    })();
+  </script>
+
+  <!-- SMART FLOATING SQL LEVEL-UP BUBBLE & POPOVER -->
+  <div id="sqlUpgradeFloat" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-6 z-[60] hidden flex-col items-end gap-2.5">
+    <div id="sqlUpgradePopover" class="hidden w-[290px] sm:w-[310px] rounded-2xl p-3.5 sql-float-popover">
+      <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-200/15">
+        <div>
+          <div class="text-xs font-semibold tracking-tight">SQL Web Learning Levels</div>
+          <div class="text-[11px] text-muted">လိုအပ်တဲ့ Level ကို ရွေးချယ်စာရင်းသွင်းပါ</div>
+        </div>
+        <button type="button" id="sqlPopoverCloseBtn" aria-label="Close SQL levels menu"
+                class="w-6 h-6 rounded-full flex items-center justify-center text-xs text-muted hover:text-rose-400 hover:bg-slate-500/10 transition">✕</button>
+      </div>
+      <div id="sqlUpgradeList" class="space-y-2"></div>
+    </div>
+    <div class="flex items-center gap-1 rounded-full pl-1.5 pr-2 py-1.5 sql-float-pill">
+      <button type="button" id="sqlUpgradeBubbleBtn"
+              class="flex items-center gap-2 pr-1.5 text-left focus:outline-none">
+        <span class="sql-bubble-dot w-8 h-8 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
+          SQL
+        </span>
+        <span class="leading-tight pr-0.5">
+          <span class="block text-[11px] font-medium">Level Up SQL</span>
+          <span class="block text-[10px] text-sky-600 dark:text-sky-300">From 30,000 MMK</span>
+        </span>
+      </button>
+      <button type="button" id="sqlUpgradeDismissBtn" title="Hide" aria-label="Hide SQL bubble"
+              class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] text-muted hover:text-rose-400 hover:bg-slate-500/10 transition">✕</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var bubbleBtn = document.getElementById("sqlUpgradeBubbleBtn");
+      var pop = document.getElementById("sqlUpgradePopover");
+      var closePopBtn = document.getElementById("sqlPopoverCloseBtn");
+      var dismissBtn = document.getElementById("sqlUpgradeDismissBtn");
+      var wrap = document.getElementById("sqlUpgradeFloat");
+
+      if (bubbleBtn && pop) {
+        bubbleBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          pop.classList.toggle("hidden");
+        });
+      }
+      if (closePopBtn && pop) {
+        closePopBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          pop.classList.add("hidden");
+        });
+      }
+      if (dismissBtn && wrap) {
+        dismissBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          sessionStorage.setItem("tis_sql_bubble_dismissed", "1");
+          wrap.classList.add("hidden");
+          wrap.classList.remove("flex");
+          if (pop) pop.classList.add("hidden");
+        });
+      }
+      document.addEventListener("click", function (e) {
+        if (pop && !pop.classList.contains("hidden") && wrap && !wrap.contains(e.target)) {
+          pop.classList.add("hidden");
+        }
+      });
+    })();
+  </script>
+
+  <!-- GLOBAL ENROLLMENT POPUP MODAL (Opens enroll.html in-place without leaving page) -->
+  <div id="tisEnrollPopupModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-[#070C17]/80 backdrop-blur-sm p-2 sm:p-4">
+    <iframe id="tisEnrollPopupFrame" title="TIS Course Enrollment Form" src=""
+            class="w-full h-full max-w-2xl max-h-[94vh] rounded-2xl border-0 bg-transparent"></iframe>
+  </div>
+  <script>
+    (function () {
+      function openEnrollPopup(url) {
+        var modal = document.getElementById("tisEnrollPopupModal");
+        var frame = document.getElementById("tisEnrollPopupFrame");
+        if (!modal || !frame) return false;
+        frame.src = url;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.style.overflow = "hidden";
+        return true;
+      }
+      function closeEnrollPopup() {
+        var modal = document.getElementById("tisEnrollPopupModal");
+        var frame = document.getElementById("tisEnrollPopupFrame");
+        if (!modal || modal.classList.contains("hidden")) return;
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        if (frame) frame.src = "about:blank";
+        document.body.style.overflow = "";
+      }
+      window.openTisEnrollPopup = openEnrollPopup;
+      window.closeTisEnrollPopup = closeEnrollPopup;
+
+      document.addEventListener("click", function (e) {
+        var link = e.target.closest("a[href]");
+        if (!link) return;
+        var href = link.getAttribute("href") || "";
+        if (href.indexOf("enroll.html") === -1) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        openEnrollPopup(link.href);
+      });
+
+      var modalEl = document.getElementById("tisEnrollPopupModal");
+      if (modalEl) {
+        modalEl.addEventListener("click", function (e) {
+          if (e.target === modalEl) closeEnrollPopup();
+        });
+      }
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "TIS_CLOSE_ENROLL_MODAL") closeEnrollPopup();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeEnrollPopup();
+      });
     })();
   </script>
 </body>
