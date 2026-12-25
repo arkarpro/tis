@@ -157,46 +157,48 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP NAVIGATION BAR (DataLemur-Inspired Clean Header) -->
+  <!-- TOP NAVIGATION BAR (Clean Responsive Header — Mobile & Desktop) -->
   <header class="sticky top-0 z-40 surface-card border-x-0 border-t-0">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <!-- Left: Brand + Primary Nav -->
-      <div class="flex items-center gap-3 sm:gap-6 min-w-0">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-3">
+      <!-- Left: Brand + Primary Nav (Always Visible, Zero Scrollbar) -->
+      <div class="flex items-center gap-2 sm:gap-5 min-w-0">
         <a href="../index.html#course_sql" title="Back to TIS Main Site"
-           class="flex items-center gap-2 shrink-0 group">
-          <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-amber-500 text-white font-extrabold text-xs flex items-center justify-center shadow-sm">TIS</span>
-          <span class="font-bold text-sm sm:text-base tracking-tight hidden sm:inline">TIS SQL Lab</span>
+           class="flex items-center gap-1.5 sm:gap-2 shrink-0 group">
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-rose-500 to-amber-500 text-white font-extrabold text-[11px] sm:text-xs flex items-center justify-center shadow-sm">TIS</span>
+          <span class="font-bold text-xs sm:text-base tracking-tight whitespace-nowrap"><span class="hidden sm:inline">TIS </span>SQL Lab</span>
         </a>
-        <nav class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm overflow-x-auto">
-          <button type="button" data-view="profile" class="nav-tab is-active whitespace-nowrap">Profile</button>
-          <button type="button" data-view="practice" class="nav-tab whitespace-nowrap">Practice Business Questions</button>
-          <button type="button" data-view="learn" class="nav-tab whitespace-nowrap">Learn SQL</button>
+        <nav class="flex items-center gap-0.5 sm:gap-2 text-[11px] sm:text-sm">
+          <button type="button" data-view="practice" class="nav-tab !px-2 sm:!px-2.5 whitespace-nowrap">
+            <span class="sm:hidden">Practice</span>
+            <span class="hidden sm:inline">Practice Business Questions</span>
+          </button>
+          <button type="button" data-view="learn" class="nav-tab !px-2 sm:!px-2.5 whitespace-nowrap">Learn SQL</button>
         </nav>
       </div>
 
-      <!-- Right: User + Share + Premium + Theme -->
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <button id="navUserBtn" type="button"
-                class="hidden sm:inline-flex items-center gap-2 px-2 py-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <span id="navAvatar" class="w-7 h-7 rounded-full bg-cyan-400 text-slate-900 font-bold text-xs flex items-center justify-center">?</span>
-          <span id="navUserName" class="text-xs font-medium max-w-[110px] truncate">Guest</span>
+      <!-- Right: Theme + Profile Avatar + Share (Desktop) + Premium -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <button id="themeToggleBtn" type="button" title="Light / Dark Mode"
+                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg surface-subtle flex items-center justify-center text-xs hover:opacity-80 transition shrink-0">
+          🌙
         </button>
 
-        <button id="navShareBtn" type="button"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <button id="navUserBtn" type="button" title="Your Profile"
+                class="inline-flex items-center gap-2 p-0.5 sm:px-2 sm:py-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+          <span id="navAvatar" class="w-7 h-7 rounded-full bg-cyan-400 text-slate-900 font-bold text-[11px] sm:text-xs flex items-center justify-center ring-2 ring-transparent transition">?</span>
+          <span id="navUserName" class="hidden md:inline text-xs font-medium max-w-[110px] truncate">Guest</span>
+        </button>
+
+        <button id="navShareBtn" type="button" title="Share Progress"
+                class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
           <span>↗</span>
-          <span class="hidden sm:inline">Share</span>
+          <span>Share</span>
         </button>
 
         <a href="../enroll.html?course=SQL_LAB" target="_blank" rel="noopener"
-           class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-sm transition">
+           class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[11px] sm:text-xs font-semibold shadow-sm transition whitespace-nowrap shrink-0">
           Premium
         </a>
-
-        <button id="themeToggleBtn" type="button" title="Light / Dark Mode"
-                class="w-8 h-8 rounded-lg surface-subtle flex items-center justify-center text-xs hover:opacity-80 transition">
-          🌙
-        </button>
       </div>
     </div>
   </header>
@@ -571,23 +573,23 @@
     <!-- VIEW 4: INTERACTIVE SLIDE READER (Learn SQL or Practice Question) -->
     <!-- ================================================================= -->
     <section id="viewReader" class="hidden w-full flex-1">
-      <div class="flex min-h-[calc(100vh-56px)]">
-        <!-- Clean Left TOC Sidebar (DataLemur Tutorial Reader Style) -->
-        <aside id="readerSidebar" class="hidden md:flex flex-col w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-4 overflow-y-auto space-y-4">
+      <div class="flex h-[calc(100dvh-56px)] overflow-hidden">
+        <!-- Clean Left TOC Sidebar (Independent Scroll + Collapsible Levels) -->
+        <aside id="readerSidebar" class="hidden md:flex flex-col w-64 shrink-0 h-full border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-4 overflow-y-auto space-y-3">
           <button id="readerBackBtn" type="button"
-                  class="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-rose-500 transition">
+                  class="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-rose-500 transition shrink-0">
             <span>←</span><span id="readerBackLabel">Back to SQL Tutorial</span>
           </button>
-          <div id="readerTocList" class="space-y-4"></div>
+          <div id="readerTocList" class="space-y-2.5 pb-6"></div>
         </aside>
 
-        <!-- Right Stage -->
-        <div class="flex-1 flex flex-col min-w-0 bg-slate-50 dark:bg-[#0B1120]">
+        <!-- Right Stage (Viewport-Locked so Next Step Footer Always Stays Visible!) -->
+        <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-slate-50 dark:bg-[#0B1120]">
           <!-- Reader Sub-header -->
-          <div class="surface-card border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between gap-2">
+          <div class="surface-card border-x-0 border-t-0 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
               <button id="readerMobileBackBtn" type="button"
-                      class="md:hidden px-2.5 py-1 rounded-lg surface-subtle text-xs font-semibold">
+                      class="md:hidden px-2.5 py-1 rounded-lg surface-subtle text-xs font-semibold shrink-0">
                 ← Back
               </button>
               <span id="readerBreadcrumb" class="text-xs font-semibold truncate">Lesson</span>
@@ -605,11 +607,11 @@
           </div>
 
           <!-- Reader Overlay (Loading / Locked) -->
-          <div id="readerOverlay" class="hidden flex-1 flex items-center justify-center p-6"></div>
+          <div id="readerOverlay" class="hidden flex-1 flex items-center justify-center p-6 overflow-y-auto"></div>
 
-          <!-- Slide Iframe -->
+          <!-- Slide Iframe (Fills Exact Remaining Viewport Height) -->
           <iframe id="slideFrame" title="TIS Interactive SQL Lesson"
-                  class="hidden flex-1 w-full min-h-[calc(100vh-110px)] border-0"></iframe>
+                  class="hidden flex-1 w-full h-full border-0"></iframe>
         </div>
       </div>
     </section>
@@ -753,6 +755,18 @@
       let activeReaderKind = "lesson"; // "lesson" | "practice"
       let activeTagFilter = "";
       let selectedFbTag = "Helpful";
+      const tocFoldState = { SQL_L1_WEB: true, SQL_L2_WEB: false, SQL_L3_WEB: false };
+      const learnFoldState = { SQL_L1_WEB: true, SQL_L2_WEB: true, SQL_L3_WEB: true };
+
+      function formatModuleLessonLabel(lessonId, fallbackIdx) {
+        const m = String(lessonId || "").match(/_(\d{1,2})([A-Z])$/i);
+        if (m) {
+          const modNum = String(parseInt(m[1], 10)).padStart(2, "0");
+          const lesNum = String(m[2].toUpperCase().charCodeAt(0) - 64).padStart(2, "0");
+          return `Module-${modNum} • Lesson-${lesNum}`;
+        }
+        return `Lesson-${String((fallbackIdx || 0) + 1).padStart(2, "0")}`;
+      }
       let lastCompletedPayload = null;
       const slideCache = {};
 
@@ -944,6 +958,11 @@
             (viewName === "reader" && btn.getAttribute("data-view") === (activeReaderKind === "practice" ? "practice" : "learn"));
           btn.classList.toggle("is-active", match);
         });
+        const navAv = document.getElementById("navAvatar");
+        if (navAv) {
+          navAv.classList.toggle("ring-rose-500", viewName === "profile");
+          navAv.classList.toggle("ring-transparent", viewName !== "profile");
+        }
 
         if (viewName === "login") document.getElementById("viewLoginGate").classList.remove("hidden");
         else if (viewName === "loading") document.getElementById("viewLoading").classList.remove("hidden");
@@ -1317,17 +1336,19 @@
       });
       document.getElementById("pqJumpShareBtn").addEventListener("click", () => switchView("profile"));
 
-      // ---- VIEW 3: LEARN SQL OVERVIEW (Basic / Intermediate / Advanced Cards) ----
+      // ---- VIEW 3: LEARN SQL OVERVIEW (Basic / Intermediate / Advanced Collapsible Cards) ----
       function renderLearnView() {
         const stats = computeStats();
         const container = document.getElementById("learnSectionsContainer");
-        container.innerHTML = LEARN_GROUPS.map((grp, gIdx) => {
+        container.innerHTML = LEARN_GROUPS.map((grp) => {
           const items = stats.lessons.filter((l) => l.class_code === grp.code);
+          const doneCnt = items.filter((l) => stats.solvedLessons.has(l.lesson_id)).length;
+          const isOpen = learnFoldState[grp.code] !== false;
           const cardsHtml = items.length === 0
             ? `<div class="col-span-full text-center py-6 text-xs text-muted surface-subtle rounded-xl">Coming soon — Slide_Catalog တွင် ${grp.code} သင်ခန်းစာများ ထည့်သွင်းသည်နှင့် အလိုအလျောက် ပေါ်လာပါမည်။</div>`
             : items.map((l, idx) => {
                 const isDone = stats.solvedLessons.has(l.lesson_id);
-                const lessonNum = (gIdx + 1) * 100 + (idx + 1);
+                const modLessonLabel = formatModuleLessonLabel(l.lesson_id, idx);
                 const badge = isDone
                   ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">✓ Completed</span>`
                   : l.access_type === "Free"
@@ -1339,7 +1360,7 @@
                   <div data-open-lesson="${escHtml(l.lesson_id)}" class="lesson-card cursor-pointer flex flex-col justify-between gap-4">
                     <div class="space-y-2">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-medium text-muted">Lesson ${lessonNum}</span>
+                        <span class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 tracking-wide">${escHtml(modLessonLabel)}</span>
                         ${badge}
                       </div>
                       <h3 class="text-base font-extrabold tracking-tight uppercase leading-snug">${escHtml(l.title_en || l.lesson_id)}</h3>
@@ -1351,12 +1372,29 @@
 
           return `
             <div class="space-y-5">
-              <h2 class="text-2xl font-extrabold text-center tracking-tight">${grp.title}</h2>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <button type="button" data-toggle-learn-grp="${grp.code}"
+                      class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl surface-card hover:border-rose-400/60 transition">
+                <span class="flex items-center gap-2.5 text-lg sm:text-xl font-extrabold tracking-tight">
+                  <span class="text-rose-500 text-base">${isOpen ? "▾" : "▸"}</span>
+                  <span>${grp.title}</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold surface-subtle text-muted">
+                  ${doneCnt} / ${items.length} Lessons
+                </span>
+              </button>
+              <div class="${isOpen ? "grid" : "hidden"} grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 ${cardsHtml}
               </div>
             </div>`;
         }).join("");
+
+        container.querySelectorAll("[data-toggle-learn-grp]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const code = btn.getAttribute("data-toggle-learn-grp");
+            learnFoldState[code] = !(learnFoldState[code] !== false);
+            renderLearnView();
+          });
+        });
 
         container.querySelectorAll("[data-open-lesson]").forEach((card) => {
           card.addEventListener("click", () => openItemInReader(card.getAttribute("data-open-lesson"), "lesson"));
@@ -1392,24 +1430,45 @@
               }).join("")}
             </div>`;
         } else {
-          toc.innerHTML = `<p class="text-sm font-extrabold px-2">SQL Tutorial</p>` +
+          toc.innerHTML = `<p class="text-sm font-extrabold px-2 pb-1">SQL Tutorial</p>` +
             LEARN_GROUPS.map((grp) => {
               const items = stats.lessons.filter((l) => l.class_code === grp.code);
+              const doneCnt = items.filter((l) => stats.solvedLessons.has(l.lesson_id)).length;
+              const isOpen = Boolean(tocFoldState[grp.code]);
               return `
-                <div class="space-y-1">
-                  <p class="text-xs font-bold px-2 pt-1">${grp.title}</p>
-                  ${items.length === 0 ? `<p class="px-2 text-[11px] text-muted italic">Coming soon</p>` : items.map((l) => {
-                    const isAct = l.lesson_id === activeLessonId;
-                    const isDone = stats.solvedLessons.has(l.lesson_id);
-                    return `
-                      <button type="button" data-r-lid="${escHtml(l.lesson_id)}"
-                              class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between gap-2 transition ${isAct ? "toc-item-active" : "text-muted hover:text-slate-900 dark:hover:text-white"}">
-                        <span class="truncate">${escHtml(l.title_en || l.lesson_id)}</span>
-                        <span class="text-[10px] shrink-0">${isDone ? "✓" : (!l.can_access ? "🔒" : "")}</span>
-                      </button>`;
-                  }).join("")}
+                <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+                  <button type="button" data-toggle-toc-grp="${grp.code}"
+                          class="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-xs font-bold bg-slate-50/80 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition">
+                    <span class="flex items-center gap-1.5 truncate">
+                      <span class="text-rose-500 text-[11px]">${isOpen ? "▾" : "▸"}</span>
+                      <span class="truncate">${grp.title}</span>
+                    </span>
+                    <span class="text-[10px] font-semibold text-muted shrink-0">${doneCnt}/${items.length}</span>
+                  </button>
+                  <div class="${isOpen ? "block" : "hidden"} p-1 space-y-0.5">
+                    ${items.length === 0 ? `<p class="px-2 py-1 text-[11px] text-muted italic">Coming soon</p>` : items.map((l, idx) => {
+                      const isAct = l.lesson_id === activeLessonId;
+                      const isDone = stats.solvedLessons.has(l.lesson_id);
+                      const modShort = formatModuleLessonLabel(l.lesson_id, idx).replace("Module-", "M").replace(" • Lesson-", ".");
+                      return `
+                        <button type="button" data-r-lid="${escHtml(l.lesson_id)}"
+                                title="${escHtml(formatModuleLessonLabel(l.lesson_id, idx) + ' — ' + (l.title_en || l.lesson_id))}"
+                                class="w-full text-left px-2 py-1.5 rounded-lg text-xs flex items-center justify-between gap-1.5 transition ${isAct ? "toc-item-active" : "text-muted hover:text-slate-900 dark:hover:text-white"}">
+                          <span class="truncate"><span class="text-[10px] opacity-70 font-mono mr-1">${escHtml(modShort)}</span>${escHtml(l.title_en || l.lesson_id)}</span>
+                          <span class="text-[10px] shrink-0">${isDone ? "✓" : (!l.can_access ? "🔒" : "")}</span>
+                        </button>`;
+                    }).join("")}
+                  </div>
                 </div>`;
             }).join("");
+
+          toc.querySelectorAll("[data-toggle-toc-grp]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const code = btn.getAttribute("data-toggle-toc-grp");
+              tocFoldState[code] = !tocFoldState[code];
+              renderReaderSidebar();
+            });
+          });
         }
 
         toc.querySelectorAll("[data-r-lid]").forEach((btn) => {
@@ -1427,7 +1486,13 @@
         if (!item) return;
         activeLessonId = lessonId;
         activeReaderKind = kind || (item.kind === "practice" ? "practice" : "lesson");
-        document.getElementById("readerBreadcrumb").textContent = `${item.class_code} • ${item.title_en || item.lesson_id}`;
+        if (activeReaderKind !== "practice" && item.class_code) {
+          LEARN_GROUPS.forEach((g) => { tocFoldState[g.code] = (g.code === item.class_code); });
+        }
+        const breadPrefix = activeReaderKind === "practice"
+          ? (item.company || item.class_code)
+          : formatModuleLessonLabel(item.lesson_id, 0);
+        document.getElementById("readerBreadcrumb").textContent = `${breadPrefix} • ${item.title_en || item.lesson_id}`;
         try {
           const nextUrl = new URL(window.location.href);
           if (activeReaderKind === "practice") {
