@@ -414,9 +414,9 @@
     <!-- VIEW 2: PRACTICE BUSINESS QUESTIONS                               -->
     <!-- ================================================================= -->
     <section id="viewPractice" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <!-- Left 8 cols: Search, Filters & Table -->
-        <div class="lg:col-span-8 space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <!-- Left 8 cols (2nd on mobile, below Progress): Search, Filters & Table -->
+        <div class="order-2 lg:order-1 lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:row-span-2 space-y-5">
           <div>
             <h1 class="text-2xl font-extrabold tracking-tight">SQL Business Practice Questions</h1>
             <p class="text-xs sm:text-sm text-muted mt-1">
@@ -474,9 +474,8 @@
           </div>
         </div>
 
-        <!-- Right 4 cols: Your Progress Donut + Share CTA + Tags -->
-        <aside class="lg:col-span-4 space-y-6">
-          <div class="surface-card rounded-2xl p-6 space-y-4">
+        <!-- Progress Dashboard: 1st on mobile (above Business Questions), Right-Top 4 cols on desktop -->
+        <div class="order-1 lg:order-2 lg:col-span-4 lg:col-start-9 lg:row-start-1 surface-card rounded-2xl p-6 space-y-4">
             <h2 class="text-base font-bold">Your Progress</h2>
             <div class="flex items-center justify-center gap-5">
               <!-- SVG Multi-Ring Progress Donut -->
@@ -516,11 +515,11 @@
             </button>
           </div>
 
-          <div class="surface-card rounded-2xl p-6 space-y-3">
-            <h3 class="text-sm font-bold">Tags</h3>
-            <div id="pqTagsCloud" class="flex flex-wrap gap-2"></div>
-          </div>
-        </aside>
+        <!-- Tags Cloud: 3rd on mobile (below Business Questions), Right-Bottom 4 cols on desktop -->
+        <div class="order-3 lg:order-3 lg:col-span-4 lg:col-start-9 lg:row-start-2 surface-card rounded-2xl p-6 space-y-3">
+          <h3 class="text-sm font-bold">Tags</h3>
+          <div id="pqTagsCloud" class="flex flex-wrap gap-2"></div>
+        </div>
       </div>
     </section>
 
@@ -1162,11 +1161,11 @@
               const matched = catalog.find((c) => c.lesson_id === h.lesson_id);
               const title = (matched && matched.title_en) || h.lesson_id;
               const typeBadge = h.kind === "practice"
-                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Practice</span>`
-                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">Learn SQL</span>`;
+                ? `<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Practice</span>`
+                : `<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"><span class="sm:hidden">Learn</span><span class="hidden sm:inline">Learn SQL</span></span>`;
               const statusHtml = h.completed
-                ? `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Completed</span>`
-                : `<span class="text-amber-600 dark:text-amber-400 font-medium">In Progress</span>`;
+                ? `<span class="whitespace-nowrap text-emerald-600 dark:text-emerald-400 font-semibold">✓ Completed</span>`
+                : `<span class="whitespace-nowrap text-amber-600 dark:text-amber-400 font-medium">In Progress</span>`;
               return `
                 <tr data-hist-lid="${escHtml(h.lesson_id)}" data-hist-kind="${escHtml(h.kind)}" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer">
                   <td class="py-2.5 px-3 font-medium">${escHtml(title)}</td>
