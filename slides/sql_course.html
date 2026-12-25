@@ -247,6 +247,44 @@
         } catch (e) {}
       }
 
+
+      function patchSlideLightModeHtml(rawHtml) {
+        if (!rawHtml || typeof rawHtml !== "string") return rawHtml;
+        const twConfigTag = `<script>if (window.tailwind) { tailwind.config = { darkMode: 'class' }; }<\/script>`;
+        const lightCssTag = `<style id="tis-light-contrast-fix">
+          body:not(.dark) .text-teal-800,
+          body:not(.dark) .dark\\:text-teal-300,
+          body:not(.dark) .text-emerald-700,
+          body:not(.dark) .dark\\:text-emerald-300,
+          body:not(.dark) .text-sky-700,
+          body:not(.dark) .dark\\:text-sky-300,
+          body:not(.dark) .dark\\:text-sky-400,
+          body:not(.dark) .text-amber-700,
+          body:not(.dark) .dark\\:text-amber-300,
+          body:not(.dark) .text-indigo-700,
+          body:not(.dark) .dark\\:text-indigo-300 {
+            color: #1E293B !important;
+          }
+          body:not(.dark) .bg-teal-500\\/10 {
+            background-color: #F8FAFC !important;
+            border-color: #CBD5E1 !important;
+          }
+        <\/style>`;
+        let out = rawHtml;
+        if (out.includes("cdn.tailwindcss.com")) {
+          out = out.replace(
+            /(<script[^>]*cdn\.tailwindcss\.com[^>]*><\/script>)/i,
+            `$1\n${twConfigTag}`
+          );
+        }
+        if (out.includes("</head>")) {
+          out = out.replace("</head>", `${lightCssTag}\n</head>`);
+        } else {
+          out = `${twConfigTag}\n${lightCssTag}\n` + out;
+        }
+        return out;
+      }
+
       async function openLesson(lessonId) {
         const lesson = catalog.find((l) => l.lesson_id === lessonId);
         if (!lesson) return;
@@ -285,9 +323,10 @@
           const token = localStorage.getItem("tis_google_token") || "";
           const res = await apiPost({ action: "getSqlCourseSlide", lesson_id: lessonId, token });
           if (res && res.status === "success" && res.html) {
-            slideCache[lessonId] = res.html;
+            const patchedHtml = patchSlideLightModeHtml(res.html);
+            slideCache[lessonId] = patchedHtml;
             stageOverlay.classList.add("hidden");
-            slideFrame.srcdoc = res.html;
+            slideFrame.srcdoc = patchedHtml;
             slideFrame.classList.remove("hidden");
             // Log initial lesson open
             apiPost({
