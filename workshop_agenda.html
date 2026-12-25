@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="my" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIS Free Live Workshop — Fabric, SQL & Power BI Agenda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'Noto Sans Myanmar', 'Pyidaungsu', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', 'Noto Sans Myanmar', 'Pyidaungsu', system-ui, sans-serif; }
+
+    /* Calm Matte Dark Theme (Dark BG + Soft Grey Cards + Crisp White Text) & Clean Light Theme */
+    .app-bg { background-color: #f4f5f7; color: #111827; }
+    html.dark .app-bg { background-color: #111317; color: #d6dce6; }
+
+    .card-surface {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    html.dark .card-surface {
+      background-color: #20242c;
+      border: 1px solid #2f3542;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    .card-stack-layer {
+      background-color: #f8fafc;
+      border: 1px solid #e5e7eb;
+    }
+    html.dark .card-stack-layer {
+      background-color: #1a1e25;
+      border: 1px solid #2a303c;
+    }
+
+    .subtle-surface {
+      background-color: #f3f4f6;
+      border: 1px solid #e5e7eb;
+    }
+    html.dark .subtle-surface {
+      background-color: #181b21;
+      border: 1px solid #2b303b;
+    }
+
+    .card-enter {
+      animation: cardSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardSlideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .vote-pill {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .vote-pill:active { transform: scale(0.97); }
+    .vote-pill[data-active="true"][data-choice="must"] {
+      background-color: #ea580c;
+      border-color: #fb923c;
+      color: #ffffff;
+    }
+    .vote-pill[data-active="true"][data-choice="interested"] {
+      background-color: #2563eb;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+    .vote-pill[data-active="true"][data-choice="good"] {
+      background-color: #059669;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .bar-fill { transition: width 0.35s ease; }
+  </style>
+</head>
+<body class="app-bg min-h-screen antialiased selection:bg-blue-500/20">
+
+  <!-- Minimal Clean Header -->
+  <header class="sticky top-0 z-30 border-b border-gray-200 dark:border-[#252a34] bg-white/90 dark:bg-[#111317]/90 backdrop-blur-md">
+    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#FF511B] flex items-center justify-center font-extrabold text-white text-xs shrink-0">
+          TIS
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs sm:text-sm font-bold tracking-tight truncate">Fabric, SQL &amp; Power BI Workshop</p>
+          <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">Dec 26–27, 2026 • 1:00–3:00 PM</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="syncBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium subtle-surface text-gray-600 dark:text-[#9ea7b5]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="syncBadgeText">Preview Mode</span>
+        </span>
+        <button id="themeToggleBtn" type="button" aria-label="Switch Light or Dark Theme"
+                class="px-2.5 h-8 rounded-lg subtle-surface text-xs font-semibold text-gray-700 dark:text-[#c5cdd8] hover:border-gray-400 dark:hover:border-gray-500 transition flex items-center gap-1">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel" class="hidden sm:inline">Light</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto px-4 py-7 space-y-8">
+
+    <!-- ================================================================= -->
+    <!-- 1. TOP RESULTS DASHBOARD (Always visible, calm & compact)          -->
+    <!-- ================================================================= -->
+    <section class="card-surface rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Live Results Dashboard</p>
+        <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold subtle-surface text-gray-700 dark:text-[#c5cdd8]">
+          👥 <span id="statTotalVoters">0</span>
+        </span>
+      </div>
+
+      <!-- Compact 4-Metric Row -->
+      <div class="grid grid-cols-4 gap-2 text-center">
+        <div class="subtle-surface rounded-xl py-2 px-1">
+          <p class="text-[10px] text-gray-500 dark:text-gray-400">Progress</p>
+          <p id="statMyRated" class="text-xs sm:text-sm font-extrabold mt-0.5">0/14</p>
+        </div>
+        <div class="subtle-surface rounded-xl py-2 px-1">
+          <p class="text-[10px] text-gray-500 dark:text-gray-400">🔥 Must</p>
+          <p id="dashMustCount" class="text-xs sm:text-sm font-extrabold text-orange-500 dark:text-orange-400 mt-0.5">0</p>
+        </div>
+        <div class="subtle-surface rounded-xl py-2 px-1">
+          <p class="text-[10px] text-gray-500 dark:text-gray-400">👍 Interest</p>
+          <p id="dashIntCount" class="text-xs sm:text-sm font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">0</p>
+        </div>
+        <div class="subtle-surface rounded-xl py-2 px-1">
+          <p class="text-[10px] text-gray-500 dark:text-gray-400">👀 Good</p>
+          <p id="dashGoodCount" class="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- Overall Progress Bar -->
+      <div class="h-1.5 w-full rounded-full bg-gray-200 dark:bg-[#2b303b] overflow-hidden">
+        <div id="overallProgressBar" class="bar-fill h-full rounded-full bg-blue-500" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 2. SINGLE STACKED CARD STAGE (Phone & Laptop)                      -->
+    <!-- ================================================================= -->
+    <section id="deckSection" class="space-y-5">
+      <!-- Card Counter & Quick Nav -->
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <span id="cardDayBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gray-200 dark:bg-[#2a303c] text-gray-800 dark:text-[#cfd6e0]">
+            Day 1 • Setup
+          </span>
+          <span id="cardIndexText" class="text-xs font-semibold text-gray-500 dark:text-gray-400">
+            Card 1 of 14
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="prevCardBtn" type="button"
+                  class="px-2.5 py-1 rounded-lg subtle-surface text-xs font-semibold text-gray-700 dark:text-[#c5cdd8] hover:border-gray-400 disabled:opacity-35 transition">
+            ← Prev
+          </button>
+          <button id="nextCardBtn" type="button"
+                  class="px-2.5 py-1 rounded-lg subtle-surface text-xs font-semibold text-gray-700 dark:text-[#c5cdd8] hover:border-gray-400 disabled:opacity-35 transition">
+            Next →
+          </button>
+        </div>
+      </div>
+
+      <!-- Stacked Card Visual Deck -->
+      <div class="relative pb-6">
+        <!-- Stack Layer 3 (Bottom-most peek) -->
+        <div id="stackLayer2"
+             class="card-stack-layer rounded-2xl absolute inset-x-5 top-4 bottom-0 transition-opacity duration-200 pointer-events-none opacity-45"></div>
+        <!-- Stack Layer 2 (Middle peek) -->
+        <div id="stackLayer1"
+             class="card-stack-layer rounded-2xl absolute inset-x-2.5 top-2 bottom-2.5 transition-opacity duration-200 pointer-events-none opacity-75"></div>
+
+        <!-- Active Foreground Card -->
+        <article id="activeCard" class="card-surface rounded-2xl p-6 sm:p-8 relative z-10 min-h-[300px] sm:min-h-[325px] flex flex-col justify-between gap-6">
+          <!-- Populated dynamically -->
+        </article>
+      </div>
+
+      <!-- 3 Vote Buttons Directly Below the Card -->
+      <div id="voteButtonsWrap" class="pt-1">
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <button type="button" data-choice="must" data-active="false"
+                  class="vote-pill card-surface rounded-xl py-3 px-2 text-center hover:border-orange-400 dark:hover:border-orange-400 flex flex-col items-center justify-center gap-1">
+            <span class="text-lg leading-none">🔥</span>
+            <span class="text-[11px] sm:text-xs font-bold leading-tight">အလေ့လာချင်ဆုံး</span>
+          </button>
+          <button type="button" data-choice="interested" data-active="false"
+                  class="vote-pill card-surface rounded-xl py-3 px-2 text-center hover:border-blue-400 dark:hover:border-blue-400 flex flex-col items-center justify-center gap-1">
+            <span class="text-lg leading-none">👍</span>
+            <span class="text-[11px] sm:text-xs font-bold leading-tight">စိတ်ဝင်စားတယ်</span>
+          </button>
+          <button type="button" data-choice="good" data-active="false"
+                  class="vote-pill card-surface rounded-xl py-3 px-2 text-center hover:border-emerald-400 dark:hover:border-emerald-400 flex flex-col items-center justify-center gap-1">
+            <span class="text-lg leading-none">👀</span>
+            <span class="text-[11px] sm:text-xs font-bold leading-tight">သိထားချင်ရုံ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Completion / Final Action Box (Appears ONLY after the last card!) -->
+      <div id="finishActionsWrap" class="hidden card-surface rounded-2xl p-5 space-y-3.5 text-center card-enter">
+        <div class="space-y-1">
+          <p class="text-2xl">🎉</p>
+          <h2 class="text-base sm:text-lg font-extrabold">ခေါင်းစဉ် ၁၄ ခုလုံး ရွေးချယ်ပြီးပါပြီ!</h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400">
+            သင့် Vote ကို အတည်ပြုပြီး Live Voting Result ကို ကြည့်နိုင်ပါပြီ။
+          </p>
+        </div>
+
+        <input id="voterNameInput" type="text" maxlength="60" placeholder="သင့်အမည် (Optional — မထည့်လည်းရပါတယ်)"
+               class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm subtle-surface focus:outline-none focus:ring-2 focus:ring-blue-500" />
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="submitAndSeeBtn" type="button"
+                  class="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow transition">
+            📊 Submit &amp; See Live Voting Result
+          </button>
+          <button id="reviewCardsBtn" type="button"
+                  class="py-3 px-4 rounded-xl subtle-surface text-xs sm:text-sm font-semibold text-gray-700 dark:text-[#c5cdd8] hover:border-gray-400 transition">
+            ← ပြန်စစ်မယ်
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 3. FULL LIVE VOTING RESULT VIEW (Opened after last card)           -->
+    <!-- ================================================================= -->
+    <section id="resultsSection" class="hidden space-y-4 card-enter">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold">📊 Live Voting Results (Top Ranked)</h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400">🔥 အလေ့လာချင်ဆုံး အများဆုံးအလိုက် စီထားပါသည်</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <select id="resultsFilter" aria-label="Filter results by day"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold subtle-surface">
+            <option value="all">All 14</option>
+            <option value="day1">Day 1</option>
+            <option value="day2">Day 2</option>
+          </select>
+          <button id="refreshResultsBtn" type="button"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold subtle-surface hover:border-gray-400 transition">
+            🔄 Refresh
+          </button>
+          <button id="backToCardsBtn" type="button"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold subtle-surface hover:border-gray-400 transition">
+            ← Cards
+          </button>
+        </div>
+      </div>
+
+      <div id="resultsList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- Clean Minimal Footer -->
+    <footer class="pt-2 pb-6 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500 dark:text-gray-400 px-1">
+      <button id="resetAllBtn" type="button" class="hover:text-rose-500 transition font-medium">
+        Reset my votes
+      </button>
+      <div class="flex items-center gap-3">
+        <a href="https://arkarpro.github.io/tis/slides/sql_course.html" target="_blank" rel="noopener noreferrer"
+           class="font-semibold text-gray-700 dark:text-[#c5cdd8] hover:underline">
+          🚀 TIS SQL Lab
+        </a>
+        <a href="https://arkarpro.github.io/tis/" target="_blank" rel="noopener noreferrer"
+           class="hover:underline">
+          The Insights Solution
+        </a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite"
+       class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-xs px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border transition-all duration-200 opacity-0 pointer-events-none">
+  </div>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // CONFIGURATION: Paste your deployed Google Apps Script Web App URL below
+      // Leave empty ("") for local preview mode.
+      // =========================================================================
+      const API_URL = "https://script.google.com/macros/s/AKfycbxF4DhikkqPAFzU7dGjVWLP8xM9VZ7ZdS_qrD7mqGxB0pxyyNAHF1vV7HqqMB5OwRkhww/exec";
+
+      const TOPICS = [
+        {
+          id: "D1_01", day: "day1", num: "01", mins: "10 min",
+          title: "SQL ဆိုတာဘာလဲ? ဘာကြောင့် လေ့လာကြတာလဲ?",
+          desc: "Excel / Power BI နဲ့ SQL ကွာခြားချက်နဲ့ လုပ်ငန်းခွင်သုံးပုံ",
+          tags: ["Day 1", "Concept"]
+        },
+        {
+          id: "D1_02", day: "day1", num: "02", mins: "15 min",
+          title: "နိုင်ငံတကာ Self-Study Website ပုံစံ လေ့လာနည်းနှင့် Hands-on Lesson",
+          desc: "TIS SQL Lab မှာ Lesson ၁ ခု ကိုယ်တိုင်စမ်းဖြေကြည့်ခြင်း",
+          tags: ["TIS SQL Lab", "Hands-on"]
+        },
+        {
+          id: "D1_03", day: "day1", num: "03", mins: "10 min",
+          title: "app.powerbi.com တွင် Workspace ဖန်တီးခြင်း",
+          desc: "Microsoft Fabric Cloud Workspace တည်ဆောက်ခြင်း",
+          tags: ["Fabric Workspace"]
+        },
+        {
+          id: "D1_04", day: "day1", num: "04", mins: "10 min",
+          title: "Cloud Data Warehouse ဖန်တီးခြင်း",
+          desc: "Fabric Data Warehouse ဆောက်ပြီး Query Editor စမ်းသပ်ခြင်း",
+          tags: ["Data Warehouse"]
+        },
+        {
+          id: "D1_05", day: "day1", num: "05", mins: "15 min",
+          title: "First Table (dbo.dim_region) ဖန်တီးခြင်းနှင့် SQL Code စနစ်တကျ ထိန်းသိမ်းခြင်း",
+          desc: "မြို့နယ် ၃၅ ခုပါ dim_region Table ဆောက်ပြီး SQL စမ်း run ခြင်း",
+          tags: ["35 Townships", "CREATE & INSERT"]
+        },
+        {
+          id: "D1_06", day: "day1", num: "06", mins: "10 min",
+          title: "Dataflow Gen2 ဖန်တီးခြင်း",
+          desc: "Cloud ETL Pipeline (Dataflow Gen2) စတင်တည်ဆောက်ခြင်း",
+          tags: ["Dataflow Gen2"]
+        },
+        {
+          id: "D1_07", day: "day1", num: "07", mins: "15 min",
+          title: "Google Drive မှ fact_sales.csv ကို Warehouse သို့ ခေါ်ထည့်ခြင်းနှင့် SQL စမ်းသပ်ခြင်း",
+          desc: "Sales data 20,000 rows ခေါ်ထည့်ပြီး SQL ဖြင့် စစ်ဆေးခြင်း",
+          tags: ["20,000 Rows", "Sales ETL"]
+        },
+        {
+          id: "D1_08", day: "day1", num: "08", mins: "10 min",
+          title: "Google Drive မှ fact_expenses.csv ကို Warehouse သို့ ခေါ်ထည့်ခြင်းနှင့် SQL စမ်းသပ်ခြင်း",
+          desc: "Expense data 4,015 rows ခေါ်ထည့်ပြီး SQL ဖြင့် စစ်ဆေးခြင်း",
+          tags: ["4,015 Rows", "Expense ETL"]
+        },
+        {
+          id: "D1_09", day: "day1", num: "09", mins: "10 min",
+          title: "Dataflow တစ်ခုလုံးကို နားလည်ခြင်းနှင့် Auto Report ဖန်တီးကြည့်ခြင်း",
+          desc: "Source → Dataflow → Warehouse → Auto Report စီးဆင်းပုံ",
+          tags: ["End-to-End Flow", "Auto Report"]
+        },
+        {
+          id: "D1_10", day: "day1", num: "10", mins: "15 min",
+          title: "BQ 1: Power BI Desktop သို့ SQL ဖြင့် လိုအပ်တဲ့ Data သာခေါ်ယူ၍ Visual ထုတ်ခြင်း",
+          desc: "Category Sales Mix (20,000 → 5 rows) SQL နဲ့ခေါ်၍ Visual ဆွဲခြင်း",
+          tags: ["🍩 Donut Chart", "📊 Bar Chart"]
+        },
+        {
+          id: "D2_01", day: "day2", num: "BQ 2", mins: "25 min",
+          title: "2026 Top 10 Salespersons Performance Ranking",
+          desc: "Basic SQL (No JOIN) ဖြင့် 2026 Top 10 Salespersons ခေါ်ယူခြင်း",
+          tags: ["📊 Clustered Bar", "Basic SQL"]
+        },
+        {
+          id: "D2_02", day: "day2", num: "BQ 3", mins: "25 min",
+          title: "2025 vs 2026 Expense Breakdown by Category",
+          desc: "နှစ်အလိုက် ကုန်ကျစရိတ် ၁၀ တန်းသာ SQL ဖြင့် ခေါ်ယူခြင်း",
+          tags: ["🧱 Column Chart", "Basic SQL"]
+        },
+        {
+          id: "D2_03", day: "day2", num: "BQ 4", mins: "35 min",
+          title: "Optimized Monthly Sales (End of Month • Township • Product • Qty • Sales)",
+          desc: "EOMONTH ဖြင့် 20,000 → 3,733 rows (81.3% ပိုမြန်) လစဉ် Sales",
+          tags: ["81.3% Faster Load", "EOMONTH"]
+        },
+        {
+          id: "D2_04", day: "day2", num: "BQ 5", mins: "35 min",
+          title: "Optimized Monthly Expenses & Final Monthly Executive Dashboard",
+          desc: "Expense + dim_region ကို Power BI Model ချိတ်၍ Final Report ထုတ်ခြင်း",
+          tags: ["📈 Line + Multi-Visual", "Star Schema"]
+        }
+      ];
+
+      const STORAGE_MY_VOTES = "tis_ws_agenda_my_votes_v1";
+      const STORAGE_VOTER_ID = "tis_ws_agenda_voter_id_v1";
+      const STORAGE_VOTER_NAME = "tis_ws_agenda_voter_name_v1";
+      const STORAGE_LOCAL_AGG = "tis_ws_agenda_local_agg_v1";
+
+      function safeGet(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v ? JSON.parse(v) : fallback;
+        } catch (e) { return fallback; }
+      }
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      let voterId = safeGet(STORAGE_VOTER_ID, "");
+      if (!voterId) {
+        voterId = "v_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+        safeSet(STORAGE_VOTER_ID, voterId);
+      }
+
+      let myVotes = safeGet(STORAGE_MY_VOTES, {});
+      let serverStats = safeGet(STORAGE_LOCAL_AGG, { total_voters: 0, counts: {} });
+      let currentIndex = 0; // 0..13, or 14 when completed
+      let viewingResults = false;
+      let isSubmitting = false;
+
+      function ensureCounts(agg) {
+        const counts = (agg && agg.counts) || {};
+        TOPICS.forEach((t) => {
+          if (!counts[t.id]) counts[t.id] = { must: 0, interested: 0, good: 0 };
+        });
+        return { total_voters: Number((agg && agg.total_voters) || 0), counts };
+      }
+      serverStats = ensureCounts(serverStats);
+
+      // Jump to first unrated card on load (or completion state if all 14 rated)
+      const firstUnrated = TOPICS.findIndex((t) => !myVotes[t.id]);
+      currentIndex = firstUnrated === -1 ? TOPICS.length : firstUnrated;
+
+      // Theme Toggle (Matte Dark Grey Cards vs Clean Light Mode)
+      const themeBtn = document.getElementById("themeToggleBtn");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+      function applyTheme(mode) {
+        document.documentElement.classList.toggle("dark", mode === "dark");
+        themeIcon.textContent = mode === "dark" ? "☀️" : "🌙";
+        themeLabel.textContent = mode === "dark" ? "Light" : "Dark";
+        safeSet("tis_ws_theme_v2", mode);
+      }
+      applyTheme(safeGet("tis_ws_theme_v2", "dark"));
+      themeBtn.addEventListener("click", () => {
+        const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      document.getElementById("syncBadgeText").textContent = API_URL ? "Live Sheet" : "Preview Mode";
+
+      // Toast
+      let toastTimer = null;
+      function showToast(msg, type) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-xs px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border transition-all duration-200 " + (
+          type === "error"
+            ? "bg-rose-600 text-white border-rose-400"
+            : type === "info"
+              ? "bg-gray-800 text-white border-gray-600"
+              : "bg-emerald-600 text-white border-emerald-400"
+        );
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add("opacity-0", "pointer-events-none");
+        }, 2800);
+      }
+
+      // Restore voter name
+      const voterNameInput = document.getElementById("voterNameInput");
+      voterNameInput.value = safeGet(STORAGE_VOTER_NAME, "");
+      voterNameInput.addEventListener("input", () => {
+        safeSet(STORAGE_VOTER_NAME, voterNameInput.value.trim());
+      });
+
+      // Top Dashboard Update (combines live server stats + user's current selections preview)
+      function renderTopDashboard() {
+        const ratedCount = TOPICS.filter((t) => Boolean(myVotes[t.id])).length;
+        document.getElementById("statMyRated").textContent = `${ratedCount}/${TOPICS.length}`;
+        document.getElementById("statTotalVoters").textContent = String(serverStats.total_voters || 0);
+        document.getElementById("overallProgressBar").style.width = `${Math.round((ratedCount / TOPICS.length) * 100)}%`;
+
+        let totalMust = 0, totalInt = 0, totalGood = 0;
+        let topTopic = null;
+        let topMust = 0;
+
+        TOPICS.forEach((t) => {
+          const c = (serverStats.counts && serverStats.counts[t.id]) || { must: 0, interested: 0, good: 0 };
+          totalMust += c.must;
+          totalInt += c.interested;
+          totalGood += c.good;
+          if (c.must > topMust) {
+            topMust = c.must;
+            topTopic = t;
+          }
+        });
+
+        // If no server votes yet, reflect user's live picks in the 3 mini counters
+        if (totalMust + totalInt + totalGood === 0 && ratedCount > 0) {
+          Object.values(myVotes).forEach((ch) => {
+            if (ch === "must") totalMust++;
+            else if (ch === "interested") totalInt++;
+            else if (ch === "good") totalGood++;
+          });
+        }
+
+        document.getElementById("dashMustCount").textContent = String(totalMust);
+        document.getElementById("dashIntCount").textContent = String(totalInt);
+        document.getElementById("dashGoodCount").textContent = String(totalGood);
+
+
+      }
+
+      // Render Single Stacked Card
+      function renderCardStage() {
+        const deckSection = document.getElementById("deckSection");
+        const resultsSection = document.getElementById("resultsSection");
+        deckSection.classList.toggle("hidden", viewingResults);
+        resultsSection.classList.toggle("hidden", !viewingResults);
+
+        renderTopDashboard();
+
+        if (viewingResults) {
+          renderResultsList();
+          return;
+        }
+
+        const isFinished = currentIndex >= TOPICS.length;
+        const activeCard = document.getElementById("activeCard");
+        const stackLayer1 = document.getElementById("stackLayer1");
+        const stackLayer2 = document.getElementById("stackLayer2");
+        const voteButtonsWrap = document.getElementById("voteButtonsWrap");
+        const finishActionsWrap = document.getElementById("finishActionsWrap");
+
+        document.getElementById("prevCardBtn").disabled = currentIndex === 0;
+        document.getElementById("nextCardBtn").disabled = currentIndex >= TOPICS.length - 1;
+
+        if (isFinished) {
+          document.getElementById("cardDayBadge").textContent = "Completed";
+          document.getElementById("cardIndexText").textContent = "14 / 14 Done";
+          activeCard.parentElement.classList.add("hidden");
+          voteButtonsWrap.classList.add("hidden");
+          finishActionsWrap.classList.remove("hidden");
+          return;
+        }
+
+        activeCard.parentElement.classList.remove("hidden");
+        voteButtonsWrap.classList.remove("hidden");
+        finishActionsWrap.classList.add("hidden");
+
+        const topic = TOPICS[currentIndex];
+        const remaining = TOPICS.length - 1 - currentIndex;
+        stackLayer1.style.opacity = remaining >= 1 ? "0.75" : "0";
+        stackLayer2.style.opacity = remaining >= 2 ? "0.42" : "0";
+
+        document.getElementById("cardDayBadge").textContent =
+          topic.day === "day1" ? "Day 1 • Setup & Warehouse" : "Day 2 • Business Questions";
+        document.getElementById("cardIndexText").textContent = `Card ${currentIndex + 1} of ${TOPICS.length}`;
+
+        const tagsHtml = topic.tags.map((tag) =>
+          `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium subtle-surface text-gray-600 dark:text-[#9ea7b5]">${tag}</span>`
+        ).join("");
+
+        const selected = myVotes[topic.id] || "";
+        const selectedLabel = selected === "must"
+          ? "🔥 အလေ့လာချင်ဆုံး"
+          : selected === "interested"
+            ? "👍 စိတ်ဝင်စားတယ်"
+            : selected === "good"
+              ? "👀 သိထားချင်ရုံ"
+              : "";
+
+        // Trigger subtle card enter animation
+        activeCard.classList.remove("card-enter");
+        void activeCard.offsetWidth;
+        activeCard.classList.add("card-enter");
+
+        activeCard.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold subtle-surface text-gray-800 dark:text-[#d6dce6]">
+                ${topic.num}
+              </span>
+              <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                ⏱ ${topic.mins}
+              </span>
+            </div>
+
+            <div class="space-y-2.5">
+              <h1 class="text-lg sm:text-xl font-bold leading-relaxed text-gray-900 dark:text-[#d6dce6]">
+                ${topic.title}
+              </h1>
+              <p class="text-xs sm:text-sm text-gray-600 dark:text-[#9ea7b5] leading-relaxed">
+                ${topic.desc}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100 dark:border-[#2c323e]">
+            <div class="flex flex-wrap items-center gap-1.5">${tagsHtml}</div>
+            ${selectedLabel
+              ? `<span class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">✓ ${selectedLabel}</span>`
+              : `<span class="text-[11px] text-gray-400 dark:text-gray-500">Not rated yet</span>`}
+          </div>
+        `;
+
+        // Sync active state of the 3 bottom vote buttons
+        document.querySelectorAll(".vote-pill").forEach((btn) => {
+          btn.setAttribute("data-active", String(btn.getAttribute("data-choice") === selected));
+        });
+      }
+
+      // Render Full Live Results List
+      function renderResultsList() {
+        const filterVal = document.getElementById("resultsFilter").value;
+        const filtered = TOPICS.filter((t) => filterVal === "all" || t.day === filterVal);
+        const ranked = filtered.map((t) => {
+          const c = (serverStats.counts && serverStats.counts[t.id]) || { must: 0, interested: 0, good: 0 };
+          const total = c.must + c.interested + c.good;
+          const score = c.must * 3 + c.interested * 2 + c.good;
+          return { topic: t, c, total, score };
+        }).sort((a, b) => (b.c.must - a.c.must) || (b.score - a.score));
+
+        const container = document.getElementById("resultsList");
+        if (serverStats.total_voters === 0) {
+          container.innerHTML = `
+            <div class="card-surface rounded-2xl p-7 text-center space-y-2">
+              <p class="text-2xl">🗳️</p>
+              <p class="text-sm font-bold">Live Vote မှတ်တမ်း မရှိသေးပါ</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">ကတ် ၁၄ ခုလုံး ရွေးပြီး Submit နှိပ်လိုက်တာနဲ့ ရလဒ်များ ပေါ်လာပါမယ်။</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = ranked.map((item, idx) => {
+          const { topic, c, total } = item;
+          const pctMust = total ? Math.round((c.must / total) * 100) : 0;
+          const pctInt = total ? Math.round((c.interested / total) * 100) : 0;
+          const pctGood = total ? Math.max(0, 100 - pctMust - pctInt) : 0;
+          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+          return `
+            <div class="card-surface rounded-xl p-4 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2 min-w-0">
+                  <span class="text-xs font-extrabold shrink-0 w-6 pt-0.5">${medal}</span>
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-semibold text-gray-500 dark:text-gray-400">${topic.day === 'day1' ? 'Day 1' : 'Day 2'} • ${topic.num}</span>
+                    <p class="text-xs sm:text-sm font-bold leading-snug">${topic.title}</p>
+                  </div>
+                </div>
+                <span class="shrink-0 text-xs font-extrabold text-orange-500 dark:text-orange-400">🔥 ${c.must}</span>
+              </div>
+
+              <div class="h-2 w-full rounded-full overflow-hidden bg-gray-200 dark:bg-[#2b303b] flex">
+                <div class="bar-fill bg-orange-500" style="width:${pctMust}%"></div>
+                <div class="bar-fill bg-blue-500" style="width:${pctInt}%"></div>
+                <div class="bar-fill bg-emerald-500" style="width:${pctGood}%"></div>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
+                <span>🔥 ${c.must} • 👍 ${c.interested} • 👀 ${c.good}</span>
+                <span class="font-semibold">${total} votes</span>
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      // Vote Button Click -> Save & Auto-Advance to Next Card
+      document.querySelectorAll(".vote-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (currentIndex >= TOPICS.length) return;
+          const topic = TOPICS[currentIndex];
+          const choice = btn.getAttribute("data-choice");
+          myVotes[topic.id] = choice;
+          safeSet(STORAGE_MY_VOTES, myVotes);
+
+          // Advance smoothly to next card (or Completion card after #14)
+          if (currentIndex < TOPICS.length - 1) {
+            currentIndex += 1;
+          } else {
+            currentIndex = TOPICS.length;
+          }
+          renderCardStage();
+        });
+      });
+
+      // Prev / Next Navigation
+      document.getElementById("prevCardBtn").addEventListener("click", () => {
+        if (currentIndex > 0) {
+          currentIndex -= 1;
+          renderCardStage();
+        }
+      });
+      document.getElementById("nextCardBtn").addEventListener("click", () => {
+        if (currentIndex < TOPICS.length - 1) {
+          currentIndex += 1;
+          renderCardStage();
+        }
+      });
+
+      // Keyboard Shortcuts (1, 2, 3 & ArrowLeft / ArrowRight)
+      document.addEventListener("keydown", (e) => {
+        if (viewingResults || document.activeElement === voterNameInput) return;
+        if (e.key === "ArrowLeft" && currentIndex > 0) {
+          currentIndex -= 1;
+          renderCardStage();
+        } else if (e.key === "ArrowRight" && currentIndex < TOPICS.length - 1) {
+          currentIndex += 1;
+          renderCardStage();
+        } else if (currentIndex < TOPICS.length && (e.key === "1" || e.key === "2" || e.key === "3")) {
+          const map = { "1": "must", "2": "interested", "3": "good" };
+          myVotes[TOPICS[currentIndex].id] = map[e.key];
+          safeSet(STORAGE_MY_VOTES, myVotes);
+          currentIndex = currentIndex < TOPICS.length - 1 ? currentIndex + 1 : TOPICS.length;
+          renderCardStage();
+        }
+      });
+
+      // Review Cards / Back to Cards
+      document.getElementById("reviewCardsBtn").addEventListener("click", () => {
+        currentIndex = 0;
+        viewingResults = false;
+        renderCardStage();
+      });
+      document.getElementById("backToCardsBtn").addEventListener("click", () => {
+        viewingResults = false;
+        if (currentIndex >= TOPICS.length) currentIndex = 0;
+        renderCardStage();
+      });
+      document.getElementById("resultsFilter").addEventListener("change", renderResultsList);
+
+      // Reset
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        myVotes = {};
+        safeSet(STORAGE_MY_VOTES, myVotes);
+        currentIndex = 0;
+        viewingResults = false;
+        renderCardStage();
+        showToast("ရွေးချယ်ထားမှုများကို ရှင်းလင်းပြီးပါပြီ။", "info");
+      });
+
+      // Fetch Live Results from Apps Script
+      async function fetchLiveStats(silent) {
+        if (!API_URL) {
+          renderCardStage();
+          if (!silent) showToast("Preview Mode ဖြစ်ပါတယ် (Apps Script URL ချိတ်ပြီးပါက Live Update ဖြစ်ပါမယ်)", "info");
+          return;
+        }
+        try {
+          const res = await fetch(`${API_URL}?action=get_agenda_votes`, { cache: "no-store" });
+          const data = await res.json();
+          if (data && data.ok) {
+            serverStats = ensureCounts(data);
+            safeSet(STORAGE_LOCAL_AGG, serverStats);
+            renderCardStage();
+            if (!silent) showToast("Live ရလဒ်များ Update လုပ်ပြီးပါပြီ!", "success");
+          }
+        } catch (err) {
+          if (!silent) showToast("Server ချိတ်ဆက်မှု ခေတ္တမအောင်မြင်ပါ။", "error");
+        }
+      }
+      document.getElementById("refreshResultsBtn").addEventListener("click", () => fetchLiveStats(false));
+
+      // Submit & See Live Voting Result (Final Card Button)
+      document.getElementById("submitAndSeeBtn").addEventListener("click", async () => {
+        if (isSubmitting) return;
+        const btn = document.getElementById("submitAndSeeBtn");
+        isSubmitting = true;
+        btn.disabled = true;
+        btn.classList.add("opacity-70");
+
+        const payload = {
+          action: "submit_agenda_votes",
+          voter_id: voterId,
+          voter_name: voterNameInput.value.trim() || "Anonymous",
+          votes: myVotes
+        };
+
+        if (!API_URL) {
+          const prevSubmitted = safeGet("tis_ws_prev_submitted_v1", null);
+          if (prevSubmitted) {
+            Object.entries(prevSubmitted).forEach(([tid, ch]) => {
+              if (serverStats.counts[tid] && serverStats.counts[tid][ch] > 0) {
+                serverStats.counts[tid][ch] -= 1;
+              }
+            });
+          } else {
+            serverStats.total_voters = (serverStats.total_voters || 0) + 1;
+          }
+          Object.entries(myVotes).forEach(([tid, ch]) => {
+            if (serverStats.counts[tid]) serverStats.counts[tid][ch] = (serverStats.counts[tid][ch] || 0) + 1;
+          });
+          safeSet("tis_ws_prev_submitted_v1", myVotes);
+          safeSet(STORAGE_LOCAL_AGG, serverStats);
+          viewingResults = true;
+          renderCardStage();
+          showToast("✅ သင့် Vote များ သိမ်းဆည်းပြီး Live Result ပြသထားပါပြီ!", "success");
+        } else {
+          try {
+            const res = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data && data.ok) {
+              serverStats = ensureCounts(data);
+              safeSet(STORAGE_LOCAL_AGG, serverStats);
+              viewingResults = true;
+              renderCardStage();
+              showToast("✅ Google Sheet ထဲ သိမ်းဆည်းပြီး Live Result ပြသထားပါပြီ!", "success");
+            } else {
+              throw new Error((data && data.error) || "Submit failed");
+            }
+          } catch (err) {
+            showToast("ပေးပို့မှု မအောင်မြင်ပါ — ထပ်စမ်းကြည့်ပါ။", "error");
+          }
+        }
+
+        isSubmitting = false;
+        btn.disabled = false;
+        btn.classList.remove("opacity-70");
+      });
+
+      // Init
+      renderCardStage();
+      fetchLiveStats(true);
+    })();
+  </script>
+</body>
+</html>
