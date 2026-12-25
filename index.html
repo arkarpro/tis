@@ -400,6 +400,29 @@
 
   </header>
 
+  <!-- SLIM WORKSHOP AGENDA BANNER (Dismissible, No Expiry) -->
+  <div id="tisWorkshopBanner" class="border-b border-slate-800/80 bg-[#131C31]/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3">
+      <a href="workshop_agenda.html" class="flex items-center gap-2.5 min-w-0 group flex-1">
+        <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-400/30">
+          Free Live Workshop
+        </span>
+        <span class="text-xs sm:text-[13px] font-medium text-slate-200 group-hover:text-[#38BDF8] truncate transition">
+          Fabric, SQL &amp; Power BI (Dec 26–27) — Agenda ကြည့်ပြီး ကြိုတင် Vote ပေးထားပါ
+        </span>
+        <span class="shrink-0 text-xs font-bold text-[#38BDF8] group-hover:translate-x-0.5 transition">
+          Vote Now →
+        </span>
+      </a>
+      <button type="button" aria-label="Close announcement"
+              onclick="document.getElementById('tisWorkshopBanner').remove(); try{sessionStorage.setItem('tis_ws_banner_closed','1');}catch(e){}"
+              class="shrink-0 w-6 h-6 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center text-xs transition">
+        ✕
+      </button>
+    </div>
+  </div>
+  <script>try{if(sessionStorage.getItem('tis_ws_banner_closed')==='1'){var b=document.getElementById('tisWorkshopBanner');if(b)b.remove();}}catch(e){}</script>
+
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
     <!-- 3. DYNAMIC MODULE HEADER & CONTENT VIEW -->
