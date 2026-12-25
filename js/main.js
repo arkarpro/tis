@@ -1360,187 +1360,133 @@ function paintVideoHub(container) {
 
 
 // =========================================================================
-// 🔥 FLOATING & DRAGGABLE INTERACTIVE SQL WEB COURSE BADGE (course_sql only)
+// 🫧 GLOBAL FLOATING SQL SOAP BUBBLE (All Pages — Between Profile & Hot FAB)
 // =========================================================================
-function ensureSqlFloaterStyles() {
-  if (document.getElementById("tis-sql-floater-style")) return;
+function ensureSqlBubbleStyles() {
+  if (document.getElementById("tis-sql-bubble-style")) return;
   const st = document.createElement("style");
-  st.id = "tis-sql-floater-style";
+  st.id = "tis-sql-bubble-style";
   st.textContent = `
-    @keyframes tisSqlAirFloat {
-      0%   { transform: translate3d(0px, 0px, 0); }
-      25%  { transform: translate3d(-16px, -10px, 0); }
-      50%  { transform: translate3d(-4px, -18px, 0); }
-      75%  { transform: translate3d(12px, -8px, 0); }
-      100% { transform: translate3d(0px, 0px, 0); }
+    @keyframes tisSqlBubbleBob {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-22px); }
     }
-    @keyframes tisSqlBlinkGlow {
+    @keyframes tisSqlBubbleSheen {
       0%, 100% {
-        box-shadow: 0 8px 24px rgba(245, 158, 11, 0.28), 0 0 0 1px rgba(251, 191, 36, 0.55);
-        opacity: 1;
+        box-shadow:
+          0 8px 22px rgba(56, 189, 248, 0.30),
+          inset 0 2px 6px rgba(255, 255, 255, 0.72),
+          inset 0 -4px 10px rgba(99, 102, 241, 0.35);
       }
       50% {
-        box-shadow: 0 10px 30px rgba(244, 63, 94, 0.42), 0 0 0 2px rgba(251, 191, 36, 0.85);
-        opacity: 0.78;
+        box-shadow:
+          0 12px 28px rgba(14, 165, 233, 0.48),
+          inset 0 2px 8px rgba(255, 255, 255, 0.88),
+          inset 0 -4px 12px rgba(236, 72, 153, 0.35);
       }
     }
-    #tis-sql-web-floater {
+    #tis-sql-bubble-wrap {
       position: fixed;
-      z-index: 60;
-      display: inline-flex;
+      right: 18px;
+      top: 42%;
+      z-index: 55;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 7px;
-      padding: 9px 14px;
+      gap: 4px;
+      text-decoration: none;
+      animation: tisSqlBubbleBob 4.2s ease-in-out infinite;
+      cursor: pointer;
+    }
+    #tis-sql-bubble-wrap:hover {
+      animation-play-state: paused;
+    }
+    #tis-sql-bubble-orb {
+      position: relative;
+      width: 50px;
+      height: 50px;
       border-radius: 9999px;
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(69, 26, 3, 0.92));
-      border: 1px solid rgba(251, 191, 36, 0.65);
-      color: #FDE68A;
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      cursor: grab;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-      backdrop-filter: blur(10px);
-      transition: filter 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.92) 0%, rgba(186, 230, 253, 0.78) 28%, rgba(56, 189, 248, 0.72) 64%, rgba(99, 102, 241, 0.78) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: tisSqlBubbleSheen 2.8s ease-in-out infinite;
+      transition: transform 0.2s ease;
     }
-    #tis-sql-web-floater:hover {
-      filter: brightness(1.12);
-      color: #FFFFFF;
-    }
-    #tis-sql-web-floater.is-floating {
-      animation: tisSqlAirFloat 6.5s ease-in-out infinite, tisSqlBlinkGlow 2.2s ease-in-out infinite;
-    }
-    #tis-sql-web-floater.is-parked {
-      animation: tisSqlBlinkGlow 2.2s ease-in-out infinite;
-    }
-    #tis-sql-web-floater.is-dragging {
-      animation: none !important;
-      cursor: grabbing;
-      opacity: 0.95;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(251, 191, 36, 0.9);
-    }
-    #tis-sql-web-floater .tis-hot-pill {
-      padding: 2px 6px;
+    #tis-sql-bubble-orb::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 10px;
+      width: 12px;
+      height: 7px;
       border-radius: 9999px;
-      font-size: 9.5px;
-      font-weight: 700;
-      background: #F43F5E;
-      color: #FFFFFF;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.78);
+      transform: rotate(-28deg);
+      pointer-events: none;
     }
-    #tis-sql-web-floater .tis-drag-dots {
-      font-size: 11px;
-      opacity: 0.55;
-      margin-right: 1px;
+    #tis-sql-bubble-wrap:hover #tis-sql-bubble-orb {
+      transform: scale(1.08);
+    }
+    #tis-sql-bubble-text {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #0F172A;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
       line-height: 1;
+    }
+    #tis-sql-bubble-label {
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #E0F2FE;
+      font-size: 9.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      letter-spacing: 0.01em;
+    }
+    @media (max-width: 640px) {
+      #tis-sql-bubble-wrap {
+        right: 12px;
+        top: 38%;
+      }
+      #tis-sql-bubble-orb {
+        width: 46px;
+        height: 46px;
+      }
     }
   `;
   document.head.appendChild(st);
 }
 
-function syncFloatingSqlWebBadge(pageName) {
-  const existing = document.getElementById("tis-sql-web-floater");
-  if (pageName !== "course_sql") {
-    if (existing) existing.remove();
-    return;
-  }
+function syncFloatingSqlWebBadge() {
+  ensureSqlBubbleStyles();
+  if (document.getElementById("tis-sql-bubble-wrap")) return;
 
-  ensureSqlFloaterStyles();
-  if (existing) return;
-
-  const badge = document.createElement("div");
-  badge.id = "tis-sql-web-floater";
-  badge.setAttribute("role", "button");
-  badge.setAttribute("tabindex", "0");
-  badge.setAttribute("title", "ဖိဆွဲ၍ နေရာရွှေ့နိုင်သည် • နှိပ်၍ Interactive SQL Web Course ဖွင့်ပါ");
-  badge.innerHTML = `
-    <span class="tis-drag-dots" aria-hidden="true">⋮⋮</span>
-    <span>🔥</span>
-    <span>Interactive SQL Web Course</span>
-    <span class="tis-hot-pill">HOT</span>
+  const link = document.createElement("a");
+  link.id = "tis-sql-bubble-wrap";
+  link.href = "slides/sql_course.html";
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.setAttribute("aria-label", "Open TIS SQL Web Learning Zone");
+  link.setAttribute("title", "TIS SQL Web Learning Zone (Learn on Web)");
+  link.innerHTML = `
+    <span id="tis-sql-bubble-orb">
+      <span id="tis-sql-bubble-text">SQL</span>
+    </span>
+    <span id="tis-sql-bubble-label">Learn on Web</span>
   `;
+  document.body.appendChild(link);
+}
 
-  // Restore parked position if user already dragged it in this session; otherwise float freely
-  let savedPos = null;
-  try {
-    const raw = sessionStorage.getItem("tis_sql_floater_pos");
-    if (raw) savedPos = JSON.parse(raw);
-  } catch (_) {}
-
-  if (savedPos && typeof savedPos.left === "number" && typeof savedPos.top === "number") {
-    badge.style.left = Math.max(12, Math.min(window.innerWidth - 250, savedPos.left)) + "px";
-    badge.style.top = Math.max(72, Math.min(window.innerHeight - 54, savedPos.top)) + "px";
-    badge.classList.add("is-parked");
-  } else {
-    badge.style.right = "28px";
-    badge.style.bottom = "28px";
-    badge.classList.add("is-floating");
-  }
-
-  let isDown = false;
-  let moved = false;
-  let startX = 0, startY = 0;
-  let origLeft = 0, origTop = 0;
-
-  badge.addEventListener("pointerdown", (e) => {
-    isDown = true;
-    moved = false;
-    startX = e.clientX;
-    startY = e.clientY;
-    const rect = badge.getBoundingClientRect();
-    origLeft = rect.left;
-    origTop = rect.top;
-    badge.setPointerCapture(e.pointerId);
-  });
-
-  badge.addEventListener("pointermove", (e) => {
-    if (!isDown) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    if (!moved && Math.hypot(dx, dy) > 5) {
-      moved = true;
-      badge.classList.remove("is-floating", "is-parked");
-      badge.classList.add("is-dragging");
-      badge.style.right = "auto";
-      badge.style.bottom = "auto";
-    }
-    if (moved) {
-      const maxL = Math.max(12, window.innerWidth - badge.offsetWidth - 12);
-      const maxT = Math.max(72, window.innerHeight - badge.offsetHeight - 12);
-      const nextL = Math.max(12, Math.min(maxL, origLeft + dx));
-      const nextT = Math.max(72, Math.min(maxT, origTop + dy));
-      badge.style.left = nextL + "px";
-      badge.style.top = nextT + "px";
-    }
-  });
-
-  const finishPointer = (e) => {
-    if (!isDown) return;
-    isDown = false;
-    try { badge.releasePointerCapture(e.pointerId); } catch (_) {}
-    if (moved) {
-      badge.classList.remove("is-dragging");
-      badge.classList.add("is-parked");
-      const rect = badge.getBoundingClientRect();
-      try {
-        sessionStorage.setItem("tis_sql_floater_pos", JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) }));
-      } catch (_) {}
-    } else {
-      window.open("slides/sql_course.html", "_blank", "noopener");
-    }
-  };
-
-  badge.addEventListener("pointerup", finishPointer);
-  badge.addEventListener("pointercancel", finishPointer);
-  badge.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      window.open("slides/sql_course.html", "_blank", "noopener");
-    }
-  });
-
-  document.body.appendChild(badge);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => syncFloatingSqlWebBadge());
+} else {
+  syncFloatingSqlWebBadge();
 }

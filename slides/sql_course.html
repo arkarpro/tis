@@ -3,88 +3,596 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interactive SQL Course — Web | The Insights Solution (TIS)</title>
+  <title>TIS SQL Learning Zone — Profile, Practice & Learn SQL</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    html, body {
-      height: 100dvh;
-      margin: 0;
-      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
-      background: #0B1220;
-      color: #F8FAFC;
-      overflow: hidden;
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --border-col: #E2E8F0;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --accent-red: #EF4444;
+      --accent-red-hover: #DC2626;
+      --nav-active-bg: #FEF2F2;
+      --nav-active-text: #DC2626;
     }
+    body.dark {
+      --bg-page: #0B1120;
+      --bg-subtle: #0F172A;
+      --bg-card: #131C31;
+      --border-col: #1E293B;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --nav-active-bg: rgba(239, 68, 68, 0.14);
+      --nav-active-text: #FCA5A5;
+    }
+    body {
+      font-family: "Inter", "Noto Sans Myanmar", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      margin: 0;
+    }
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-col);
+    }
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-col);
+    }
+    .text-muted { color: var(--text-muted); }
+    .nav-tab {
+      color: var(--text-muted);
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-tab:hover { color: var(--text-main); background: rgba(148, 163, 184, 0.12); }
+    .nav-tab.is-active {
+      color: var(--text-main);
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.14);
+    }
+    .lesson-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-col);
+      border-radius: 14px;
+      padding: 20px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .lesson-card:hover {
+      transform: translateY(-2px);
+      border-color: #CBD5E1;
+      box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+    }
+    .toc-item-active {
+      background: var(--nav-active-bg);
+      color: var(--nav-active-text);
+      font-weight: 600;
+    }
+    .heatmap-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid var(--border-col);
+      transition: transform 0.12s ease;
+    }
+    .heatmap-cell:hover { transform: scale(1.06); }
+    .hm-0 { background: var(--bg-subtle); color: var(--text-muted); }
+    .hm-1 { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+    .hm-2 { background: #86EFAC; border-color: #4ADE80; color: #14532D; }
+    .hm-3 { background: #22C55E; border-color: #16A34A; color: #FFFFFF; }
+    body.dark .hm-1 { background: rgba(34, 197, 94, 0.20); border-color: rgba(74, 222, 128, 0.35); color: #86EFAC; }
+    body.dark .hm-2 { background: rgba(34, 197, 94, 0.45); border-color: rgba(74, 222, 128, 0.6); color: #DCFCE7; }
+    body.dark .hm-3 { background: #16A34A; border-color: #22C55E; color: #FFFFFF; }
   </style>
 </head>
-<body class="flex flex-col h-[100dvh]">
-  <!-- Top Bar -->
-  <header class="shrink-0 bg-[#0B1220]/95 backdrop-blur border-b border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <a href="https://arkarpro.github.io/tis/#course_sql" class="px-2.5 py-1.5 rounded-lg bg-[#131C31] border border-slate-700 hover:border-[#38BDF8] text-xs font-medium text-slate-200 transition shrink-0">
-        ← TIS
-      </a>
-      <div class="min-w-0">
-        <h1 class="text-xs sm:text-sm font-semibold text-white truncate">🗄️ Interactive SQL Course — Web</h1>
-        <p id="activeLessonLabel" class="text-[10.5px] text-slate-400 truncate">Loading course catalog...</p>
-      </div>
-    </div>
+<body class="min-h-screen flex flex-col">
 
-    <div class="flex items-center gap-2">
-      <button id="prevBtn" type="button" disabled class="px-2.5 py-1.5 rounded-lg bg-[#131C31] border border-slate-700 disabled:opacity-40 hover:border-[#38BDF8] text-xs font-medium text-slate-200 transition">
-        ◀ Prev
-      </button>
-      <button id="nextBtn" type="button" disabled class="px-2.5 py-1.5 rounded-lg bg-[#2F80ED] disabled:opacity-40 hover:bg-[#3B82F6] text-xs font-semibold text-white transition">
-        Next ▶
-      </button>
-      <button id="toggleSidebarBtn" type="button" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-[#131C31] border border-slate-700 text-xs font-medium text-[#38BDF8]">
-        ☰ Contents
-      </button>
+  <!-- TOP NAVIGATION BAR (DataLemur-Inspired Clean Header) -->
+  <header class="sticky top-0 z-40 surface-card border-x-0 border-t-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <!-- Left: Brand + Primary Nav -->
+      <div class="flex items-center gap-3 sm:gap-6 min-w-0">
+        <a href="../index.html#course_sql" title="Back to TIS Main Site"
+           class="flex items-center gap-2 shrink-0 group">
+          <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-amber-500 text-white font-extrabold text-xs flex items-center justify-center shadow-sm">TIS</span>
+          <span class="font-bold text-sm sm:text-base tracking-tight hidden sm:inline">TIS SQL Lab</span>
+        </a>
+        <nav class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm overflow-x-auto">
+          <button type="button" data-view="profile" class="nav-tab is-active whitespace-nowrap">Profile</button>
+          <button type="button" data-view="practice" class="nav-tab whitespace-nowrap">Practice Business Questions</button>
+          <button type="button" data-view="learn" class="nav-tab whitespace-nowrap">Learn SQL</button>
+        </nav>
+      </div>
+
+      <!-- Right: User + Share + Premium + Theme -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button id="navUserBtn" type="button"
+                class="hidden sm:inline-flex items-center gap-2 px-2 py-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span id="navAvatar" class="w-7 h-7 rounded-full bg-cyan-400 text-slate-900 font-bold text-xs flex items-center justify-center">?</span>
+          <span id="navUserName" class="text-xs font-medium max-w-[110px] truncate">Guest</span>
+        </button>
+
+        <button id="navShareBtn" type="button"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span>↗</span>
+          <span class="hidden sm:inline">Share</span>
+        </button>
+
+        <a href="../enroll.html?course=SQL_LAB" target="_blank" rel="noopener"
+           class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-sm transition">
+          Premium
+        </a>
+
+        <button id="themeToggleBtn" type="button" title="Light / Dark Mode"
+                class="w-8 h-8 rounded-lg surface-subtle flex items-center justify-center text-xs hover:opacity-80 transition">
+          🌙
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Main Layout -->
-  <div class="flex-1 flex min-h-0 relative">
-    <!-- Clean Table-of-Contents Sidebar -->
-    <aside id="sidebarPanel" class="hidden lg:flex flex-col w-68 sm:w-72 shrink-0 bg-[#0F172A] border-r border-slate-800 p-3 gap-3 overflow-y-auto z-20 absolute lg:static inset-y-0 left-0 shadow-2xl lg:shadow-none">
-      <!-- User Status -->
-      <div id="studentStatusBar" class="px-3 py-2 rounded-lg bg-[#131C31] border border-slate-800 text-[11px] text-slate-300 shrink-0 truncate">
-        🔐 Login ဝင်ရန် လိုအပ်ပါသည်
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 w-full">
+
+    <!-- GLOBAL LOGIN GATE (shown when user is not signed in with valid Google token) -->
+    <section id="viewLoginGate" class="hidden max-w-md mx-auto px-4 py-16">
+      <div class="surface-card rounded-2xl p-7 sm:p-8 text-center space-y-4 shadow-sm">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-500 flex items-center justify-center text-2xl">🔐</div>
+        <h1 class="text-lg font-bold">TIS SQL Learning Zone သို့ ဝင်ရောက်ပါ</h1>
+        <p class="text-xs sm:text-sm text-muted leading-relaxed">
+          သင့် Profile, Learning Progress, Practice Business Questions နှင့် Monthly Activity များကို စနစ်တကျ မှတ်တမ်းတင်ထားနိုင်ရန် Google Account ဖြင့် အရင် Login ဝင်ပေးပါ။
+        </p>
+        <div id="gateGoogleBtn" class="flex justify-center pt-2"></div>
+        <p id="gateStatusMsg" class="text-xs text-muted"></p>
       </div>
+    </section>
 
-      <!-- Full Grouped Table of Contents (Level 1, Level 2, Level 3) -->
-      <nav id="tocList" class="flex-1 space-y-4 overflow-y-auto pr-0.5">
-        <p class="text-xs text-slate-400 p-3 text-center">Loading...</p>
-      </nav>
+    <!-- LOADING OVERLAY -->
+    <section id="viewLoading" class="max-w-md mx-auto px-4 py-20 text-center space-y-3">
+      <div class="w-8 h-8 mx-auto border-2 border-slate-300 border-t-rose-500 rounded-full animate-spin"></div>
+      <p class="text-xs text-muted">TIS SQL Learning Zone ကို ဖွင့်နေပါသည်...</p>
+    </section>
 
-      <!-- Bottom Enroll Action -->
-      <div class="pt-2 border-t border-slate-800 space-y-2 shrink-0">
-        <div id="sidebarGoogleBtn" class="flex justify-center"></div>
-        <a href="../enroll.html?course=SQL_LAB" class="block text-center w-full py-2 rounded-lg bg-[#2F80ED] hover:bg-[#3B82F6] text-white text-xs font-semibold transition">
-          📝 သင်တန်း အပ်နှံရန် ➔
-        </a>
-      </div>
-    </aside>
+    <!-- ================================================================= -->
+    <!-- VIEW 1: PROFILE PAGE (Default Landing View)                       -->
+    <!-- ================================================================= -->
+    <section id="viewProfile" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <!-- Top Row: Your Profile + Progress Summary -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+        <!-- Your Profile Card -->
+        <div class="md:col-span-5 surface-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Your Profile</h2>
+            <button id="editProfileBtn" type="button" class="text-xs text-muted hover:text-rose-500 transition inline-flex items-center gap-1">
+              <span>✎</span><span>Edit profile</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-4 py-2">
+            <div id="profileAvatar" class="w-16 h-16 rounded-full bg-cyan-400 text-slate-900 font-bold text-xl flex items-center justify-center shrink-0">
+              AL
+            </div>
+            <div class="min-w-0">
+              <div id="profileNameText" class="text-base font-bold truncate">Learner</div>
+              <div id="profileEmailText" class="text-xs text-muted truncate">user@gmail.com</div>
+              <div id="profileBadgeRow" class="mt-1.5 flex flex-wrap gap-1"></div>
+            </div>
+          </div>
+          <!-- Inline Edit Form (hidden by default) -->
+          <div id="editProfileForm" class="hidden pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
+            <input id="editProfileInput" type="text" maxlength="60" placeholder="သင့်အမည် ထည့်ပါ..."
+                   class="w-full px-3 py-1.5 rounded-lg text-xs surface-subtle focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            <div class="flex justify-end gap-2">
+              <button id="cancelEditProfileBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs text-muted hover:opacity-80">Cancel</button>
+              <button id="saveEditProfileBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-500 text-white hover:bg-rose-600">Save</button>
+            </div>
+          </div>
+        </div>
 
-    <!-- Slide Stage -->
-    <main class="flex-1 relative bg-[#0B1220] min-w-0 flex flex-col">
-      <div id="stageOverlay" class="flex-1 flex items-center justify-center p-5 overflow-y-auto">
-        <div class="text-center space-y-3">
-          <div class="w-8 h-8 mx-auto border-2 border-slate-700 border-t-[#38BDF8] rounded-full animate-spin"></div>
-          <p class="text-xs text-slate-400">Loading Interactive SQL Course...</p>
+        <!-- Problems & Lessons Solved Card -->
+        <div class="md:col-span-7 surface-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Your Progress</h2>
+            <span id="profileTotalStar" class="inline-flex items-center gap-1 text-base font-bold">
+              <span>☆</span><span id="profileSolvedTotal">0</span>
+            </span>
+          </div>
+
+          <!-- Learning Progress Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">Learn SQL Progress</span>
+              <span id="learnProgressText" class="text-muted font-medium">0 / 0 Lessons (0%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div id="learnProgressBar" class="h-full rounded-full bg-sky-500 transition-all duration-500" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- Practice Progress Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">Practice Business Questions</span>
+              <span id="practiceProgressText" class="text-muted font-medium">0 / 0 Solved (0%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div id="practiceProgressBar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- Easy / Medium / Hard Breakdown -->
+          <div class="grid grid-cols-3 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
+            <div>
+              <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Easy</div>
+              <div id="profEasyCount" class="text-sm font-bold mt-0.5">0 / 0</div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-amber-600 dark:text-amber-400">Medium</div>
+              <div id="profMedCount" class="text-sm font-bold mt-0.5">0 / 0</div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-rose-600 dark:text-rose-400">Hard</div>
+              <div id="profHardCount" class="text-sm font-bold mt-0.5">0 / 0</div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <iframe
-        id="slideFrame"
-        title="SQL Interactive Lesson"
-        class="hidden w-full h-full border-0"
-        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
-      ></iframe>
-    </main>
+      <!-- Monthly Activity Heatmap Card -->
+      <div class="surface-card rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="heatmapHeading" class="text-sm font-bold">0 activities completed this month</h2>
+          <div class="flex items-center gap-2 text-[11px] text-muted">
+            <span id="heatmapMonthBadge" class="font-semibold"></span>
+            <span>• Less</span>
+            <span class="w-3 h-3 rounded hm-0 inline-block"></span>
+            <span class="w-3 h-3 rounded hm-1 inline-block"></span>
+            <span class="w-3 h-3 rounded hm-2 inline-block"></span>
+            <span class="w-3 h-3 rounded hm-3 inline-block"></span>
+            <span>More</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium text-muted">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div id="monthHeatmapGrid" class="grid grid-cols-7 gap-1.5 max-w-xl"></div>
+      </div>
+
+      <!-- Detailed Learning & Solved History Card -->
+      <div class="surface-card rounded-2xl p-6 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold">📋 Learning &amp; Solved History (အသေးစိတ် မှတ်တမ်း)</h2>
+          <span id="historyCountBadge" class="text-[11px] text-muted font-medium">0 records</span>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 text-[11px] text-muted uppercase">
+                <th class="py-2.5 px-3 font-semibold">Lesson / Question</th>
+                <th class="py-2.5 px-3 font-semibold">Type</th>
+                <th class="py-2.5 px-3 font-semibold">Progress</th>
+                <th class="py-2.5 px-3 font-semibold">XP</th>
+                <th class="py-2.5 px-3 font-semibold">Status</th>
+                <th class="py-2.5 px-3 font-semibold hidden sm:table-cell">Updated</th>
+              </tr>
+            </thead>
+            <tbody id="profileHistoryBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Share & Refer Friends to Unlock Business Questions Card -->
+      <div class="surface-card rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold">Share & Refer Friends to Unlock Business Questions 🎁</h2>
+            <p class="text-xs sm:text-sm text-muted mt-1">
+              သင့် SQL Progress ကို LinkedIn / Facebook မှာ Share လုပ်ခြင်း (သို့) သူငယ်ချင်းထံ Link ပေးပို့ခြင်းဖြင့် Locked Business Question များကို အခမဲ့ Unlock လုပ်နိုင်ပါသည်။
+            </p>
+          </div>
+          <span id="shareUnlockCounter" class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
+            Bonus Unlocks: 0 / 5
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input id="referralLinkInput" type="text" readonly
+                 class="flex-1 min-w-[220px] px-3.5 py-2 rounded-lg text-xs surface-subtle font-mono" />
+          <button id="copyReferralBtn" type="button"
+                  class="px-4 py-2 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold transition">
+            Copy Link
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button type="button" data-share="linkedin"
+                  class="px-3.5 py-2 rounded-lg bg-[#0A66C2] hover:opacity-90 text-white text-xs font-semibold transition">
+            in Share on LinkedIn (+1 Unlock)
+          </button>
+          <button type="button" data-share="facebook"
+                  class="px-3.5 py-2 rounded-lg bg-[#1877F2] hover:opacity-90 text-white text-xs font-semibold transition">
+            f Share on Facebook (+1 Unlock)
+          </button>
+          <button id="openShareCardBtn" type="button"
+                  class="px-3.5 py-2 rounded-lg surface-subtle hover:opacity-85 text-xs font-semibold transition">
+            🖼️ Download Shareable Progress Card
+          </button>
+        </div>
+        <p id="shareUnlockMsg" class="text-xs font-medium text-emerald-600 dark:text-emerald-400 hidden"></p>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 2: PRACTICE BUSINESS QUESTIONS                               -->
+    <!-- ================================================================= -->
+    <section id="viewPractice" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left 8 cols: Search, Filters & Table -->
+        <div class="lg:col-span-8 space-y-5">
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">SQL Business Practice Questions</h1>
+            <p class="text-xs sm:text-sm text-muted mt-1">
+              လုပ်ငန်းခွင်သုံး တကယ့် SQL Business ပုစ္ဆာများကို လက်တွေ့ Query ရေးပြီး ဖြေရှင်းလေ့ကျင့်ပါ။
+            </p>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input id="pqSearchInput" type="search" placeholder="Search questions or industry..."
+                   class="flex-1 min-w-[200px] px-3.5 py-2 rounded-lg text-xs sm:text-sm surface-subtle focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            <select id="pqIndustryFilter" class="px-3 py-2 rounded-lg text-xs surface-subtle">
+              <option value="">Industry: All</option>
+            </select>
+            <select id="pqDiffFilter" class="px-3 py-2 rounded-lg text-xs surface-subtle">
+              <option value="">Difficulty: All</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+            <select id="pqStatusFilter" class="px-3 py-2 rounded-lg text-xs surface-subtle">
+              <option value="">Status: All</option>
+              <option value="solved">Solved ✓</option>
+              <option value="unsolved">Unsolved</option>
+            </select>
+            <button id="pqClearFiltersBtn" type="button"
+                    class="px-3 py-2 rounded-lg text-xs font-medium text-muted hover:text-rose-500 transition">
+              Clear filters
+            </button>
+          </div>
+
+          <!-- Active Tag Pill Indicator -->
+          <div id="pqActiveTagWrap" class="hidden items-center gap-2 text-xs">
+            <span class="text-muted">Filtered by tag:</span>
+            <span id="pqActiveTagName" class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300 font-semibold"></span>
+            <button id="pqClearTagBtn" type="button" class="text-muted hover:text-rose-500">✕</button>
+          </div>
+
+          <!-- Questions Table -->
+          <div class="surface-card rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-muted bg-slate-50/70 dark:bg-slate-900/40">
+                    <th class="py-3 px-4 font-semibold">Industry</th>
+                    <th class="py-3 px-4 font-semibold">Title</th>
+                    <th class="py-3 px-4 font-semibold hidden sm:table-cell">Category</th>
+                    <th class="py-3 px-4 font-semibold">Difficulty</th>
+                    <th class="py-3 px-4 font-semibold text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="pqTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 4 cols: Your Progress Donut + Share CTA + Tags -->
+        <aside class="lg:col-span-4 space-y-6">
+          <div class="surface-card rounded-2xl p-6 space-y-4">
+            <h2 class="text-base font-bold">Your Progress</h2>
+            <div class="flex items-center justify-center gap-5">
+              <!-- SVG Multi-Ring Progress Donut -->
+              <div class="relative w-32 h-32 shrink-0">
+                <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" class="text-slate-100 dark:text-slate-800" stroke-width="8" />
+                  <circle id="ringEasy" cx="60" cy="60" r="50" fill="none" stroke="#10B981" stroke-width="8" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+                  <circle cx="60" cy="60" r="39" fill="none" stroke="currentColor" class="text-slate-100 dark:text-slate-800" stroke-width="8" />
+                  <circle id="ringMed" cx="60" cy="60" r="39" fill="none" stroke="#F59E0B" stroke-width="8" stroke-linecap="round" stroke-dasharray="245.04" stroke-dashoffset="245.04" />
+                  <circle cx="60" cy="60" r="28" fill="none" stroke="currentColor" class="text-slate-100 dark:text-slate-800" stroke-width="8" />
+                  <circle id="ringHard" cx="60" cy="60" r="28" fill="none" stroke="#EF4444" stroke-width="8" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93" />
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span id="donutPctText" class="text-lg font-extrabold">0%</span>
+                </div>
+              </div>
+
+              <div class="space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-4">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Easy</span>
+                  <span id="donutEasyText" class="font-semibold">0/0</span>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Medium</span>
+                  <span id="donutMedText" class="font-semibold">0/0</span>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Hard</span>
+                  <span id="donutHardText" class="font-semibold">0/0</span>
+                </div>
+              </div>
+            </div>
+
+            <button id="pqJumpShareBtn" type="button"
+                    class="w-full py-2 rounded-lg surface-subtle hover:opacity-85 text-xs font-semibold transition">
+              🎁 Share & Refer Friends to Unlock Rewards
+            </button>
+          </div>
+
+          <div class="surface-card rounded-2xl p-6 space-y-3">
+            <h3 class="text-sm font-bold">Tags</h3>
+            <div id="pqTagsCloud" class="flex flex-wrap gap-2"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 3: LEARN SQL OVERVIEW (Card Grid: Basic / Inter / Advanced)  -->
+    <!-- ================================================================= -->
+    <section id="viewLearn" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+      <!-- Hero Banner -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center max-w-4xl mx-auto">
+        <div class="md:col-span-7 space-y-4">
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            SQL Tutorial for Business &amp; Data Analysts
+          </h1>
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            Basic SQL မှ Advanced SQL အထိ လက်တွေ့ Query ရေးပြီး အဆင့်ဆင့် လေ့လာနိုင်ပါသည်။ Coding အတွေ့အကြုံ မရှိသေးသူများလည်း စတင်နိုင်ပါသည်။
+          </p>
+          <div class="pt-1">
+            <button id="learnGetStartedBtn" type="button"
+                    class="px-5 py-2.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold shadow-sm transition">
+              Get Started
+            </button>
+          </div>
+        </div>
+        <div class="md:col-span-5 flex justify-center">
+          <div class="w-full max-w-[280px] rounded-2xl p-6 bg-gradient-to-br from-rose-50 via-amber-50 to-sky-50 dark:from-slate-800 dark:via-slate-800 dark:to-slate-900 border border-slate-200 dark:border-slate-700 space-y-3">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            </div>
+            <div class="rounded-lg bg-white dark:bg-slate-950 p-3 font-mono text-[11px] leading-relaxed border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
+              <span class="text-rose-500 font-semibold">SELECT</span> branch, SUM(sales)<br />
+              <span class="text-rose-500 font-semibold">FROM</span> retail_orders<br />
+              <span class="text-rose-500 font-semibold">GROUP BY</span> branch<br />
+              <span class="text-rose-500 font-semibold">ORDER BY</span> 2 DESC;
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-muted">
+              <span>Live SQLite Engine</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Interactive</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Level Sections Container -->
+      <div id="learnSectionsContainer" class="space-y-12"></div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 4: INTERACTIVE SLIDE READER (Learn SQL or Practice Question) -->
+    <!-- ================================================================= -->
+    <section id="viewReader" class="hidden w-full flex-1">
+      <div class="flex min-h-[calc(100vh-56px)]">
+        <!-- Clean Left TOC Sidebar (DataLemur Tutorial Reader Style) -->
+        <aside id="readerSidebar" class="hidden md:flex flex-col w-64 shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-4 overflow-y-auto space-y-4">
+          <button id="readerBackBtn" type="button"
+                  class="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-rose-500 transition">
+            <span>←</span><span id="readerBackLabel">Back to SQL Tutorial</span>
+          </button>
+          <div id="readerTocList" class="space-y-4"></div>
+        </aside>
+
+        <!-- Right Stage -->
+        <div class="flex-1 flex flex-col min-w-0 bg-slate-50 dark:bg-[#0B1120]">
+          <!-- Reader Sub-header -->
+          <div class="surface-card border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <button id="readerMobileBackBtn" type="button"
+                      class="md:hidden px-2.5 py-1 rounded-lg surface-subtle text-xs font-semibold">
+                ← Back
+              </button>
+              <span id="readerBreadcrumb" class="text-xs font-semibold truncate">Lesson</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="readerPrevBtn" type="button" disabled
+                      class="px-2.5 py-1 rounded-lg surface-subtle text-xs font-medium disabled:opacity-40">
+                ◀ Prev
+              </button>
+              <button id="readerNextBtn" type="button" disabled
+                      class="px-3 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold disabled:opacity-40">
+                Next ▶
+              </button>
+            </div>
+          </div>
+
+          <!-- Reader Overlay (Loading / Locked) -->
+          <div id="readerOverlay" class="hidden flex-1 flex items-center justify-center p-6"></div>
+
+          <!-- Slide Iframe -->
+          <iframe id="slideFrame" title="TIS Interactive SQL Lesson"
+                  class="hidden flex-1 w-full min-h-[calc(100vh-110px)] border-0"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SHAREABLE PROGRESS MODAL -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Share Your SQL Progress 🚀</h3>
+        <button id="closeShareModalBtn" type="button" class="text-muted hover:text-rose-500 text-sm">✕</button>
+      </div>
+      <canvas id="shareCardCanvas" width="800" height="420" class="w-full rounded-xl border border-slate-200 dark:border-slate-700"></canvas>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="downloadCardPngBtn" type="button"
+                class="py-2 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold">
+          ⬇ Download PNG Card
+        </button>
+        <button id="copyShareTextBtn" type="button"
+                class="py-2 rounded-lg surface-subtle text-xs font-semibold">
+          📋 Copy Post Caption
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" data-share="linkedin"
+                class="py-2 rounded-lg bg-[#0A66C2] text-white text-xs font-semibold">
+          in Share on LinkedIn
+        </button>
+        <button type="button" data-share="facebook"
+                class="py-2 rounded-lg bg-[#1877F2] text-white text-xs font-semibold">
+          f Share on Facebook
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END-OF-LESSON FEEDBACK MODAL -->
+  <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">🎉 သင်ခန်းစာ ပြီးဆုံးပါပြီ — Feedback ပေးခဲ့ပါဦး</h3>
+        <button id="closeFbBtn" type="button" class="text-muted hover:text-rose-500 text-xs">✕</button>
+      </div>
+      <p id="fbLessonLabel" class="text-xs text-muted"></p>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-fb="Helpful" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium">👍 Helpful</button>
+        <button type="button" data-fb="Not Sure" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium">🤔 Not Sure</button>
+        <button type="button" data-fb="Ask" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium">💬 Ask</button>
+      </div>
+      <textarea id="fbNoteInput" rows="2" placeholder="မေးချင်တာ (သို့) အကြံပြုချက်ရှိရင် ရေးခဲ့နိုင်ပါတယ် (Optional)..."
+                class="w-full rounded-lg surface-subtle px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="skipFbBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs text-muted">Skip</button>
+        <button id="submitFbBtn" type="button" class="px-4 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold">Submit</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -92,26 +600,42 @@
       const USERS_DB_URL = "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
       const GOOGLE_CLIENT_ID = "710420508887-aekrb2bugfeeaa3hnhv71o5etts76gnn.apps.googleusercontent.com";
 
-      const LEVEL_GROUPS = [
-        { code: "SQL_L1_WEB", label: "LEVEL 1 — Foundations" },
-        { code: "SQL_L2_WEB", label: "LEVEL 2 — Aggregation & Joins" },
-        { code: "SQL_L3_WEB", label: "LEVEL 3 — CTEs & Window Functions" }
+      const LEARN_GROUPS = [
+        { code: "SQL_L1_WEB", title: "Basic SQL", short: "Basic SQL" },
+        { code: "SQL_L2_WEB", title: "Intermediate SQL", short: "Intermediate SQL" },
+        { code: "SQL_L3_WEB", title: "Advanced SQL", short: "Advanced SQL" }
       ];
 
       let catalog = [];
-      let activeLessonId = "";
-      let studentState = { loggedIn: false, email: "", name: "", unlockedClasses: [] };
+      let dashboard = null;
+      let currentView = "profile";
+      let activeLessonId = null;
+      let activeReaderKind = "lesson"; // "lesson" | "practice"
+      let activeTagFilter = "";
+      let selectedFbTag = "Helpful";
+      let lastCompletedPayload = null;
       const slideCache = {};
-      const completedLessons = new Set(JSON.parse(localStorage.getItem("tis_sql_done_ids") || "[]"));
 
-      const sidebarPanel = document.getElementById("sidebarPanel");
-      const tocListEl = document.getElementById("tocList");
-      const stageOverlay = document.getElementById("stageOverlay");
-      const slideFrame = document.getElementById("slideFrame");
-      const activeLessonLabel = document.getElementById("activeLessonLabel");
-      const prevBtn = document.getElementById("prevBtn");
-      const nextBtn = document.getElementById("nextBtn");
+      // ---- Theme (Light Mode Default!) ----
+      function applyPortalTheme(mode) {
+        const isDark = mode === "dark";
+        document.body.classList.toggle("dark", isDark);
+        document.getElementById("themeToggleBtn").textContent = isDark ? "☀️" : "🌙";
+        try { localStorage.setItem("tis_sql_theme", isDark ? "dark" : "light"); } catch (_) {}
+        const frame = document.getElementById("slideFrame");
+        if (frame && frame.contentWindow) {
+          try {
+          frame.contentWindow.postMessage({ type: "tis_set_theme", theme: isDark ? "dark" : "light" }, "*");
+          frame.contentWindow.postMessage({ type: "TIS_THEME_SYNC", theme: isDark ? "dark" : "light" }, "*");
+        } catch (_) {}
+        }
+      }
 
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyPortalTheme(document.body.classList.contains("dark") ? "light" : "dark");
+      });
+
+      // ---- API Helper ----
       async function apiPost(payload) {
         const res = await fetch(USERS_DB_URL, {
           method: "POST",
@@ -121,133 +645,22 @@
         return await res.json();
       }
 
-      function renderGoogleBtn(containerId) {
-        const el = document.getElementById(containerId);
-        if (!el || typeof google === "undefined" || !google.accounts || !google.accounts.id) return;
-        el.innerHTML = "";
-        google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: async (resp) => {
-            if (resp && resp.credential) {
-              localStorage.setItem("tis_google_token", resp.credential);
-              await loadCatalog(activeLessonId);
-            }
-          }
-        });
-        google.accounts.id.renderButton(el, { theme: "filled_blue", size: "medium", shape: "pill" });
+      function getInitials(name, email) {
+        const src = (name || email || "U").trim();
+        const parts = src.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return src.slice(0, 2).toUpperCase();
       }
 
-      function updateNavButtons() {
-        const idx = catalog.findIndex((l) => l.lesson_id === activeLessonId);
-        prevBtn.disabled = !studentState.loggedIn || idx <= 0;
-        nextBtn.disabled = !studentState.loggedIn || idx === -1 || idx >= catalog.length - 1;
+      function escHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
-      function renderTOC() {
-        const statusEl = document.getElementById("studentStatusBar");
-        if (studentState.loggedIn) {
-          statusEl.className = "px-3 py-2 rounded-lg bg-teal-500/10 border border-teal-500/30 text-[11px] text-teal-300 shrink-0 truncate";
-          statusEl.textContent = "✅ " + studentState.email;
-          document.getElementById("sidebarGoogleBtn").innerHTML = "";
-        } else {
-          statusEl.className = "px-3 py-2 rounded-lg bg-[#131C31] border border-slate-800 text-[11px] text-slate-300 shrink-0";
-          statusEl.textContent = "🔐 Login ဝင်ရန် လိုအပ်ပါသည်";
-        }
-
-        tocListEl.innerHTML = LEVEL_GROUPS.map((grp) => {
-          const items = catalog.filter((l) => l.class_code === grp.code);
-          const rowsHtml =
-            items.length === 0
-              ? `<p class="px-3 py-1 text-[11px] text-slate-500 italic">Coming soon</p>`
-              : items
-                  .map((l) => {
-                    const isActive = l.lesson_id === activeLessonId;
-                    const isFree = l.access_type === "Free";
-                    const isDone = completedLessons.has(l.lesson_id);
-                    const tag = isDone
-                      ? '<span class="text-[10px] text-teal-400 shrink-0">✓</span>'
-                      : isFree
-                      ? '<span class="text-[10px] text-emerald-400/90 shrink-0">Free</span>'
-                      : l.can_access
-                      ? '<span class="text-[10px] text-sky-400 shrink-0">Open</span>'
-                      : '<span class="text-[10px] text-amber-400/90 shrink-0">🔒</span>';
-
-                    return `
-                      <button type="button" data-lid="${l.lesson_id}"
-                        class="w-full text-left px-3 py-2 rounded-lg flex items-center justify-between gap-2 text-xs transition ${
-                          isActive
-                            ? "bg-[#38BDF8]/12 text-white font-semibold border-l-2 border-[#38BDF8]"
-                            : "text-slate-300 hover:bg-slate-800/60 hover:text-white font-normal"
-                        }">
-                        <span class="truncate">${l.title_en || l.lesson_id}</span>
-                        ${tag}
-                      </button>`;
-                  })
-                  .join("");
-
-          return `
-            <div class="space-y-1">
-              <p class="px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">${grp.label}</p>
-              <div class="space-y-0.5">${rowsHtml}</div>
-            </div>`;
-        }).join("");
-
-        tocListEl.querySelectorAll("[data-lid]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const lid = btn.getAttribute("data-lid");
-            sidebarPanel.classList.add("hidden");
-            openLesson(lid);
-          });
-        });
-
-        updateNavButtons();
-      }
-
-      function showLoginGate() {
-        slideFrame.classList.add("hidden");
-        stageOverlay.classList.remove("hidden");
-        stageOverlay.innerHTML = `
-          <div class="max-w-md w-full rounded-2xl bg-[#131C31] border border-slate-700 p-6 sm:p-8 text-center space-y-4 shadow-2xl">
-            <div class="text-4xl">🔐</div>
-            <h2 class="text-lg font-semibold text-white">Gmail ဖြင့် Login ဝင်ပြီး စတင်လေ့လာပါ</h2>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              Free သင်ခန်းစာများကို အခမဲ့ စမ်းသပ်လေ့လာရန်နှင့် သင့်လေ့လာမှု Progress များကို မှတ်တမ်းတင်ထားနိုင်ရန် Google Account ဖြင့် အရင်ဝင်ရောက်ပေးပါ။
-            </p>
-            <div id="gateGoogleBtn" class="flex justify-center pt-1"></div>
-          </div>`;
-        setTimeout(() => renderGoogleBtn("gateGoogleBtn"), 150);
-      }
-
-      function showPaidLockGate(lesson, message) {
-        slideFrame.classList.add("hidden");
-        stageOverlay.classList.remove("hidden");
-        stageOverlay.innerHTML = `
-          <div class="max-w-md w-full rounded-2xl bg-[#131C31] border border-amber-400/35 p-6 sm:p-8 text-center space-y-4 shadow-2xl">
-            <div class="text-4xl">🔒</div>
-            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 border border-amber-400/30 text-amber-300">${lesson.class_code} • Paid Lesson</span>
-            <h2 class="text-lg font-semibold text-white">${lesson.title_en || lesson.lesson_id}</h2>
-            <p class="text-xs text-slate-300 leading-relaxed">${message || "ဤသင်ခန်းစာသည် TIS SQL Registered Student များအတွက် သီးသန့်ဖြစ်ပါသည်။"}</p>
-            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-              <a href="../enroll.html?course=SQL_LAB" class="px-4 py-2.5 rounded-xl bg-[#2F80ED] hover:bg-[#3B82F6] text-white text-xs font-semibold shadow-lg">
-                📝 သင်တန်း အပ်နှံရန် ➔
-              </a>
-              <a href="viber://chat?number=%2B959425320949" class="px-4 py-2.5 rounded-xl bg-[#7360F2]/20 border border-[#7360F2]/50 text-[#c4b5fd] text-xs font-semibold">
-                💬 Viber မှ မေးမြန်းရန်
-              </a>
-            </div>
-          </div>`;
-      }
-
-      function syncThemeToFrame() {
-        try {
-          const saved = localStorage.getItem("tis_sql_theme") || "light";
-          if (slideFrame && slideFrame.contentWindow) {
-            slideFrame.contentWindow.postMessage({ type: "TIS_THEME_SYNC", theme: saved }, "*");
-          }
-        } catch (e) {}
-      }
-
-
+      // ---- Centralized Light-Mode Contrast Fix for Embedded Slides ----
       function patchSlideLightModeHtml(rawHtml) {
         if (!rawHtml || typeof rawHtml !== "string") return rawHtml;
         const twConfigTag = `<script>if (window.tailwind) { tailwind.config = { darkMode: 'class' }; }<\/script>`;
@@ -272,10 +685,7 @@
         <\/style>`;
         let out = rawHtml;
         if (out.includes("cdn.tailwindcss.com")) {
-          out = out.replace(
-            /(<script[^>]*cdn\.tailwindcss\.com[^>]*><\/script>)/i,
-            `$1\n${twConfigTag}`
-          );
+          out = out.replace(/(<script[^>]*cdn\.tailwindcss\.com[^>]*><\/script>)/i, `$1\n${twConfigTag}`);
         }
         if (out.includes("</head>")) {
           out = out.replace("</head>", `${lightCssTag}\n</head>`);
@@ -285,161 +695,783 @@
         return out;
       }
 
-      async function openLesson(lessonId) {
-        const lesson = catalog.find((l) => l.lesson_id === lessonId);
-        if (!lesson) return;
+      // ---- Navigation Switcher ----
+      function switchView(viewName) {
+        currentView = viewName;
+        ["viewLoginGate", "viewLoading", "viewProfile", "viewPractice", "viewLearn", "viewReader"].forEach((id) => {
+          document.getElementById(id).classList.add("hidden");
+        });
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          const match = btn.getAttribute("data-view") === viewName ||
+            (viewName === "reader" && btn.getAttribute("data-view") === (activeReaderKind === "practice" ? "practice" : "learn"));
+          btn.classList.toggle("is-active", match);
+        });
 
-        activeLessonId = lessonId;
-        activeLessonLabel.textContent = `${lesson.class_code} • ${lesson.title_en || lesson.lesson_id}`;
-        renderTOC();
+        if (viewName === "login") document.getElementById("viewLoginGate").classList.remove("hidden");
+        else if (viewName === "loading") document.getElementById("viewLoading").classList.remove("hidden");
+        else if (viewName === "profile") {
+          renderProfileView();
+          document.getElementById("viewProfile").classList.remove("hidden");
+        } else if (viewName === "practice") {
+          renderPracticeView();
+          document.getElementById("viewPractice").classList.remove("hidden");
+        } else if (viewName === "learn") {
+          renderLearnView();
+          document.getElementById("viewLearn").classList.remove("hidden");
+        } else if (viewName === "reader") {
+          document.getElementById("viewReader").classList.remove("hidden");
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
 
-        // Mandatory Google Login for ALL lessons (Free & Paid)
-        if (!studentState.loggedIn) {
-          showLoginGate();
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!dashboard) return switchView("login");
+          switchView(btn.getAttribute("data-view"));
+        });
+      });
+
+      document.getElementById("navUserBtn").addEventListener("click", () => {
+        if (dashboard) switchView("profile");
+      });
+
+      // ---- Google Sign-In ----
+      function renderGoogleLoginButton() {
+        const el = document.getElementById("gateGoogleBtn");
+        if (!el) return;
+        if (typeof google === "undefined" || !google.accounts || !google.accounts.id) {
+          setTimeout(renderGoogleLoginButton, 350);
           return;
         }
+        el.innerHTML = "";
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: async (resp) => {
+            if (resp && resp.credential) {
+              localStorage.setItem("tis_google_token", resp.credential);
+              document.getElementById("gateStatusMsg").textContent = "အတည်ပြုနေပါသည်...";
+              await bootstrapPortal();
+            }
+          }
+        });
+        google.accounts.id.renderButton(el, { theme: "filled_blue", size: "large", shape: "pill" });
+      }
 
-        if (lesson.access_type === "Paid" && !lesson.can_access) {
-          showPaidLockGate(lesson, `ဤ Gmail (${studentState.email}) သည် Paid SQL Student_Data စာရင်းတွင် မပါဝင်သေးပါ။`);
+      // ---- Stats Helper ----
+      function computeStats() {
+        const lessons = catalog.filter((x) => x.kind !== "practice");
+        const practices = catalog.filter((x) => x.kind === "practice");
+        const solvedLessons = new Set((dashboard && dashboard.solved_lesson_ids) || []);
+        const solvedPractices = new Set((dashboard && dashboard.solved_practice_ids) || []);
+
+        const lDone = lessons.filter((x) => solvedLessons.has(x.lesson_id)).length;
+        const pDone = practices.filter((x) => solvedPractices.has(x.lesson_id)).length;
+
+        const diffStats = { Easy: { done: 0, total: 0 }, Medium: { done: 0, total: 0 }, Hard: { done: 0, total: 0 } };
+        practices.forEach((p) => {
+          const d = diffStats[p.difficulty] ? p.difficulty : "Easy";
+          diffStats[d].total += 1;
+          if (solvedPractices.has(p.lesson_id)) diffStats[d].done += 1;
+        });
+
+        return { lessons, practices, solvedLessons, solvedPractices, lDone, pDone, diffStats };
+      }
+
+      // ---- VIEW 1: PROFILE RENDERER ----
+      function renderProfileView() {
+        if (!dashboard) return;
+        const stats = computeStats();
+        const initials = getInitials(dashboard.display_name, dashboard.email);
+
+        document.getElementById("navAvatar").textContent = initials;
+        document.getElementById("navUserName").textContent = dashboard.display_name;
+        document.getElementById("profileAvatar").textContent = initials;
+        document.getElementById("profileNameText").textContent = dashboard.display_name;
+        document.getElementById("profileEmailText").textContent = dashboard.email;
+
+        const badgeRow = document.getElementById("profileBadgeRow");
+        const classes = dashboard.unlocked_classes || [];
+        const sqlClasses = classes.filter((c) => c.startsWith("SQL_") && c.endsWith("_WEB"));
+        badgeRow.innerHTML = sqlClasses.length
+          ? sqlClasses.map((c) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">✓ ${escHtml(c)}</span>`).join("")
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Free Learner</span>`;
+
+        const totalSolved = stats.lDone + stats.pDone;
+        document.getElementById("profileSolvedTotal").textContent = totalSolved;
+
+        const lTotal = stats.lessons.length;
+        const lPct = lTotal ? Math.round((stats.lDone / lTotal) * 100) : 0;
+        document.getElementById("learnProgressText").textContent = `${stats.lDone} / ${lTotal} Lessons (${lPct}%)`;
+        document.getElementById("learnProgressBar").style.width = `${lPct}%`;
+
+        const pTotal = stats.practices.length;
+        const pPct = pTotal ? Math.round((stats.pDone / pTotal) * 100) : 0;
+        document.getElementById("practiceProgressText").textContent = `${stats.pDone} / ${pTotal} Solved (${pPct}%)`;
+        document.getElementById("practiceProgressBar").style.width = `${pPct}%`;
+
+        document.getElementById("profEasyCount").textContent = `${stats.diffStats.Easy.done} / ${stats.diffStats.Easy.total}`;
+        document.getElementById("profMedCount").textContent = `${stats.diffStats.Medium.done} / ${stats.diffStats.Medium.total}`;
+        document.getElementById("profHardCount").textContent = `${stats.diffStats.Hard.done} / ${stats.diffStats.Hard.total}`;
+
+        // Monthly Activity Heatmap
+        const ma = dashboard.month_activity || { year: new Date().getFullYear(), month: new Date().getMonth() + 1, label: "", total: 0, daily: {} };
+        document.getElementById("heatmapHeading").textContent = `${ma.total} activities solved in ${ma.label || "this month"}`;
+        document.getElementById("heatmapMonthBadge").textContent = ma.label || "";
+
+        const firstDay = new Date(ma.year, ma.month - 1, 1).getDay();
+        const daysInMonth = new Date(ma.year, ma.month, 0).getDate();
+        const grid = document.getElementById("monthHeatmapGrid");
+        let html = "";
+        for (let b = 0; b < firstDay; b++) {
+          html += `<div></div>`;
+        }
+        const mm = String(ma.month).padStart(2, "0");
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dd = String(d).padStart(2, "0");
+          const key = `${ma.year}-${mm}-${dd}`;
+          const cnt = (ma.daily && ma.daily[key]) || 0;
+          const lvlClass = cnt === 0 ? "hm-0" : cnt === 1 ? "hm-1" : cnt === 2 ? "hm-2" : "hm-3";
+          html += `<div class="heatmap-cell ${lvlClass}" title="${key}: ${cnt} activity">${d}</div>`;
+        }
+        grid.innerHTML = html;
+
+        // Share & Referral Link
+        const refUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(dashboard.referral_code || "TIS")}`;
+        document.getElementById("referralLinkInput").value = refUrl;
+        document.getElementById("shareUnlockCounter").textContent = `Bonus Unlocks: ${dashboard.share_unlock_count || 0} / ${dashboard.max_share_unlocks || 5}`;
+
+        // Detailed Learning & Solved History
+        const hist = (dashboard && dashboard.history) || [];
+        document.getElementById("historyCountBadge").textContent = `${hist.length} record${hist.length === 1 ? "" : "s"}`;
+        const hBody = document.getElementById("profileHistoryBody");
+        if (hBody) {
+          if (hist.length === 0) {
+            hBody.innerHTML = `<tr><td colspan="6" class="py-6 px-3 text-center text-xs text-muted">သင်ခန်းစာ (သို့) Business Question တစ်ခုခု စတင်လေ့လာပြီးသည်နှင့် အသေးစိတ်မှတ်တမ်း ဤနေရာတွင် ပေါ်လာပါမည်။</td></tr>`;
+          } else {
+            hBody.innerHTML = hist.map((h) => {
+              const matched = catalog.find((c) => c.lesson_id === h.lesson_id);
+              const title = (matched && matched.title_en) || h.lesson_id;
+              const typeBadge = h.kind === "practice"
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">Practice</span>`
+                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">Learn SQL</span>`;
+              const statusHtml = h.completed
+                ? `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Completed</span>`
+                : `<span class="text-amber-600 dark:text-amber-400 font-medium">In Progress</span>`;
+              return `
+                <tr data-hist-lid="${escHtml(h.lesson_id)}" data-hist-kind="${escHtml(h.kind)}" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer">
+                  <td class="py-2.5 px-3 font-medium">${escHtml(title)}</td>
+                  <td class="py-2.5 px-3">${typeBadge}</td>
+                  <td class="py-2.5 px-3 font-semibold">${h.pct}% <span class="text-muted font-normal">(${h.steps_completed}/${h.total_steps})</span></td>
+                  <td class="py-2.5 px-3 font-semibold">${h.xp}</td>
+                  <td class="py-2.5 px-3">${statusHtml}</td>
+                  <td class="py-2.5 px-3 text-muted hidden sm:table-cell">${escHtml(h.updated_at || "")}</td>
+                </tr>`;
+            }).join("");
+            hBody.querySelectorAll("[data-hist-lid]").forEach((tr) => {
+              tr.addEventListener("click", () => openItemInReader(tr.getAttribute("data-hist-lid"), tr.getAttribute("data-hist-kind")));
+            });
+          }
+        }
+      }
+
+      // Profile Edit Handlers
+      document.getElementById("editProfileBtn").addEventListener("click", () => {
+        document.getElementById("editProfileInput").value = (dashboard && dashboard.display_name) || "";
+        document.getElementById("editProfileForm").classList.remove("hidden");
+      });
+      document.getElementById("cancelEditProfileBtn").addEventListener("click", () => {
+        document.getElementById("editProfileForm").classList.add("hidden");
+      });
+      document.getElementById("saveEditProfileBtn").addEventListener("click", async () => {
+        const val = document.getElementById("editProfileInput").value.trim();
+        if (!val) return;
+        const token = localStorage.getItem("tis_google_token") || "";
+        const res = await apiPost({ action: "updateSqlProfile", token, display_name: val });
+        if (res && res.status === "success") {
+          dashboard.display_name = res.display_name;
+          document.getElementById("editProfileForm").classList.add("hidden");
+          renderProfileView();
+        }
+      });
+
+      // ---- VIEW 2: PRACTICE BUSINESS QUESTIONS RENDERER ----
+      function renderPracticeView() {
+        const stats = computeStats();
+        const practices = stats.practices;
+
+        // Populate Industry Filter once
+        const indSel = document.getElementById("pqIndustryFilter");
+        const prevInd = indSel.value;
+        const industries = Array.from(new Set(practices.map((p) => p.company).filter(Boolean))).sort();
+        indSel.innerHTML = `<option value="">Industry: All</option>` +
+          industries.map((ind) => `<option value="${escHtml(ind)}">${escHtml(ind)}</option>`).join("");
+        indSel.value = prevInd;
+
+        // Filter
+        const q = (document.getElementById("pqSearchInput").value || "").trim().toLowerCase();
+        const fInd = indSel.value;
+        const fDiff = document.getElementById("pqDiffFilter").value;
+        const fStatus = document.getElementById("pqStatusFilter").value;
+
+        const filtered = practices.filter((p) => {
+          const isSolved = stats.solvedPractices.has(p.lesson_id);
+          if (q && !(p.title_en.toLowerCase().includes(q) || p.title_mm.toLowerCase().includes(q) || p.company.toLowerCase().includes(q))) return false;
+          if (fInd && p.company !== fInd) return false;
+          if (fDiff && p.difficulty !== fDiff) return false;
+          if (fStatus === "solved" && !isSolved) return false;
+          if (fStatus === "unsolved" && isSolved) return false;
+          if (activeTagFilter && !(p.tags || []).includes(activeTagFilter)) return false;
+          return true;
+        });
+
+        const activeTagWrap = document.getElementById("pqActiveTagWrap");
+        if (activeTagFilter) {
+          activeTagWrap.classList.remove("hidden");
+          activeTagWrap.classList.add("flex");
+          document.getElementById("pqActiveTagName").textContent = activeTagFilter;
+        } else {
+          activeTagWrap.classList.add("hidden");
+        }
+
+        const tbody = document.getElementById("pqTableBody");
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-10 px-4 text-center text-xs text-muted">
+                ${practices.length === 0
+                  ? "Slide_Catalog တွင် Class = SQL_PQ_WEB ပုစ္ဆာများ ထည့်သွင်းလိုက်သည်နှင့် ဤဇယားတွင် အလိုအလျောက် ပေါ်လာပါမည်။"
+                  : "ရွေးချယ်ထားသော Filter နှင့် ကိုက်ညီသည့် ပုစ္ဆာမတွေ့ပါ။"}
+              </td>
+            </tr>`;
+        } else {
+          tbody.innerHTML = filtered.map((p) => {
+            const isSolved = stats.solvedPractices.has(p.lesson_id);
+            const diffColor = p.difficulty === "Hard" ? "text-rose-600 dark:text-rose-400"
+              : p.difficulty === "Medium" ? "text-amber-600 dark:text-amber-400"
+              : "text-emerald-600 dark:text-emerald-400";
+            const badge = p.unlocked_by_share
+              ? `<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">🎁 Unlocked</span>`
+              : (!p.can_access
+                ? `<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">Premium 🔒</span>`
+                : (p.access_type === "Free"
+                  ? `<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Free</span>`
+                  : ""));
+            return `
+              <tr data-open-lid="${escHtml(p.lesson_id)}" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer transition">
+                <td class="py-3.5 px-4 font-medium whitespace-nowrap">${escHtml(p.company)}</td>
+                <td class="py-3.5 px-4 font-semibold">${escHtml(p.title_en || p.lesson_id)}${badge}</td>
+                <td class="py-3.5 px-4 text-muted hidden sm:table-cell">${escHtml((p.tags && p.tags[0]) || "SQL")}</td>
+                <td class="py-3.5 px-4 font-semibold ${diffColor}">${escHtml(p.difficulty)}</td>
+                <td class="py-3.5 px-4 text-center font-bold ${isSolved ? "text-emerald-500" : "text-muted"}">${isSolved ? "✓" : "—"}</td>
+              </tr>`;
+          }).join("");
+
+          tbody.querySelectorAll("[data-open-lid]").forEach((tr) => {
+            tr.addEventListener("click", () => openItemInReader(tr.getAttribute("data-open-lid"), "practice"));
+          });
+        }
+
+        // Update Donut Ring
+        const pTotal = practices.length;
+        const pPct = pTotal ? ((stats.pDone / pTotal) * 100).toFixed(1).replace(/\.0$/, "") : "0";
+        document.getElementById("donutPctText").textContent = `${pPct}%`;
+        document.getElementById("donutEasyText").textContent = `${stats.diffStats.Easy.done}/${stats.diffStats.Easy.total}`;
+        document.getElementById("donutMedText").textContent = `${stats.diffStats.Medium.done}/${stats.diffStats.Medium.total}`;
+        document.getElementById("donutHardText").textContent = `${stats.diffStats.Hard.done}/${stats.diffStats.Hard.total}`;
+
+        const setRing = (id, circ, done, total) => {
+          const ratio = total ? done / total : 0;
+          document.getElementById(id).setAttribute("stroke-dashoffset", (circ * (1 - ratio)).toFixed(2));
+        };
+        setRing("ringEasy", 314.16, stats.diffStats.Easy.done, stats.diffStats.Easy.total);
+        setRing("ringMed", 245.04, stats.diffStats.Medium.done, stats.diffStats.Medium.total);
+        setRing("ringHard", 175.93, stats.diffStats.Hard.done, stats.diffStats.Hard.total);
+
+        // Tags Cloud
+        const tagCounts = {};
+        practices.forEach((p) => (p.tags || []).forEach((t) => { tagCounts[t] = (tagCounts[t] || 0) + 1; }));
+        const tagKeys = Object.keys(tagCounts).sort((a, b) => tagCounts[b] - tagCounts[a]);
+        const cloud = document.getElementById("pqTagsCloud");
+        cloud.innerHTML = tagKeys.length
+          ? tagKeys.map((t) => `
+              <button type="button" data-tag="${escHtml(t)}"
+                      class="px-2.5 py-1 rounded-lg surface-subtle text-[11px] font-medium hover:border-rose-400 transition ${activeTagFilter === t ? "border-rose-500 text-rose-600" : ""}">
+                ${escHtml(t)} <span class="text-muted ml-1">${tagCounts[t]}</span>
+              </button>`).join("")
+          : `<span class="text-xs text-muted">Tags will appear automatically from Slide_Catalog (Col M).</span>`;
+        cloud.querySelectorAll("[data-tag]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tg = btn.getAttribute("data-tag");
+            activeTagFilter = activeTagFilter === tg ? "" : tg;
+            renderPracticeView();
+          });
+        });
+      }
+
+      ["pqSearchInput", "pqIndustryFilter", "pqDiffFilter", "pqStatusFilter"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderPracticeView);
+        document.getElementById(id).addEventListener("change", renderPracticeView);
+      });
+      document.getElementById("pqClearFiltersBtn").addEventListener("click", () => {
+        document.getElementById("pqSearchInput").value = "";
+        document.getElementById("pqIndustryFilter").value = "";
+        document.getElementById("pqDiffFilter").value = "";
+        document.getElementById("pqStatusFilter").value = "";
+        activeTagFilter = "";
+        renderPracticeView();
+      });
+      document.getElementById("pqClearTagBtn").addEventListener("click", () => {
+        activeTagFilter = "";
+        renderPracticeView();
+      });
+      document.getElementById("pqJumpShareBtn").addEventListener("click", () => switchView("profile"));
+
+      // ---- VIEW 3: LEARN SQL OVERVIEW (Basic / Intermediate / Advanced Cards) ----
+      function renderLearnView() {
+        const stats = computeStats();
+        const container = document.getElementById("learnSectionsContainer");
+        container.innerHTML = LEARN_GROUPS.map((grp, gIdx) => {
+          const items = stats.lessons.filter((l) => l.class_code === grp.code);
+          const cardsHtml = items.length === 0
+            ? `<div class="col-span-full text-center py-6 text-xs text-muted surface-subtle rounded-xl">Coming soon — Slide_Catalog တွင် ${grp.code} သင်ခန်းစာများ ထည့်သွင်းသည်နှင့် အလိုအလျောက် ပေါ်လာပါမည်။</div>`
+            : items.map((l, idx) => {
+                const isDone = stats.solvedLessons.has(l.lesson_id);
+                const lessonNum = (gIdx + 1) * 100 + (idx + 1);
+                const badge = isDone
+                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">✓ Completed</span>`
+                  : l.access_type === "Free"
+                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Free</span>`
+                  : l.can_access
+                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">Open</span>`
+                  : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">Premium 🔒</span>`;
+                return `
+                  <div data-open-lesson="${escHtml(l.lesson_id)}" class="lesson-card cursor-pointer flex flex-col justify-between gap-4">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-medium text-muted">Lesson ${lessonNum}</span>
+                        ${badge}
+                      </div>
+                      <h3 class="text-base font-extrabold tracking-tight uppercase leading-snug">${escHtml(l.title_en || l.lesson_id)}</h3>
+                      <p class="text-xs text-muted leading-relaxed line-clamp-2">${escHtml(l.title_mm || "Interactive SQL lesson with live exercises.")}</p>
+                    </div>
+                    <div class="text-xs font-semibold text-rose-500">Start Now →</div>
+                  </div>`;
+              }).join("");
+
+          return `
+            <div class="space-y-5">
+              <h2 class="text-2xl font-extrabold text-center tracking-tight">${grp.title}</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${cardsHtml}
+              </div>
+            </div>`;
+        }).join("");
+
+        container.querySelectorAll("[data-open-lesson]").forEach((card) => {
+          card.addEventListener("click", () => openItemInReader(card.getAttribute("data-open-lesson"), "lesson"));
+        });
+      }
+
+      document.getElementById("learnGetStartedBtn").addEventListener("click", () => {
+        const stats = computeStats();
+        const firstNext = stats.lessons.find((l) => !stats.solvedLessons.has(l.lesson_id)) || stats.lessons[0];
+        if (firstNext) openItemInReader(firstNext.lesson_id, "lesson");
+      });
+
+      // ---- VIEW 4: INTERACTIVE SLIDE READER ----
+      function renderReaderSidebar() {
+        const stats = computeStats();
+        const toc = document.getElementById("readerTocList");
+        document.getElementById("readerBackLabel").textContent =
+          activeReaderKind === "practice" ? "Back to Practice Questions" : "Back to SQL Tutorial";
+
+        if (activeReaderKind === "practice") {
+          toc.innerHTML = `
+            <div class="space-y-1">
+              <p class="text-xs font-bold px-2">Business Questions</p>
+              ${stats.practices.map((p) => {
+                const isAct = p.lesson_id === activeLessonId;
+                const isDone = stats.solvedPractices.has(p.lesson_id);
+                return `
+                  <button type="button" data-r-lid="${escHtml(p.lesson_id)}"
+                          class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between gap-2 transition ${isAct ? "toc-item-active" : "text-muted hover:text-slate-900 dark:hover:text-white"}">
+                    <span class="truncate">${escHtml(p.title_en || p.lesson_id)}</span>
+                    <span class="text-[10px] shrink-0">${isDone ? "✓" : (!p.can_access ? "🔒" : "")}</span>
+                  </button>`;
+              }).join("")}
+            </div>`;
+        } else {
+          toc.innerHTML = `<p class="text-sm font-extrabold px-2">SQL Tutorial</p>` +
+            LEARN_GROUPS.map((grp) => {
+              const items = stats.lessons.filter((l) => l.class_code === grp.code);
+              return `
+                <div class="space-y-1">
+                  <p class="text-xs font-bold px-2 pt-1">${grp.title}</p>
+                  ${items.length === 0 ? `<p class="px-2 text-[11px] text-muted italic">Coming soon</p>` : items.map((l) => {
+                    const isAct = l.lesson_id === activeLessonId;
+                    const isDone = stats.solvedLessons.has(l.lesson_id);
+                    return `
+                      <button type="button" data-r-lid="${escHtml(l.lesson_id)}"
+                              class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between gap-2 transition ${isAct ? "toc-item-active" : "text-muted hover:text-slate-900 dark:hover:text-white"}">
+                        <span class="truncate">${escHtml(l.title_en || l.lesson_id)}</span>
+                        <span class="text-[10px] shrink-0">${isDone ? "✓" : (!l.can_access ? "🔒" : "")}</span>
+                      </button>`;
+                  }).join("")}
+                </div>`;
+            }).join("");
+        }
+
+        toc.querySelectorAll("[data-r-lid]").forEach((btn) => {
+          btn.addEventListener("click", () => openItemInReader(btn.getAttribute("data-r-lid"), activeReaderKind));
+        });
+
+        const sameList = catalog.filter((x) => (activeReaderKind === "practice" ? x.kind === "practice" : x.kind !== "practice"));
+        const idx = sameList.findIndex((x) => x.lesson_id === activeLessonId);
+        document.getElementById("readerPrevBtn").disabled = idx <= 0;
+        document.getElementById("readerNextBtn").disabled = idx === -1 || idx >= sameList.length - 1;
+      }
+
+      async function openItemInReader(lessonId, kind) {
+        const item = catalog.find((x) => x.lesson_id === lessonId);
+        if (!item) return;
+        activeLessonId = lessonId;
+        activeReaderKind = kind || (item.kind === "practice" ? "practice" : "lesson");
+        document.getElementById("readerBreadcrumb").textContent = `${item.class_code} • ${item.title_en || item.lesson_id}`;
+        switchView("reader");
+        renderReaderSidebar();
+
+        const frame = document.getElementById("slideFrame");
+        const overlay = document.getElementById("readerOverlay");
+
+        if (!item.can_access) {
+          frame.classList.add("hidden");
+          overlay.classList.remove("hidden");
+          const canShareUnlock = item.kind === "practice" && (dashboard.share_unlock_count || 0) < (dashboard.max_share_unlocks || 5);
+          overlay.innerHTML = `
+            <div class="surface-card rounded-2xl max-w-md w-full p-7 text-center space-y-4 shadow-sm">
+              <div class="text-4xl">🔒</div>
+              <h3 class="text-base font-bold">${escHtml(item.title_en || item.lesson_id)}</h3>
+              <p class="text-xs text-muted leading-relaxed">
+                ဤသင်ခန်းစာသည် <strong>${escHtml(item.class_code)} (Paid)</strong> အတွက် ဖြစ်ပါသည်။
+                ${canShareUnlock ? "LinkedIn / Facebook တွင် Share လုပ်၍ အခမဲ့ Unlock လုပ်နိုင်သလို Premium ဖြင့်လည်း အားလုံးဖွင့်နိုင်ပါသည်။" : "Premium ဝယ်ယူပြီး အားလုံးလေ့လာနိုင်ပါသည်။"}
+              </p>
+              <div class="flex flex-col gap-2.5 pt-1">
+                ${canShareUnlock ? `
+                  <button id="unlockThisViaShareBtn" type="button"
+                          class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                    🎁 Share on LinkedIn &amp; Unlock This Question
+                  </button>` : ""}
+                <a href="../enroll.html?course=SQL_LAB" target="_blank" rel="noopener"
+                   class="w-full py-2.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold inline-block">
+                  Premium — သင်တန်းအပ်နှံရန် →
+                </a>
+              </div>
+            </div>`;
+          const uBtn = document.getElementById("unlockThisViaShareBtn");
+          if (uBtn) {
+            uBtn.addEventListener("click", () => handleShareAction("linkedin", item.lesson_id));
+          }
           return;
         }
 
         if (slideCache[lessonId]) {
-          stageOverlay.classList.add("hidden");
-          slideFrame.srcdoc = slideCache[lessonId];
-          slideFrame.classList.remove("hidden");
+          overlay.classList.add("hidden");
+          frame.srcdoc = slideCache[lessonId];
+          frame.classList.remove("hidden");
           return;
         }
 
-        slideFrame.classList.add("hidden");
-        stageOverlay.classList.remove("hidden");
-        stageOverlay.innerHTML = `
-          <div class="text-center space-y-3">
-            <div class="w-8 h-8 mx-auto border-2 border-slate-700 border-t-[#38BDF8] rounded-full animate-spin"></div>
-            <p class="text-xs text-slate-400">Loading ${lesson.lesson_id}...</p>
-          </div>`;
+        frame.classList.add("hidden");
+        overlay.classList.remove("hidden");
+        overlay.innerHTML = `<div class="text-center space-y-2"><div class="w-7 h-7 mx-auto border-2 border-slate-300 border-t-rose-500 rounded-full animate-spin"></div><p class="text-xs text-muted">Loading ${escHtml(lessonId)}...</p></div>`;
 
-        try {
-          const token = localStorage.getItem("tis_google_token") || "";
-          const res = await apiPost({ action: "getSqlCourseSlide", lesson_id: lessonId, token });
-          if (res && res.status === "success" && res.html) {
-            const patchedHtml = patchSlideLightModeHtml(res.html);
-            slideCache[lessonId] = patchedHtml;
-            stageOverlay.classList.add("hidden");
-            slideFrame.srcdoc = patchedHtml;
-            slideFrame.classList.remove("hidden");
-            // Log initial lesson open
-            apiPost({
-              action: "log_sql_progress",
-              token: token,
-              lesson_id: lessonId,
-              level: lesson.class_code,
-              steps_completed: 1,
-              total_steps: 12,
-              xp: 10,
-              pct: 8
-            }).catch(() => {});
-          } else if (res && res.status === "locked") {
-            showPaidLockGate(lesson, res.message);
-          } else {
-            stageOverlay.innerHTML = `<p class="text-xs text-rose-400 text-center max-w-md">${(res && res.message) || "Slide ဖတ်၍မရပါ။"}</p>`;
-          }
-        } catch (err) {
-          stageOverlay.innerHTML = `<p class="text-xs text-rose-400 text-center">Network error: ${err.message}</p>`;
-        }
-      }
-
-      slideFrame.addEventListener("load", syncThemeToFrame);
-
-      // Listen for Progress, Feedback & Theme sync from inside the lesson iframe
-      window.addEventListener("message", (ev) => {
-        const d = ev.data;
-        if (!d || typeof d !== "object") return;
-
-        if (d.type === "TIS_THEME_SYNC" && d.theme) {
-          try { localStorage.setItem("tis_sql_theme", d.theme); } catch (e) {}
-          return;
-        }
-
-        if (d.type === "TIS_SQL_PROGRESS" && studentState.loggedIn) {
-          const token = localStorage.getItem("tis_google_token") || "";
-          if (d.pct >= 100 && d.lesson_id) {
-            completedLessons.add(d.lesson_id);
-            localStorage.setItem("tis_sql_done_ids", JSON.stringify(Array.from(completedLessons)));
-            renderTOC();
-          }
+        const token = localStorage.getItem("tis_google_token") || "";
+        const res = await apiPost({ action: "getSqlCourseSlide", lesson_id: lessonId, token });
+        if (res && res.status === "success" && res.html) {
+          const patched = patchSlideLightModeHtml(res.html);
+          slideCache[lessonId] = patched;
+          overlay.classList.add("hidden");
+          frame.srcdoc = patched;
+          frame.classList.remove("hidden");
           apiPost({
             action: "log_sql_progress",
-            token: token,
-            lesson_id: d.lesson_id || activeLessonId,
-            level: d.level || "",
-            steps_completed: d.steps_completed || 0,
-            total_steps: d.total_steps || 12,
-            xp: d.xp || 0,
-            pct: d.pct || 0,
-            feedback_choice: d.feedback_choice || "",
-            feedback_note: d.feedback_note || ""
+            token,
+            lesson_id: lessonId,
+            level: item.class_code,
+            steps_completed: 1,
+            total_steps: 12,
+            xp: 10,
+            pct: 8
           }).catch(() => {});
-        }
-      });
-
-      async function loadCatalog(preferLessonId) {
-        try {
-          const token = localStorage.getItem("tis_google_token") || "";
-          const res = await apiPost({ action: "getSqlCourseCatalog", token });
-          if (!res || res.status !== "success") {
-            throw new Error((res && res.message) || "Catalog load error");
-          }
-
-          catalog = Array.isArray(res.catalog) ? res.catalog : [];
-          studentState = {
-            loggedIn: Boolean(res.logged_in),
-            email: res.email || "",
-            name: res.name || "",
-            unlockedClasses: Array.isArray(res.unlocked_classes) ? res.unlocked_classes : []
-          };
-
-          renderTOC();
-
-          if (!studentState.loggedIn) {
-            showLoginGate();
-            setTimeout(() => renderGoogleBtn("sidebarGoogleBtn"), 250);
-            return;
-          }
-
-          const target =
-            (preferLessonId && catalog.find((l) => l.lesson_id === preferLessonId)) ||
-            catalog[0];
-
-          if (target) {
-            openLesson(target.lesson_id);
-          } else {
-            activeLessonLabel.textContent = "No published lessons yet";
-            stageOverlay.innerHTML = `<p class="text-xs text-slate-400">Slide_Catalog တွင် SQL_L1_WEB / SQL_L2_WEB / SQL_L3_WEB သင်ခန်းစာများ ထည့်သွင်းပေးပါ။</p>`;
-          }
-        } catch (err) {
-          stageOverlay.innerHTML = `<p class="text-xs text-rose-400 text-center">Error: ${err.message}</p>`;
+        } else {
+          overlay.innerHTML = `<p class="text-xs text-rose-500">${escHtml((res && res.message) || "Slide ဖွင့်၍မရပါ။")}</p>`;
         }
       }
 
-      prevBtn.addEventListener("click", () => {
-        const idx = catalog.findIndex((l) => l.lesson_id === activeLessonId);
-        if (idx > 0) openLesson(catalog[idx - 1].lesson_id);
+      document.getElementById("readerBackBtn").addEventListener("click", () => {
+        switchView(activeReaderKind === "practice" ? "practice" : "learn");
       });
-      nextBtn.addEventListener("click", () => {
-        const idx = catalog.findIndex((l) => l.lesson_id === activeLessonId);
-        if (idx !== -1 && idx < catalog.length - 1) openLesson(catalog[idx + 1].lesson_id);
+      document.getElementById("readerMobileBackBtn").addEventListener("click", () => {
+        switchView(activeReaderKind === "practice" ? "practice" : "learn");
+      });
+      document.getElementById("readerPrevBtn").addEventListener("click", () => {
+        const list = catalog.filter((x) => (activeReaderKind === "practice" ? x.kind === "practice" : x.kind !== "practice"));
+        const idx = list.findIndex((x) => x.lesson_id === activeLessonId);
+        if (idx > 0) openItemInReader(list[idx - 1].lesson_id, activeReaderKind);
+      });
+      document.getElementById("readerNextBtn").addEventListener("click", () => {
+        const list = catalog.filter((x) => (activeReaderKind === "practice" ? x.kind === "practice" : x.kind !== "practice"));
+        const idx = list.findIndex((x) => x.lesson_id === activeLessonId);
+        if (idx >= 0 && idx < list.length - 1) openItemInReader(list[idx + 1].lesson_id, activeReaderKind);
       });
 
-      document.getElementById("toggleSidebarBtn").addEventListener("click", () => {
-        sidebarPanel.classList.toggle("hidden");
-        sidebarPanel.classList.toggle("flex");
+      // ---- Share & Unlock Logic + Canvas Shareable Progress Card ----
+      function buildShareCaption() {
+        const stats = computeStats();
+        const totalDone = stats.lDone + stats.pDone;
+        const refUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent((dashboard && dashboard.referral_code) || "TIS")}`;
+        return `🚀 I've completed ${totalDone} SQL lessons & business questions on The Insights Solution (TIS) SQL Learning Zone! Practice real-world SQL here: ${refUrl}`;
+      }
+
+      async function handleShareAction(platform, specificQuestionId) {
+        const refUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent((dashboard && dashboard.referral_code) || "TIS")}`;
+        const shareUrl = platform === "linkedin"
+          ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(refUrl)}`
+          : `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(refUrl)}`;
+        window.open(shareUrl, "_blank", "noopener,width=640,height=600");
+
+        const token = localStorage.getItem("tis_google_token") || "";
+        const res = await apiPost({ action: "claimShareUnlock", token, platform, question_id: specificQuestionId || "" });
+        const msgEl = document.getElementById("shareUnlockMsg");
+        if (res && res.message && msgEl) {
+          msgEl.textContent = res.message;
+          msgEl.classList.remove("hidden");
+        }
+        if (res && res.status === "success") {
+          await bootstrapPortal(specificQuestionId ? "reader" : currentView, specificQuestionId || activeLessonId);
+        }
+      }
+
+      document.querySelectorAll("[data-share]").forEach((btn) => {
+        btn.addEventListener("click", () => handleShareAction(btn.getAttribute("data-share"), ""));
       });
 
-      window.addEventListener("DOMContentLoaded", () => {
-        loadCatalog();
-        setTimeout(() => renderGoogleBtn("sidebarGoogleBtn"), 400);
+      document.getElementById("copyReferralBtn").addEventListener("click", async () => {
+        const inp = document.getElementById("referralLinkInput");
+        try {
+          await navigator.clipboard.writeText(inp.value);
+          const b = document.getElementById("copyReferralBtn");
+          b.textContent = "Copied ✓";
+          setTimeout(() => (b.textContent = "Copy Link"), 1800);
+        } catch (_) {}
       });
+
+      function drawShareCardCanvas() {
+        if (!dashboard) return;
+        const stats = computeStats();
+        const c = document.getElementById("shareCardCanvas");
+        const ctx = c.getContext("2d");
+        const grd = ctx.createLinearGradient(0, 0, 800, 420);
+        grd.addColorStop(0, "#0F172A");
+        grd.addColorStop(1, "#1E293B");
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, 0, 800, 420);
+
+        // Accent top bar
+        const bar = ctx.createLinearGradient(0, 0, 800, 0);
+        bar.addColorStop(0, "#F43F5E");
+        bar.addColorStop(1, "#38BDF8");
+        ctx.fillStyle = bar;
+        ctx.fillRect(0, 0, 800, 8);
+
+        ctx.fillStyle = "#94A3B8";
+        ctx.font = "600 18px Inter, sans-serif";
+        ctx.fillText("THE INSIGHTS SOLUTION • SQL LEARNING ZONE", 48, 62);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 38px Inter, sans-serif";
+        ctx.fillText(dashboard.display_name || "SQL Learner", 48, 122);
+
+        ctx.fillStyle = "#38BDF8";
+        ctx.font = "600 20px Inter, sans-serif";
+        ctx.fillText(`⭐ ${stats.lDone + stats.pDone} Lessons & Business Questions Completed`, 48, 165);
+
+        // Stat boxes
+        const boxes = [
+          { label: "Learn SQL", val: `${stats.lDone} / ${stats.lessons.length}`, col: "#38BDF8" },
+          { label: "Business Practice", val: `${stats.pDone} / ${stats.practices.length}`, col: "#10B981" },
+          { label: "This Month", val: `${(dashboard.month_activity && dashboard.month_activity.total) || 0} Acts`, col: "#F59E0B" }
+        ];
+        boxes.forEach((b, i) => {
+          const x = 48 + i * 242;
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          ctx.fillRect(x, 210, 222, 118);
+          ctx.fillStyle = b.col;
+          ctx.font = "800 30px Inter, sans-serif";
+          ctx.fillText(b.val, x + 20, 265);
+          ctx.fillStyle = "#CBD5E1";
+          ctx.font = "500 15px Inter, sans-serif";
+          ctx.fillText(b.label, x + 20, 302);
+        });
+
+        ctx.fillStyle = "#94A3B8";
+        ctx.font = "500 15px Inter, sans-serif";
+        ctx.fillText("arkarpro.github.io/tis/slides/sql_course.html", 48, 382);
+      }
+
+      function openShareModal() {
+        drawShareCardCanvas();
+        document.getElementById("shareModal").classList.remove("hidden");
+      }
+      document.getElementById("navShareBtn").addEventListener("click", openShareModal);
+      document.getElementById("openShareCardBtn").addEventListener("click", openShareModal);
+      document.getElementById("closeShareModalBtn").addEventListener("click", () => {
+        document.getElementById("shareModal").classList.add("hidden");
+      });
+      document.getElementById("downloadCardPngBtn").addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.download = "TIS_SQL_Progress_Card.png";
+        a.href = document.getElementById("shareCardCanvas").toDataURL("image/png");
+        a.click();
+      });
+      document.getElementById("copyShareTextBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(buildShareCaption());
+          const b = document.getElementById("copyShareTextBtn");
+          b.textContent = "Copied ✓";
+          setTimeout(() => (b.textContent = "📋 Copy Post Caption"), 1800);
+        } catch (_) {}
+      });
+
+      // ---- Lesson Completion & Feedback Popup (from iframe postMessage) ----
+      document.querySelectorAll(".fb-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedFbTag = btn.getAttribute("data-fb");
+          document.querySelectorAll(".fb-chip").forEach((b) => {
+            b.classList.toggle("border-rose-500", b === btn);
+            b.classList.toggle("text-rose-600", b === btn);
+          });
+        });
+      });
+
+      function closeFeedbackModal() {
+        document.getElementById("feedbackModal").classList.add("hidden");
+      }
+      document.getElementById("closeFbBtn").addEventListener("click", closeFeedbackModal);
+      document.getElementById("skipFbBtn").addEventListener("click", closeFeedbackModal);
+      document.getElementById("submitFbBtn").addEventListener("click", async () => {
+        const note = (document.getElementById("fbNoteInput").value || "").trim();
+        const token = localStorage.getItem("tis_google_token") || "";
+        const item = catalog.find((x) => x.lesson_id === activeLessonId);
+        if (token && item) {
+          await apiPost({
+            action: "log_sql_progress",
+            token,
+            lesson_id: item.lesson_id,
+            level: item.class_code,
+            steps_completed: (lastCompletedPayload && lastCompletedPayload.steps_completed) || 12,
+            total_steps: (lastCompletedPayload && lastCompletedPayload.total_steps) || 12,
+            xp: (lastCompletedPayload && lastCompletedPayload.xp) || 100,
+            pct: 100,
+            feedback_choice: selectedFbTag,
+            feedback_note: note
+          }).catch(() => {});
+        }
+        closeFeedbackModal();
+        bootstrapPortal(currentView, activeLessonId);
+      });
+
+      window.addEventListener("message", (ev) => {
+        const d = ev.data || {};
+        if ((d.type === "tis_theme_change" || d.type === "TIS_THEME_SYNC") && d.theme) {
+          applyPortalTheme(d.theme);
+        } else if ((d.type === "tis_sql_progress" || d.type === "TIS_SQL_PROGRESS") && activeLessonId) {
+          const item = catalog.find((x) => x.lesson_id === activeLessonId);
+          const token = localStorage.getItem("tis_google_token") || "";
+          if (!item || !token) return;
+          const stepsDone = parseInt(d.steps_completed, 10) || 1;
+          const totalSteps = parseInt(d.total_steps, 10) || (item.kind === "practice" ? 1 : 12);
+          const pct = parseInt(d.pct, 10) || Math.round((stepsDone / totalSteps) * 100);
+          const isCompleted = Boolean(d.completed) || pct >= 90 || stepsDone >= totalSteps;
+
+          apiPost({
+            action: "log_sql_progress",
+            token,
+            lesson_id: item.lesson_id,
+            level: item.class_code,
+            steps_completed: stepsDone,
+            total_steps: totalSteps,
+            xp: parseInt(d.xp, 10) || 10,
+            pct: isCompleted ? 100 : pct,
+            feedback_choice: d.feedback_choice || "",
+            feedback_note: d.feedback_note || ""
+          }).then(() => {
+            // Silently refresh dashboard history & heatmap in background
+            apiPost({ action: "getSqlUserDashboard", token }).then((fresh) => {
+              if (fresh && fresh.status === "success") {
+                dashboard = fresh;
+                renderReaderSidebar();
+              }
+            }).catch(() => {});
+          }).catch(() => {});
+
+          if (isCompleted) {
+            lastCompletedPayload = d;
+            if (item.kind === "practice") {
+              if (!dashboard.solved_practice_ids.includes(item.lesson_id)) dashboard.solved_practice_ids.push(item.lesson_id);
+            } else {
+              if (!dashboard.solved_lesson_ids.includes(item.lesson_id)) dashboard.solved_lesson_ids.push(item.lesson_id);
+            }
+            renderReaderSidebar();
+            // Show portal feedback modal only if slide didn't already submit feedback
+            if (!d.feedback_choice) {
+              document.getElementById("fbLessonLabel").textContent = item.title_en || item.lesson_id;
+              document.getElementById("fbNoteInput").value = "";
+              document.getElementById("feedbackModal").classList.remove("hidden");
+            }
+          }
+        }
+      });
+
+      // ---- Bootstrap Portal ----
+      async function bootstrapPortal(targetView, reopenLessonId) {
+        switchView("loading");
+        const token = localStorage.getItem("tis_google_token") || "";
+        if (!token) {
+          dashboard = null;
+          switchView("login");
+          renderGoogleLoginButton();
+          return;
+        }
+        try {
+          const [catRes, dashRes] = await Promise.all([
+            apiPost({ action: "getSqlCourseCatalog", token }),
+            apiPost({ action: "getSqlUserDashboard", token })
+          ]);
+          if (!dashRes || dashRes.status !== "success") {
+            dashboard = null;
+            switchView("login");
+            renderGoogleLoginButton();
+            return;
+          }
+          catalog = (catRes && catRes.catalog) || [];
+          dashboard = dashRes;
+          if (targetView === "reader" && reopenLessonId) {
+            openItemInReader(reopenLessonId, activeReaderKind);
+          } else {
+            switchView(targetView || "profile");
+          }
+        } catch (err) {
+          dashboard = null;
+          switchView("login");
+          renderGoogleLoginButton();
+        }
+      }
+
+      // Initialize theme (Light Mode Default!)
+      const savedTheme = (() => { try { return localStorage.getItem("tis_sql_theme") || "light"; } catch (_) { return "light"; } })();
+      applyPortalTheme(savedTheme);
+      bootstrapPortal("profile");
     })();
   </script>
 </body>
