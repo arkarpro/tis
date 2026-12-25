@@ -78,25 +78,81 @@
       color: var(--nav-active-text);
       font-weight: 600;
     }
-    .heatmap-cell {
-      aspect-ratio: 1 / 1;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 500;
-      border: 1px solid var(--border-col);
-      transition: transform 0.12s ease;
+    /* Compact GitHub-style Contribution Heatmap */
+    .gh-heatmap-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: max-content;
     }
-    .heatmap-cell:hover { transform: scale(1.06); }
-    .hm-0 { background: var(--bg-subtle); color: var(--text-muted); }
-    .hm-1 { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
-    .hm-2 { background: #86EFAC; border-color: #4ADE80; color: #14532D; }
-    .hm-3 { background: #22C55E; border-color: #16A34A; color: #FFFFFF; }
-    body.dark .hm-1 { background: rgba(34, 197, 94, 0.20); border-color: rgba(74, 222, 128, 0.35); color: #86EFAC; }
-    body.dark .hm-2 { background: rgba(34, 197, 94, 0.45); border-color: rgba(74, 222, 128, 0.6); color: #DCFCE7; }
-    body.dark .hm-3 { background: #16A34A; border-color: #22C55E; color: #FFFFFF; }
+    .gh-months-row {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 11px;
+      gap: 3px;
+      margin-left: 30px;
+      height: 14px;
+      font-size: 10px;
+      line-height: 14px;
+      color: var(--text-muted);
+    }
+    .gh-months-row span {
+      white-space: nowrap;
+      overflow: visible;
+    }
+    .gh-body-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .gh-days-col {
+      display: grid;
+      grid-template-rows: repeat(7, 11px);
+      gap: 3px;
+      width: 24px;
+      font-size: 9px;
+      line-height: 11px;
+      color: var(--text-muted);
+      text-align: right;
+      user-select: none;
+    }
+    .gh-grid {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(7, 11px);
+      grid-auto-columns: 11px;
+      gap: 3px;
+    }
+    .gh-cell {
+      width: 11px;
+      height: 11px;
+      border-radius: 2.5px;
+      outline: 1px solid rgba(27, 31, 35, 0.06);
+      outline-offset: -1px;
+      transition: transform 0.1s ease, outline-color 0.1s ease;
+    }
+    .gh-cell:hover {
+      transform: scale(1.25);
+      outline: 1px solid rgba(15, 23, 42, 0.45);
+      position: relative;
+      z-index: 2;
+    }
+    .gh-cell.is-future {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .gh-0 { background-color: #EBEDF0; }
+    .gh-1 { background-color: #9BE9A8; }
+    .gh-2 { background-color: #40C463; }
+    .gh-3 { background-color: #30A14E; }
+    .gh-4 { background-color: #216E39; }
+    body.dark .gh-cell { outline-color: rgba(255, 255, 255, 0.05); }
+    body.dark .gh-cell:hover { outline-color: rgba(255, 255, 255, 0.55); }
+    body.dark .gh-0 { background-color: #161B22; }
+    body.dark .gh-1 { background-color: #0E4429; }
+    body.dark .gh-2 { background-color: #006D32; }
+    body.dark .gh-3 { background-color: #26A641; }
+    body.dark .gh-4 { background-color: #39D353; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -251,24 +307,41 @@
         </div>
       </div>
 
-      <!-- Monthly Activity Heatmap Card -->
-      <div class="surface-card rounded-2xl p-6 space-y-4">
+      <!-- GitHub-Style Compact Activity Heatmap Card -->
+      <div class="surface-card rounded-2xl px-5 py-4 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="heatmapHeading" class="text-sm font-bold">0 activities completed this month</h2>
-          <div class="flex items-center gap-2 text-[11px] text-muted">
-            <span id="heatmapMonthBadge" class="font-semibold"></span>
-            <span>• Less</span>
-            <span class="w-3 h-3 rounded hm-0 inline-block"></span>
-            <span class="w-3 h-3 rounded hm-1 inline-block"></span>
-            <span class="w-3 h-3 rounded hm-2 inline-block"></span>
-            <span class="w-3 h-3 rounded hm-3 inline-block"></span>
-            <span>More</span>
+          <h2 id="heatmapHeading" class="text-sm font-bold">0 activities in the last year</h2>
+          <span id="heatmapMonthBadge" class="text-[11px] font-medium text-muted"></span>
+        </div>
+        <div class="overflow-x-auto pb-1">
+          <div class="gh-heatmap-wrap">
+            <div id="ghMonthsRow" class="gh-months-row"></div>
+            <div class="gh-body-row">
+              <div class="gh-days-col">
+                <span></span>
+                <span>Mon</span>
+                <span></span>
+                <span>Wed</span>
+                <span></span>
+                <span>Fri</span>
+                <span></span>
+              </div>
+              <div id="monthHeatmapGrid" class="gh-grid"></div>
+            </div>
           </div>
         </div>
-        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium text-muted">
-          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-muted">
+          <span id="heatmapActiveDaysNote">SQL Learning Activity • Past 52 Weeks</span>
+          <div class="flex items-center gap-1">
+            <span class="mr-0.5">Less</span>
+            <span class="gh-cell gh-0 inline-block"></span>
+            <span class="gh-cell gh-1 inline-block"></span>
+            <span class="gh-cell gh-2 inline-block"></span>
+            <span class="gh-cell gh-3 inline-block"></span>
+            <span class="gh-cell gh-4 inline-block"></span>
+            <span class="ml-0.5">More</span>
+          </div>
         </div>
-        <div id="monthHeatmapGrid" class="grid grid-cols-7 gap-1.5 max-w-xl"></div>
       </div>
 
       <!-- Detailed Learning & Solved History Card -->
@@ -569,6 +642,73 @@
                 class="py-2 rounded-lg bg-[#1877F2] text-white text-xs font-semibold">
           f Share on Facebook
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRACTICE QUESTION CONGRATULATIONS & SHARE MODAL -->
+  <div id="pqCongratsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700">
+      <div class="bg-gradient-to-r from-[#1F8A70] to-emerald-600 px-6 py-4 text-white flex items-start justify-between gap-3">
+        <div>
+          <span id="pqCongratsDiffBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20 text-white tracking-wide">
+            PRACTICE SOLVED • +50 XP
+          </span>
+          <h3 class="text-xl font-extrabold tracking-tight mt-1.5">Congratulations! 🎉</h3>
+        </div>
+        <button id="closePqCongratsBtn" type="button" aria-label="Close"
+                class="text-white/80 hover:text-white text-base font-bold px-1.5 py-0.5 rounded-lg hover:bg-white/10 transition">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="rounded-xl bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/25 p-4 space-y-2">
+          <p id="pqCongratsMessage" class="text-sm font-medium leading-relaxed text-slate-800 dark:text-slate-100"></p>
+          <div class="pt-1 space-y-1">
+            <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Click link on below 👇</p>
+            <a id="pqCongratsLink" href="#" target="_blank" rel="noopener"
+               class="block text-xs font-mono text-[#1F8A70] dark:text-emerald-300 underline break-all hover:opacity-80"></a>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="pqCongratsCaption" class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              LinkedIn / Facebook Share Post Preview
+            </label>
+            <span class="text-[11px] text-muted">Editable before sharing</span>
+          </div>
+          <textarea id="pqCongratsCaption" rows="5"
+                    class="w-full rounded-xl surface-subtle px-3.5 py-2.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500/50"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="pqCongratsLinkedinBtn" type="button"
+                  class="py-2.5 px-4 rounded-xl bg-[#0A66C2] hover:bg-[#004182] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+            <span>in</span><span>Share on LinkedIn</span>
+          </button>
+          <button id="pqCongratsFacebookBtn" type="button"
+                  class="py-2.5 px-4 rounded-xl bg-[#1877F2] hover:bg-[#145DBF] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+            <span>f</span><span>Share on Facebook</span>
+          </button>
+        </div>
+
+        <button id="pqCongratsCopyBtn" type="button"
+                class="w-full py-2 px-4 rounded-xl surface-subtle hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-xs font-semibold transition">
+          📋 Copy Caption &amp; Link
+        </button>
+
+        <p id="pqCongratsToast" class="hidden text-center text-xs font-medium text-emerald-600 dark:text-emerald-400"></p>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+          <button id="pqCongratsDoneBtn" type="button"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-slate-700 dark:hover:text-slate-200">
+            Close
+          </button>
+          <button id="pqCongratsNextBtn" type="button"
+                  class="px-4 py-2 rounded-lg bg-[#1F8A70] hover:bg-[#166d58] text-white text-xs font-semibold transition">
+            Next Question →
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -911,27 +1051,80 @@
         document.getElementById("profMedCount").textContent = `${stats.diffStats.Medium.done} / ${stats.diffStats.Medium.total}`;
         document.getElementById("profHardCount").textContent = `${stats.diffStats.Hard.done} / ${stats.diffStats.Hard.total}`;
 
-        // Monthly Activity Heatmap
+        // GitHub-Style 52-Week Activity Heatmap
         const ma = dashboard.month_activity || { year: new Date().getFullYear(), month: new Date().getMonth() + 1, label: "", total: 0, daily: {} };
-        document.getElementById("heatmapHeading").textContent = `${ma.total} activities solved in ${ma.label || "this month"}`;
-        document.getElementById("heatmapMonthBadge").textContent = ma.label || "";
+        const dailyCounts = Object.assign({}, ma.daily || {});
+        const histForMap = (dashboard && dashboard.history) || [];
+        const histDaily = {};
+        histForMap.forEach((h) => {
+          const mDate = String(h.updated_at || "").match(/^(\d{4}-\d{2}-\d{2})/);
+          if (mDate) histDaily[mDate[1]] = (histDaily[mDate[1]] || 0) + 1;
+        });
+        Object.keys(histDaily).forEach((k) => {
+          dailyCounts[k] = Math.max(dailyCounts[k] || 0, histDaily[k]);
+        });
 
-        const firstDay = new Date(ma.year, ma.month - 1, 1).getDay();
-        const daysInMonth = new Date(ma.year, ma.month, 0).getDate();
-        const grid = document.getElementById("monthHeatmapGrid");
-        let html = "";
-        for (let b = 0; b < firstDay; b++) {
-          html += `<div></div>`;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        // Align end to Saturday of current week, start 52 weeks earlier on Sunday (53 columns total)
+        const endSat = new Date(today);
+        endSat.setDate(today.getDate() + (6 - today.getDay()));
+        const startSun = new Date(endSat);
+        startSun.setDate(endSat.getDate() - (53 * 7 - 1));
+
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const fmtKey = (dt) => {
+          const y = dt.getFullYear();
+          const m = String(dt.getMonth() + 1).padStart(2, "0");
+          const d = String(dt.getDate()).padStart(2, "0");
+          return `${y}-${m}-${d}`;
+        };
+
+        let gridHtml = "";
+        let monthsHtml = "";
+        let totalYearActs = 0;
+        let activeDaysCount = 0;
+        let lastLabeledMonth = -1;
+
+        for (let w = 0; w < 53; w++) {
+          const weekStart = new Date(startSun);
+          weekStart.setDate(startSun.getDate() + w * 7);
+          const wkMonth = weekStart.getMonth();
+          if (wkMonth !== lastLabeledMonth) {
+            monthsHtml += `<span>${monthNames[wkMonth]}</span>`;
+            lastLabeledMonth = wkMonth;
+          } else {
+            monthsHtml += `<span></span>`;
+          }
+
+          for (let dow = 0; dow < 7; dow++) {
+            const cellDate = new Date(weekStart);
+            cellDate.setDate(weekStart.getDate() + dow);
+            if (cellDate > today) {
+              gridHtml += `<div class="gh-cell is-future"></div>`;
+              continue;
+            }
+            const key = fmtKey(cellDate);
+            const cnt = dailyCounts[key] || 0;
+            if (cnt > 0) {
+              totalYearActs += cnt;
+              activeDaysCount += 1;
+            }
+            const lvl = cnt === 0 ? "gh-0" : cnt === 1 ? "gh-1" : cnt <= 3 ? "gh-2" : cnt <= 6 ? "gh-3" : "gh-4";
+            const niceDate = `${monthNames[cellDate.getMonth()]} ${cellDate.getDate()}, ${cellDate.getFullYear()}`;
+            const tip = cnt === 0
+              ? `No activities on ${niceDate}`
+              : `${cnt} ${cnt === 1 ? "activity" : "activities"} on ${niceDate}`;
+            gridHtml += `<div class="gh-cell ${lvl}" title="${tip}"></div>`;
+          }
         }
-        const mm = String(ma.month).padStart(2, "0");
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dd = String(d).padStart(2, "0");
-          const key = `${ma.year}-${mm}-${dd}`;
-          const cnt = (ma.daily && ma.daily[key]) || 0;
-          const lvlClass = cnt === 0 ? "hm-0" : cnt === 1 ? "hm-1" : cnt === 2 ? "hm-2" : "hm-3";
-          html += `<div class="heatmap-cell ${lvlClass}" title="${key}: ${cnt} activity">${d}</div>`;
-        }
-        grid.innerHTML = html;
+
+        const displayTotal = Math.max(totalYearActs, ma.total || 0);
+        document.getElementById("heatmapHeading").textContent = `${displayTotal} ${displayTotal === 1 ? "activity" : "activities"} in the last year`;
+        document.getElementById("heatmapMonthBadge").textContent = ma.label ? `${ma.label}: ${ma.total || 0} solved` : "";
+        document.getElementById("heatmapActiveDaysNote").textContent = `Active days: ${activeDaysCount} • Past 52 weeks`;
+        document.getElementById("ghMonthsRow").innerHTML = monthsHtml;
+        document.getElementById("monthHeatmapGrid").innerHTML = gridHtml;
 
         // Share & Referral Link
         const refUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(dashboard.referral_code || "TIS")}`;
@@ -1235,6 +1428,17 @@
         activeLessonId = lessonId;
         activeReaderKind = kind || (item.kind === "practice" ? "practice" : "lesson");
         document.getElementById("readerBreadcrumb").textContent = `${item.class_code} • ${item.title_en || item.lesson_id}`;
+        try {
+          const nextUrl = new URL(window.location.href);
+          if (activeReaderKind === "practice") {
+            nextUrl.searchParams.set("pq", item.lesson_id);
+            nextUrl.searchParams.delete("lesson");
+          } else {
+            nextUrl.searchParams.set("lesson", item.lesson_id);
+            nextUrl.searchParams.delete("pq");
+          }
+          window.history.replaceState({}, "", nextUrl.toString());
+        } catch (_) {}
         switchView("reader");
         renderReaderSidebar();
 
@@ -1441,6 +1645,130 @@
         } catch (_) {}
       });
 
+      // ---- Practice Question Congratulations & Social Share Modal ----
+      let activeCongratsUrl = "https://arkarpro.github.io/tis/slides/sql_course.html";
+
+      function buildPracticeQuestionUrl(lessonId) {
+        const isProdHttp = window.location.protocol === "https:" || window.location.protocol === "http:";
+        const base = isProdHttp
+          ? `${window.location.origin}${window.location.pathname}`
+          : "https://arkarpro.github.io/tis/slides/sql_course.html";
+        return `${base}?pq=${encodeURIComponent(lessonId)}`;
+      }
+
+      function showPqCongratsToast(msg) {
+        const el = document.getElementById("pqCongratsToast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el.__t);
+        el.__t = setTimeout(() => el.classList.add("hidden"), 3500);
+      }
+
+      function closePqCongratsModal() {
+        document.getElementById("pqCongratsModal").classList.add("hidden");
+      }
+
+      function openPqCongratsModal(item, payload) {
+        const qTitle = (item.title_mm && item.title_mm.trim()) || (item.title_en && item.title_en.trim()) || item.lesson_id;
+        const diff = (item.difficulty || "Practice").toUpperCase();
+        const defaultXp = diff === "HARD" ? 100 : (diff === "MEDIUM" ? 75 : 50);
+        const xp = (payload && parseInt(payload.xp, 10)) || defaultXp;
+        const pqUrl = buildPracticeQuestionUrl(item.lesson_id);
+        activeCongratsUrl = pqUrl;
+
+        document.getElementById("pqCongratsDiffBadge").textContent = `${diff} • +${xp} XP`;
+        document.getElementById("pqCongratsMessage").textContent =
+          `"${qTitle}" များကို SQL သုံးပြီး အောင်မြင်စွာဖြေရှင်းပေးခဲ့ပါသည်...`;
+
+        const linkEl = document.getElementById("pqCongratsLink");
+        linkEl.href = pqUrl;
+        linkEl.textContent = pqUrl;
+
+        const caption = [
+          "Congratulations! 🎉",
+          `"${qTitle}" များကို SQL သုံးပြီး အောင်မြင်စွာဖြေရှင်းပေးခဲ့ပါသည်...`,
+          "",
+          "Click link on below 👇",
+          pqUrl,
+          "",
+          "🇲🇲 Learn SQL Business Insights with Myanmar — The Insights Solution (TIS)",
+          "#SQL #DataAnalytics #MyanmarTech #TheInsightsSolution"
+        ].join("\n");
+        document.getElementById("pqCongratsCaption").value = caption;
+        document.getElementById("pqCongratsToast").classList.add("hidden");
+
+        // Enable/disable Next Question button
+        const practiceList = catalog.filter((x) => x.kind === "practice");
+        const idx = practiceList.findIndex((x) => x.lesson_id === item.lesson_id);
+        const nextBtn = document.getElementById("pqCongratsNextBtn");
+        const hasNext = idx >= 0 && idx < practiceList.length - 1;
+        nextBtn.classList.toggle("hidden", !hasNext);
+        nextBtn.dataset.nextLid = hasNext ? practiceList[idx + 1].lesson_id : "";
+
+        document.getElementById("pqCongratsModal").classList.remove("hidden");
+      }
+
+      async function copyCongratsCaption() {
+        const text = document.getElementById("pqCongratsCaption").value || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {
+          try {
+            const ta = document.getElementById("pqCongratsCaption");
+            ta.select();
+            document.execCommand("copy");
+            return true;
+          } catch (__) {
+            return false;
+          }
+        }
+      }
+
+      document.getElementById("closePqCongratsBtn").addEventListener("click", closePqCongratsModal);
+      document.getElementById("pqCongratsDoneBtn").addEventListener("click", closePqCongratsModal);
+      document.getElementById("pqCongratsModal").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closePqCongratsModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !document.getElementById("pqCongratsModal").classList.contains("hidden")) {
+          closePqCongratsModal();
+        }
+      });
+
+      document.getElementById("pqCongratsCopyBtn").addEventListener("click", async () => {
+        const ok = await copyCongratsCaption();
+        const btn = document.getElementById("pqCongratsCopyBtn");
+        if (ok) {
+          btn.textContent = "✓ Copied Caption & Link!";
+          showPqCongratsToast("Caption နဲ့ Link ကို Copy ကူးပြီးပါပြီ ✓");
+          setTimeout(() => (btn.textContent = "📋 Copy Caption & Link"), 2000);
+        }
+      });
+
+      document.getElementById("pqCongratsLinkedinBtn").addEventListener("click", async () => {
+        const caption = document.getElementById("pqCongratsCaption").value || "";
+        await copyCongratsCaption();
+        const url = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(caption)}`;
+        window.open(url, "_blank", "noopener,width=680,height=640");
+        showPqCongratsToast("LinkedIn Post ဖွင့်ပြီးပါပြီ (Caption ကိုလည်း Copy ကူးပေးထားပါတယ် ✓)");
+      });
+
+      document.getElementById("pqCongratsFacebookBtn").addEventListener("click", async () => {
+        const caption = document.getElementById("pqCongratsCaption").value || "";
+        await copyCongratsCaption();
+        const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(activeCongratsUrl)}&quote=${encodeURIComponent(caption)}`;
+        window.open(url, "_blank", "noopener,width=680,height=640");
+        showPqCongratsToast("Caption ကို Copy ကူးပြီးပါပြီ — Facebook မှာ Paste ချပြီး Share နိုင်ပါတယ် ✓");
+      });
+
+      document.getElementById("pqCongratsNextBtn").addEventListener("click", () => {
+        const nextLid = document.getElementById("pqCongratsNextBtn").dataset.nextLid;
+        closePqCongratsModal();
+        if (nextLid) openItemInReader(nextLid, "practice");
+      });
+
       // ---- Lesson Completion & Feedback Popup (from iframe postMessage) ----
       document.querySelectorAll(".fb-chip").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1521,8 +1849,10 @@
               if (!dashboard.solved_lesson_ids.includes(item.lesson_id)) dashboard.solved_lesson_ids.push(item.lesson_id);
             }
             renderReaderSidebar();
-            // Show portal feedback modal only if slide didn't already submit feedback
-            if (!d.feedback_choice) {
+            if (item.kind === "practice") {
+              openPqCongratsModal(item, d);
+            } else if (!d.feedback_choice) {
+              // Show portal feedback modal for regular Learn SQL lessons only
               document.getElementById("fbLessonLabel").textContent = item.title_en || item.lesson_id;
               document.getElementById("fbNoteInput").value = "";
               document.getElementById("feedbackModal").classList.remove("hidden");
@@ -1554,8 +1884,17 @@
           }
           catalog = (catRes && catRes.catalog) || [];
           dashboard = dashRes;
+          const urlParams = new URLSearchParams(window.location.search);
+          const deepPq = urlParams.get("pq") || sessionStorage.getItem("tis_pending_pq") || "";
+          const deepLesson = urlParams.get("lesson") || sessionStorage.getItem("tis_pending_lesson") || "";
           if (targetView === "reader" && reopenLessonId) {
             openItemInReader(reopenLessonId, activeReaderKind);
+          } else if (deepPq && catalog.some((x) => x.lesson_id === deepPq)) {
+            try { sessionStorage.removeItem("tis_pending_pq"); } catch (_) {}
+            openItemInReader(deepPq, "practice");
+          } else if (deepLesson && catalog.some((x) => x.lesson_id === deepLesson)) {
+            try { sessionStorage.removeItem("tis_pending_lesson"); } catch (_) {}
+            openItemInReader(deepLesson, "lesson");
           } else {
             switchView(targetView || "profile");
           }
@@ -1569,6 +1908,11 @@
       // Initialize theme (Light Mode Default!)
       const savedTheme = (() => { try { return localStorage.getItem("tis_sql_theme") || "light"; } catch (_) { return "light"; } })();
       applyPortalTheme(savedTheme);
+      try {
+        const initParams = new URLSearchParams(window.location.search);
+        if (initParams.get("pq")) sessionStorage.setItem("tis_pending_pq", initParams.get("pq"));
+        if (initParams.get("lesson")) sessionStorage.setItem("tis_pending_lesson", initParams.get("lesson"));
+      } catch (_) {}
       bootstrapPortal("profile");
     })();
   </script>
