@@ -1,21 +1,21 @@
-# The Insights Solution (TIS V2) — Setup & Maintenance Guide
+# The Insights Solution (TIS) — Production Repository Guide
 
-## 1. GitHub `tisv2` Repo ထဲသို့ ထည့်သွင်းပုံ
-1. ဆရာ့စက်ထဲတွင် `tisv2` ဖိုဒါတစ်ခု ဆောက်ပါ။
-2. ဤ Zip ဖိုင် (`tisv2_package.zip`) ထဲမှ ဖိုင်များ (`index.html`, `js/`, `data/`, `README_MAINTAIN.md`) ကို `tisv2/` ထဲသို့ ဖြည်ထည့်ပါ။
-3. မူလ `tis/` ဖိုဒါထဲရှိ **`Media_Files/`** ဖိုဒါတစ်ခုလုံးကို `tisv2/Media_Files/` အဖြစ် Copy ကူးထည့်ပါ။ (အသစ်ထည့်ထားသော `PBI_4.1.png`, `PBI_5.4.png` တို့ ပါဝင်ကြောင်း သေချာစစ်ဆေးပါ)
-4. GitHub Desktop မှတစ်ဆင့် `tisv2` Repository အသစ်ဖြင့် Commit & Push လုပ်ပြီး **Settings -> Pages** တွင် Deploy လုပ်ပါ။
+Live Website: https://arkarpro.github.io/tis/
 
-## 2. စာသားများကို Notepad / VS Code / GitHub မှ အလွယ်တကူ ပြင်ဆင်နည်း
-Google Sheets Apps Script ကို ခေါ်စရာမလိုတော့ဘဲ `tisv2/data/` ထဲရှိ JSON ဖိုင်များကို တိုက်ရိုက်ပြင်ဆင်နိုင်ပါသည်-
-- `data/C_PBI.json` — Power BI Basic to Master (22 Modules)
-- `data/C_DAE.json` — Data Analysis Full Package in Excel (11 Modules)
-- `data/C_EFBM.json` — Excel For Business Management (6 Modules)
-- `data/C_SQL.json` — SQL Course
-- `data/F_Hacks.json` — Excel 100+ Hacks & Formulas
-- `data/Reviews.json` — Student Reviews (63 Reviews)
-- `data/Projects.json` — Featured Data Projects
-- `data/QNA.json` — Frequently Asked Questions
+## 1. Repository Structure (`tis/`)
+- `index.html` — Main Academy Portal (Courses, Free Resources, Videos, Community, Study Guides)
+- `enroll.html` — Course Enrollment Popup Modal (`TIS_Users_DB > Enroll_Courses` & `Enrollments`)
+- `workshop_agenda.html` — Live Workshop Agenda Priority Voting App
+- `js/` — Core frontend modules (`main.js`, `api.js`, `auth.js`, `quiz.js`, `exam_engine.js`, `study_guides.js`, `engagement.js`)
+- `slides/` — Interactive SQL Course (`sql_course.html`), Study Guides (`study_guide.html`), Workshop Player (`workshop.html`), Reference Labs (`excel_formulas.html`, `dax_functions.html`, `sql_commands.html`), and Certification Exams (`exam_*.html`)
+- `data/` — Static JSON fallback datasets (`C_PBI.json`, `C_DAE.json`, `C_EFBM.json`, `C_SQL.json`, `F_Hacks.json`, `Reviews.json`, `Projects.json`, `QNA.json`)
+- `Media_Files/` — Optimized WebP images (`branding/logo1.webp`, `courses/`, `ads/`, `projects/`, `hacks/`, `articles/`, `reviews/`, `quizzes/`)
 
-## 3. Login နှင့် Mock Tests (Google Sheets Backend)
-- User Login / Google Sign-In / `Exam_Records` (`js/auth.js`) နှင့် PL-300 / Excel Mock Tests (`js/quiz.js`) တို့သည် မူလ Google Apps Script URL များအတိုင်း အလိုအလျောက် ဆက်လက်အလုပ်လုပ်ပါမည်။
+## 2. Reference Lab Canonical URLs
+- Excel Formulas: `slides/excel_formulas.html` (`slides/excel_lab.html` redirects here)
+- DAX Functions (382): `slides/dax_functions.html` (`slides/dax_lab.html` redirects here)
+- SQL Commands: `slides/sql_commands.html` (`slides/sql_lab.html` redirects here)
+
+## 3. Maintenance Hygiene Rules
+- Do **not** store Google Apps Script `.txt`/`.gs` backups or OAuth secrets inside this public GitHub repository; keep all Apps Script backups privately in Google Drive (`📝 Scripts & Documentation`).
+- Standard branding logo path: `Media_Files/branding/logo1.webp`.

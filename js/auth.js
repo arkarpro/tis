@@ -2,7 +2,7 @@
 // 🔐 Auth Flow Logic (Login, Register+OTP, Forgot+OTP+Reset, Google)
 // =================================================================
 
-const USERS_DB_URL = "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec"; // 👈 ပြောင်းရန်
+const USERS_DB_URL = (window.TIS_CONFIG && window.TIS_CONFIG.USERS_API_URL) || "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec"; // 👈 ပြောင်းရန်
 const GOOGLE_CLIENT_ID = "710420508887-aekrb2bugfeeaa3hnhv71o5etts76gnn.apps.googleusercontent.com"; // 👈 ပြောင်းရန်
 
 let tempEmail = ""; 

@@ -5,7 +5,7 @@
 
 const TIS_SLIDES_API_URL = typeof USERS_DB_URL !== "undefined"
   ? USERS_DB_URL
-  : "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
+  : (window.TIS_CONFIG && window.TIS_CONFIG.USERS_API_URL) || "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
 
 const TIS_STUDY_CLASSES = [
   { code: "DAE", label: "DAE (Excel Automation)" },

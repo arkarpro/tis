@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>TIS Free Live Workshop — Fabric, SQL & Power BI Agenda</title>
+  <link rel="canonical" href="https://arkarpro.github.io/tis/workshop_agenda.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -91,9 +93,10 @@
   <header class="sticky top-0 z-30 border-b border-gray-200 dark:border-[#252a34] bg-white/90 dark:bg-[#111317]/90 backdrop-blur-md">
     <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-[#FF511B] flex items-center justify-center font-extrabold text-white text-xs shrink-0">
+        <a href="index.html" title="Back to TIS Main Website"
+           class="w-8 h-8 rounded-lg bg-[#FF511B] hover:brightness-110 flex items-center justify-center font-extrabold text-white text-xs shrink-0 transition">
           TIS
-        </div>
+        </a>
         <div class="min-w-0">
           <p class="text-xs sm:text-sm font-bold tracking-tight truncate">Fabric, SQL &amp; Power BI Workshop</p>
           <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">Dec 26–27, 2026 • 1:00–3:00 PM</p>
@@ -101,6 +104,11 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <a href="index.html" title="TIS Main Website"
+           class="px-2.5 h-8 rounded-lg subtle-surface text-xs font-semibold text-gray-700 dark:text-[#c5cdd8] hover:border-gray-400 dark:hover:border-gray-500 transition inline-flex items-center gap-1">
+          <span>🏠</span>
+          <span class="hidden sm:inline">Home</span>
+        </a>
         <span id="syncBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium subtle-surface text-gray-600 dark:text-[#9ea7b5]">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
           <span id="syncBadgeText">Preview Mode</span>
@@ -440,7 +448,7 @@
         themeLabel.textContent = mode === "dark" ? "Light" : "Dark";
         safeSet("tis_ws_theme_v2", mode);
       }
-      applyTheme(safeGet("tis_ws_theme_v2", "dark"));
+      applyTheme(localStorage.getItem("tis_theme") || safeGet("tis_ws_theme_v2", "dark"));
       themeBtn.addEventListener("click", () => {
         const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
         applyTheme(next);

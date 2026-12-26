@@ -14,11 +14,11 @@
   const MASTER_CONTENT_API =
     typeof MASTER_API !== "undefined" && MASTER_API
       ? MASTER_API
-      : "https://script.google.com/macros/s/AKfycbwuwM_avvTVZyYqgXVwzF_IAd5klnlvdmJ13JwBWiByUxXAq7dXKAiuLB5sjSornBfH/exec";
+      : (window.TIS_CONFIG && window.TIS_CONFIG.MASTER_API_URL) || "https://script.google.com/macros/s/AKfycbwuwM_avvTVZyYqgXVwzF_IAd5klnlvdmJ13JwBWiByUxXAq7dXKAiuLB5sjSornBfH/exec";
 
   // TIS_Users_DB Web App API (for Visitor_Feedback Quick Pulse only)
   const FEEDBACK_API_URL =
-    "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
+    (window.TIS_CONFIG && window.TIS_CONFIG.USERS_API_URL) || "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
 
   const PULSE_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days per page
   const PULSE_DELAY_MS = 20000; // 20 seconds
@@ -122,7 +122,7 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
   function getActivePageKey() {

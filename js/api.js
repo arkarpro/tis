@@ -2,7 +2,7 @@
 // 🌐 The Insights Solution (TIS V2) - Hybrid Static-JSON + Live Google Sheet Engine
 // =========================================================================
 
-const MASTER_API = "https://script.google.com/macros/s/AKfycbwuwM_avvTVZyYqgXVwzF_IAd5klnlvdmJ13JwBWiByUxXAq7dXKAiuLB5sjSornBfH/exec";
+const MASTER_API = (window.TIS_CONFIG && window.TIS_CONFIG.MASTER_API_URL) || "https://script.google.com/macros/s/AKfycbwuwM_avvTVZyYqgXVwzF_IAd5klnlvdmJ13JwBWiByUxXAq7dXKAiuLB5sjSornBfH/exec";
 const DATA_CACHE = {};
 const LIVE_SYNCED_TABS = {};
 

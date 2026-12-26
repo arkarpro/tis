@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>သင်တန်း စာရင်းသွင်းရန် | The Insights Solution (TIS)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="js/config.js?v=20261226v1"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Myanmar:wght@400;500&display=swap" rel="stylesheet" />
@@ -164,7 +166,7 @@
 
   <script>
     (function () {
-      const USERS_API_URL = "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
+      const USERS_API_URL = (window.TIS_CONFIG && window.TIS_CONFIG.USERS_API_URL) || "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
 
       // Default catalog synced with TIS_Users_DB > Enroll_Courses (used as instant fallback before live fetch returns)
       const FALLBACK_COURSES = [
@@ -242,7 +244,8 @@
       // Close modal cleanly — returns right to the same page without reload if in popup iframe
       function closeEnrollModal() {
         if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: "TIS_CLOSE_ENROLL_MODAL" }, "*");
+          const _targetOrigin = (window.TIS_CONFIG && window.TIS_CONFIG.POST_MESSAGE_ORIGIN) || ((window.location.origin && window.location.origin !== "null") ? window.location.origin : "*");
+        window.parent.postMessage({ type: "TIS_CLOSE_ENROLL_MODAL" }, _targetOrigin);
           return;
         }
         if (window.history.length > 1) {

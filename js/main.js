@@ -750,13 +750,13 @@ function buildCourseBannerHtml(firstItem, pageName = "") {
 
   const hasWorkflow = pageName === "course_data_analysis" || pageName === "course_powerbi";
   const workflowBtnHtml = pageName === "course_data_analysis" ? `
-    <a href="slides/dae_slide.html" target="_blank" rel="noopener"
+    <a href="slides/dae_slide.html" target="_blank" rel="noopener noreferrer"
        class="w-full h-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#0B1220]/85 hover:bg-[#18243E] text-[#38BDF8] text-xs font-bold border border-[#38BDF8]/40 hover:border-[#38BDF8] text-center transition">
       <span class="truncate">🔄 Automation Workflow</span>
       <span class="shrink-0">↗</span>
     </a>
   ` : (pageName === "course_powerbi" ? `
-    <a href="slides/pbi_slide.html" target="_blank" rel="noopener"
+    <a href="slides/pbi_slide.html" target="_blank" rel="noopener noreferrer"
        class="w-full h-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#0B1220]/85 hover:bg-[#18243E] text-amber-400 text-xs font-bold border border-amber-400/40 hover:border-amber-400 text-center transition">
       <span class="truncate">📊 Power BI Workflow</span>
       <span class="shrink-0">↗</span>
@@ -771,7 +771,7 @@ function buildCourseBannerHtml(firstItem, pageName = "") {
   ` : "";
 
   const examBtnHtml = examUrl ? `
-    <a href="${escapeHtml(examUrl)}" target="_blank" rel="noopener"
+    <a href="${escapeHtml(examUrl)}" target="_blank" rel="noopener noreferrer"
        class="w-full h-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold border border-amber-400/45 hover:border-amber-300 text-center transition">
       <span class="truncate">🎓 Certification Exam</span>
       <span class="shrink-0">↗</span>
@@ -780,7 +780,7 @@ function buildCourseBannerHtml(firstItem, pageName = "") {
 
   const enrollSpanClass = !hasWorkflow && studyGuideBtnHtml && examBtnHtml ? "col-span-2" : "";
   const enrollBtnHtml = `
-    <a href="${escapeHtml(formLink)}" ${formLink.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}
+    <a href="${escapeHtml(formLink)}" ${formLink.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}
        class="${enrollSpanClass} w-full h-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] hover:from-[#3B82F6] hover:to-[#2563EB] text-white text-xs font-bold border border-[#38BDF8]/50 shadow-lg shadow-[#2F80ED]/25 text-center transition">
       <span class="truncate">💬 ${escapeHtml(btnText)}</span>
       <span class="shrink-0">➔</span>
@@ -808,7 +808,7 @@ function buildCourseBannerHtml(firstItem, pageName = "") {
         ${freeRef ? `
           <div class="border-l border-slate-700/80 pl-4">
             <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Free Reference</span>
-            <a href="${escapeHtml(freeRef.url)}" target="_blank" rel="noopener"
+            <a href="${escapeHtml(freeRef.url)}" target="_blank" rel="noopener noreferrer"
                class="text-sm font-semibold ${freeRef.color} hover:underline underline-offset-4 mt-0.5 inline-block transition">
               ${escapeHtml(freeRef.label)}
             </a>
@@ -885,7 +885,7 @@ function renderListIntoView(container, pageName, cfg, rawData) {
         <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-400 tabular-nums px-1">
           <span>Showing <strong id="visibleCount" class="text-[#38BDF8]">${activeItems.length}</strong> of ${activeItems.length} items</span>
           ${(pageName === "course_data_analysis" || pageName === "course_powerbi" || pageName === "excel_hacks") ? `
-            <a href="slides/onedrive_dataset_guide.html" target="_blank" rel="noopener" title="OneDrive Dataset Download & Shortcut Guide"
+            <a href="slides/onedrive_dataset_guide.html" target="_blank" rel="noopener noreferrer" title="OneDrive Dataset Download & Shortcut Guide"
                class="px-2.5 py-1 rounded-lg bg-[#0D9488]/15 border border-[#0D9488]/40 hover:border-[#0D9488] text-[11px] font-semibold text-[#0D9488] hover:text-white hover:bg-[#0D9488] transition">
               📂 OneDrive Dataset Guide ↗
             </a>
@@ -1106,7 +1106,7 @@ async function openHotAdsModal() {
             <h4 class="text-sm sm:text-base font-bold text-[#F8FAFC] leading-snug">${escapeHtml(ad.Title)}</h4>
             ${ad.Subtitle ? `<p class="text-xs text-[#94A3B8] leading-relaxed">${escapeHtml(ad.Subtitle)}</p>` : ""}
             <div class="pt-1">
-              <a href="${escapeHtml(link)}" ${link.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}
+              <a href="${escapeHtml(link)}" ${link.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""}
                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-[#2F80ED] to-[#1D4ED8] text-white border border-[#38BDF8]/40 transition">
                 <span>💬 ${escapeHtml(btnText)}</span>
                 <span>➔</span>
@@ -1325,7 +1325,7 @@ function paintVideoHub(container) {
                 ${current?.Duration ? `<span class="text-slate-400">• ⏱️ ${escapeHtml(current.Duration)}</span>` : ""}
               </div>
               ${notesUrl && notesUrl.startsWith("http") && !/youtu\.?be/i.test(notesUrl) ? `
-                <a href="${escapeHtml(notesUrl)}" target="_blank" rel="noopener"
+                <a href="${escapeHtml(notesUrl)}" target="_blank" rel="noopener noreferrer"
                    class="px-3.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 border border-emerald-400/40 text-emerald-300 hover:text-white text-xs font-bold transition">
                   📄 Lecture Notes / Files ↗
                 </a>

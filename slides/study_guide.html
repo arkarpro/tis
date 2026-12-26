@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>TIS Protected Study Guide — The Insights Solution</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="canonical" href="https://arkarpro.github.io/tis/slides/study_guide.html" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../js/config.js?v=20261226v1"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,7 +46,7 @@
     <!-- Row 1: Core Navigation -->
     <div class="px-2.5 sm:px-5 py-2 flex items-center justify-between gap-2 min-h-[48px]">
       <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
-        <a href="https://arkarpro.github.io/tis/" title="TIS Main Website"
+        <a href="../index.html" title="TIS Main Website"
            class="inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#131C31] hover:bg-[#1E293B] border border-slate-700 text-xs font-semibold text-slate-200 transition shrink-0">
           <span>🏠</span>
           <span class="hidden md:inline">TIS Home</span>
@@ -112,7 +114,7 @@
       </div>
 
       <div class="pt-2 border-t border-slate-800 flex items-center justify-center gap-3">
-        <a href="https://arkarpro.github.io/tis/" class="text-xs text-slate-400 hover:text-[#38BDF8] transition">← TIS Main Website သို့ ပြန်သွားရန်</a>
+        <a href="../index.html" class="text-xs text-slate-400 hover:text-[#38BDF8] transition">← TIS Main Website သို့ ပြန်သွားရန်</a>
       </div>
     </div>
   </main>
@@ -130,7 +132,7 @@
 
   <script>
     const GOOGLE_CLIENT_ID = "710420508887-aekrb2bugfeeaa3hnhv71o5etts76gnn.apps.googleusercontent.com";
-    const SLIDES_API_URL = "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
+    const SLIDES_API_URL = (window.TIS_CONFIG && window.TIS_CONFIG.USERS_API_URL) || "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
 
     const COURSE_META = {
       DAE: {
@@ -429,7 +431,7 @@
                         ${vids.length > 0 ? `
                           <div class="flex flex-wrap gap-1.5">
                             ${vids.map((url, idx) => `
-                              <a href="${escapeHtml(url)}" target="_blank" rel="noopener"
+                              <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
                                  class="flex-1 min-w-[90px] py-1.5 px-2.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-300 text-[11px] font-bold text-center transition">
                                 ${vids.length === 1 ? "🎬 Lesson Video ↗" : `🎬 Video ${idx + 1} ↗`}
                               </a>
@@ -504,7 +506,7 @@
         if (videos.length > 0) {
           const btnsHtml = videos.map((url, idx) => {
             const label = videos.length === 1 ? "🎬 Video" : `🎬 Video ${idx + 1}`;
-            return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener"
+            return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/45 text-rose-300 text-[11px] sm:text-xs font-bold transition shrink-0">
                       <span>${label}</span>
                       <span>↗</span>
