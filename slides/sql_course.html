@@ -2377,8 +2377,14 @@
         document.getElementById("pqCongratsModal").classList.add("hidden");
       }
 
+      let lastPqCongratsState = null;
+
       function openPqCongratsModal(item, payload) {
-        const qTitle = portalLang === "en" ? ((item.title_en && item.title_en.trim()) || item.lesson_id) : ((item.title_mm && item.title_mm.trim()) || (item.title_en && item.title_en.trim()) || item.lesson_id);
+        lastPqCongratsState = { item, payload };
+        const isEn = portalLang === "en";
+        const qTitle = isEn
+          ? ((item.title_en && item.title_en.trim()) || item.lesson_id)
+          : ((item.title_mm && item.title_mm.trim()) || (item.title_en && item.title_en.trim()) || item.lesson_id);
         const diff = (item.difficulty || "Practice").toUpperCase();
         const defaultXp = diff === "HARD" ? 100 : (diff === "MEDIUM" ? 75 : 50);
         const xp = (payload && parseInt(payload.xp, 10)) || defaultXp;
@@ -2386,23 +2392,35 @@
         activeCongratsUrl = pqUrl;
 
         document.getElementById("pqCongratsDiffBadge").textContent = `${diff} • +${xp} XP`;
-        document.getElementById("pqCongratsMessage").textContent =
-          `"${qTitle}" များကို SQL သုံးပြီး အောင်မြင်စွာဖြေရှင်းပေးခဲ့ပါသည်...`;
+        document.getElementById("pqCongratsMessage").textContent = isEn
+          ? `You have successfully solved the "${qTitle}" SQL business challenge!`
+          : `"${qTitle}" များကို SQL သုံးပြီး အောင်မြင်စွာဖြေရှင်းပေးခဲ့ပါသည်...`;
 
         const linkEl = document.getElementById("pqCongratsLink");
         linkEl.href = pqUrl;
         linkEl.textContent = pqUrl;
 
-        const caption = [
-          "Congratulations! 🎉",
-          `"${qTitle}" များကို SQL သုံးပြီး အောင်မြင်စွာဖြေရှင်းပေးခဲ့ပါသည်...`,
-          "",
-          "Click link on below 👇",
-          pqUrl,
-          "",
-          "🇲🇲 Learn SQL Business Insights with Myanmar — The Insights Solution (TIS)",
-          "#SQL #DataAnalytics #MyanmarTech #TheInsightsSolution"
-        ].join("\n");
+        const caption = isEn
+          ? [
+              "Congratulations! 🎉",
+              `I just solved the "${qTitle}" SQL business challenge on The Insights Solution (TIS) SQL Lab! 💪📊`,
+              "",
+              "Try it here 👇",
+              pqUrl,
+              "",
+              "🚀 Practice 100 Real-World SQL Business Questions — The Insights Solution (TIS)",
+              "#SQL #DataAnalytics #TheInsightsSolution"
+            ].join("\n")
+          : [
+              "Congratulations! 🎉",
+              `"${qTitle}" များကို SQL သုံးပြီး အောင်မြင်စွာဖြေရှင်းပေးခဲ့ပါသည်...`,
+              "",
+              "Click link on below 👇",
+              pqUrl,
+              "",
+              "🇲🇲 Learn SQL Business Insights with Myanmar — The Insights Solution (TIS)",
+              "#SQL #DataAnalytics #MyanmarTech #TheInsightsSolution"
+            ].join("\n");
         document.getElementById("pqCongratsCaption").value = caption;
         document.getElementById("pqCongratsToast").classList.add("hidden");
 
@@ -2413,6 +2431,9 @@
         const hasNext = idx >= 0 && idx < practiceList.length - 1;
         nextBtn.classList.toggle("hidden", !hasNext);
         nextBtn.dataset.nextLid = hasNext ? practiceList[idx + 1].lesson_id : "";
+        nextBtn.textContent = isEn ? "Next Question →" : "နောက်တစ်ပုဒ် →";
+        const doneBtn = document.getElementById("pqCongratsDoneBtn");
+        if (doneBtn) doneBtn.textContent = isEn ? "Close" : "ပိတ်မယ်";
 
         document.getElementById("pqCongratsModal").classList.remove("hidden");
       }
@@ -2450,7 +2471,7 @@
         const btn = document.getElementById("pqCongratsCopyBtn");
         if (ok) {
           btn.textContent = "✓ Copied Caption & Link!";
-          showPqCongratsToast("Caption နဲ့ Link ကို Copy ကူးပြီးပါပြီ ✓");
+          showPqCongratsToast(portalLang === "en" ? "Caption & Link copied ✓" : "Caption နဲ့ Link ကို Copy ကူးပြီးပါပြီ ✓");
           setTimeout(() => (btn.textContent = "📋 Copy Caption & Link"), 2000);
         }
       });
@@ -2744,6 +2765,10 @@
               if (typeof leaderboardData !== "undefined" && leaderboardData) renderLeaderboardView();
             }
           } catch (_) {}
+        }
+        const pqModalEl = document.getElementById("pqCongratsModal");
+        if (pqModalEl && !pqModalEl.classList.contains("hidden") && lastPqCongratsState) {
+          openPqCongratsModal(lastPqCongratsState.item, lastPqCongratsState.payload);
         }
       }
 
