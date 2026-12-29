@@ -1079,7 +1079,12 @@
           );
         }
 
-        // 3. Defer auto-opening of slide #congratsModal until parent Feedback box is submitted/closed
+        // 3. Prevent Run & Check Answer from auto-popping #congratsModal; only show via Feedback Submit/Close or "Finish & Celebrate"
+        out = out.replace(/setTimeout\(\s*openCongratsModal\s*,\s*450\s*\)\s*;?/g, "/* congrats triggered via Feedback close or Finish & Celebrate */");
+        out = out.replace(
+          "completed: Boolean(isFinal || doneCount >= STEPS.length),",
+          "completed: Boolean(isFinal || doneCount >= STEPS.length), is_last_step: (typeof state !== 'undefined' && typeof STEPS !== 'undefined' ? state.idx === STEPS.length - 1 : true),"
+        );
         if (out.includes("function openCongratsModal() {")) {
           out = out.replace(
             "function openCongratsModal() {",
@@ -2308,11 +2313,10 @@
               openPqCongratsModal(item, d);
             } else {
               const hasUserFeedback = Boolean(d.feedback_choice && d.feedback_choice !== "Completed");
-              if (!hasUserFeedback && !promptedFeedbackIds.has(item.lesson_id)) {
+              const isOnLastStep = (typeof d.is_last_step === "boolean") ? d.is_last_step : true;
+              if (isOnLastStep && !hasUserFeedback && !promptedFeedbackIds.has(item.lesson_id)) {
                 promptedFeedbackIds.add(item.lesson_id);
                 openFeedbackModalForLesson(item);
-              } else {
-                triggerSlideCongratsModal();
               }
             }
           }
