@@ -779,24 +779,29 @@
     </div>
   </div>
 
-  <!-- END-OF-LESSON FEEDBACK MODAL -->
-  <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="surface-card rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold">🎉 သင်ခန်းစာ ပြီးဆုံးပါပြီ — Feedback ပေးခဲ့ပါဦး</h3>
-        <button id="closeFbBtn" type="button" class="text-muted hover:text-rose-500 text-xs">✕</button>
+  <!-- END-OF-LESSON FEEDBACK BAR (BOTTOM FLOATING DRAWER) -->
+  <div id="feedbackModal" class="hidden fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.25rem)] max-w-lg pointer-events-auto">
+    <div class="surface-card rounded-2xl w-full p-4 sm:p-5 space-y-3 shadow-2xl border-2 border-rose-500/35">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold leading-snug">🎉 သင်ခန်းစာ ပြီးဆုံးပါပြီ — Feedback ပေးခဲ့ပါဦး</h3>
+          <p id="fbLessonLabel" class="text-xs text-muted truncate mt-0.5"></p>
+        </div>
+        <button id="closeFbBtn" type="button" aria-label="Close feedback" class="shrink-0 w-7 h-7 rounded-lg surface-subtle text-muted hover:text-rose-500 text-xs flex items-center justify-center">✕</button>
       </div>
-      <p id="fbLessonLabel" class="text-xs text-muted"></p>
       <div class="grid grid-cols-3 gap-2">
-        <button type="button" data-fb="Helpful" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium">👍 Helpful</button>
-        <button type="button" data-fb="Not Sure" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium">🤔 Not Sure</button>
-        <button type="button" data-fb="Ask" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium">💬 Ask</button>
+        <button type="button" data-fb="Helpful" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium border border-transparent">👍 Helpful</button>
+        <button type="button" data-fb="Not Sure" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium border border-transparent">🤔 Not Sure</button>
+        <button type="button" data-fb="Ask" class="fb-chip py-2 rounded-lg surface-subtle text-xs font-medium border border-transparent">💬 Ask</button>
       </div>
       <textarea id="fbNoteInput" rows="2" placeholder="မေးချင်တာ (သို့) အကြံပြုချက်ရှိရင် ရေးခဲ့နိုင်ပါတယ် (Optional)..."
                 class="w-full rounded-lg surface-subtle px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400"></textarea>
-      <div class="flex justify-end gap-2">
-        <button id="skipFbBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs text-muted">Skip</button>
-        <button id="submitFbBtn" type="button" class="px-4 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold">Submit</button>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] text-muted">Submit (သို့) Close နှိပ်လျှင် Congratulations Box ပေါ်လာပါမည်</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="skipFbBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs text-muted hover:text-rose-500">Skip</button>
+          <button id="submitFbBtn" type="button" class="px-4 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold">Submit</button>
+        </div>
       </div>
     </div>
   </div>
@@ -938,7 +943,7 @@
 
       // ---- Centralized Light-Mode Contrast Fix + Pure JS SQL Autocomplete Injector ----
       const TIS_SQL_AUTOCOMPLETE_JS = "\n(function () {\n  if (window.__TIS_SQL_AC_INIT__) return;\n  window.__TIS_SQL_AC_INIT__ = true;\n\n  var STORAGE_KEY = \"tis_sql_autohint\";\n  function isHintEnabled() {\n    try { return localStorage.getItem(STORAGE_KEY) !== \"off\"; } catch (e) { return true; }\n  }\n  function setHintEnabled(val) {\n    try { localStorage.setItem(STORAGE_KEY, val ? \"on\" : \"off\"); } catch (e) {}\n  }\n\n  var SQL_KEYWORDS = [\n    \"SELECT\", \"FROM\", \"WHERE\", \"GROUP BY\", \"HAVING\", \"ORDER BY\", \"LIMIT\", \"OFFSET\",\n    \"AS\", \"DISTINCT\", \"AND\", \"OR\", \"NOT\", \"IN\", \"NOT IN\", \"BETWEEN\", \"LIKE\",\n    \"IS NULL\", \"IS NOT NULL\", \"ASC\", \"DESC\",\n    \"INNER JOIN\", \"LEFT JOIN\", \"RIGHT JOIN\", \"JOIN\", \"ON\",\n    \"UNION\", \"UNION ALL\", \"CASE\", \"WHEN\", \"THEN\", \"ELSE\", \"END\",\n    \"WITH\", \"OVER\", \"PARTITION BY\"\n  ];\n  var SQL_FUNCTIONS = [\n    { label: \"COUNT(*)\", insert: \"COUNT(*)\", cursorBack: 0 },\n    { label: \"COUNT(DISTINCT )\", insert: \"COUNT(DISTINCT )\", cursorBack: 1 },\n    { label: \"COUNT()\", insert: \"COUNT()\", cursorBack: 1 },\n    { label: \"SUM()\", insert: \"SUM()\", cursorBack: 1 },\n    { label: \"AVG()\", insert: \"AVG()\", cursorBack: 1 },\n    { label: \"MIN()\", insert: \"MIN()\", cursorBack: 1 },\n    { label: \"MAX()\", insert: \"MAX()\", cursorBack: 1 },\n    { label: \"ROUND()\", insert: \"ROUND(, 2)\", cursorBack: 4 },\n    { label: \"COALESCE()\", insert: \"COALESCE(, 0)\", cursorBack: 4 },\n    { label: \"IFNULL()\", insert: \"IFNULL(, 0)\", cursorBack: 4 },\n    { label: \"UPPER()\", insert: \"UPPER()\", cursorBack: 1 },\n    { label: \"LOWER()\", insert: \"LOWER()\", cursorBack: 1 },\n    { label: \"LENGTH()\", insert: \"LENGTH()\", cursorBack: 1 },\n    { label: \"SUBSTR()\", insert: \"SUBSTR(, 1, 4)\", cursorBack: 7 },\n    { label: \"STRFTIME()\", insert: \"STRFTIME('%Y-%m', )\", cursorBack: 1 },\n    { label: \"ROW_NUMBER() OVER ()\", insert: \"ROW_NUMBER() OVER ()\", cursorBack: 1 },\n    { label: \"RANK() OVER ()\", insert: \"RANK() OVER ()\", cursorBack: 1 },\n    { label: \"DENSE_RANK() OVER ()\", insert: \"DENSE_RANK() OVER ()\", cursorBack: 1 }\n  ];\n\n  var SKIP_COL_TOKENS = {\n    \"PRIMARY\": 1, \"KEY\": 1, \"FOREIGN\": 1, \"CONSTRAINT\": 1, \"UNIQUE\": 1, \"CHECK\": 1,\n    \"INTEGER\": 1, \"INT\": 1, \"TEXT\": 1, \"REAL\": 1, \"NUMERIC\": 1, \"BLOB\": 1, \"VARCHAR\": 1,\n    \"DECIMAL\": 1, \"DATE\": 1, \"DATETIME\": 1, \"BOOLEAN\": 1, \"NOT\": 1, \"NULL\": 1, \"DEFAULT\": 1,\n    \"AUTOINCREMENT\": 1, \"REFERENCES\": 1\n  };\n\n  function collectSchemaCatalog() {\n    var tables = {};\n    var cols = {};\n\n    // 1. Parse CREATE TABLE statements from inline <script> blocks\n    var scripts = document.querySelectorAll(\"script\");\n    var ctRegex = /CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?[`\"'\\[]?([a-zA-Z_][a-zA-Z0-9_]*)[`\"'\\]]?\\s*\\(([^;]+?)\\)/gi;\n    for (var s = 0; s < scripts.length; s++) {\n      var txt = scripts[s].textContent || \"\";\n      if (txt.indexOf(\"CREATE TABLE\") === -1 && txt.indexOf(\"create table\") === -1) continue;\n      // Unescape \\n inside JS string literals so column lines parse cleanly\n      var normalized = txt.replace(/\\\\n/g, \"\\n\").replace(/\\\\t/g, \" \");\n      var m;\n      ctRegex.lastIndex = 0;\n      while ((m = ctRegex.exec(normalized)) !== null) {\n        var tName = m[1];\n        if (tName && !SKIP_COL_TOKENS[tName.toUpperCase()]) tables[tName] = true;\n        var body = m[2] || \"\";\n        // Split top-level commas (ignore commas inside DECIMAL(10,2))\n        var depth = 0, start = 0, parts = [];\n        for (var i = 0; i < body.length; i++) {\n          var ch = body[i];\n          if (ch === \"(\") depth++;\n          else if (ch === \")\") depth = Math.max(0, depth - 1);\n          else if (ch === \",\" && depth === 0) { parts.push(body.slice(start, i)); start = i + 1; }\n        }\n        parts.push(body.slice(start));\n        for (var p = 0; p < parts.length; p++) {\n          var line = parts[p].trim();\n          var cm = line.match(/^[`\"'\\[]?([a-zA-Z_][a-zA-Z0-9_]*)[`\"'\\]]?\\s+/);\n          if (cm && cm[1] && !SKIP_COL_TOKENS[cm[1].toUpperCase()]) {\n            cols[cm[1]] = true;\n          }\n        }\n      }\n    }\n\n    // 2. Scan rendered Practice Table <th> headers as fallback/supplement\n    var ths = document.querySelectorAll(\"table th\");\n    for (var t = 0; t < ths.length; t++) {\n      var h = (ths[t].textContent || \"\").trim();\n      if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(h) && !SKIP_COL_TOKENS[h.toUpperCase()]) {\n        cols[h] = true;\n      }\n    }\n\n    // 3. Live SQLite db if exposed on window\n    try {\n      if (window.db && typeof window.db.exec === \"function\") {\n        var res = window.db.exec(\"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'\");\n        if (res && res[0] && res[0].values) {\n          res[0].values.forEach(function (row) {\n            var tn = String(row[0] || \"\");\n            if (tn) {\n              tables[tn] = true;\n              var info = window.db.exec(\"PRAGMA table_info(\" + tn + \")\");\n              if (info && info[0] && info[0].values) {\n                info[0].values.forEach(function (r) { if (r[1]) cols[String(r[1])] = true; });\n              }\n            }\n          });\n        }\n      }\n    } catch (e) {}\n\n    var items = [];\n    Object.keys(tables).sort().forEach(function (name) {\n      items.push({ label: name, insert: name, cursorBack: 0, kind: \"TBL\", kindLabel: \"TABLE\" });\n    });\n    Object.keys(cols).sort().forEach(function (name) {\n      if (!tables[name]) items.push({ label: name, insert: name, cursorBack: 0, kind: \"COL\", kindLabel: \"COL\" });\n    });\n    SQL_KEYWORDS.forEach(function (kw) {\n      items.push({ label: kw, insert: kw, cursorBack: 0, kind: \"KW\", kindLabel: \"SQL\" });\n    });\n    SQL_FUNCTIONS.forEach(function (fn) {\n      items.push({ label: fn.label, insert: fn.insert, cursorBack: fn.cursorBack, kind: \"FN\", kindLabel: \"FUNC\" });\n    });\n    return items;\n  }\n\n  function isSqlTextarea(ta) {\n    if (!ta || ta.tagName !== \"TEXTAREA\") return false;\n    if (ta.readOnly || ta.disabled) return false;\n    var id = (ta.id || \"\").toLowerCase();\n    if (id.indexOf(\"share\") !== -1 || id.indexOf(\"feedback\") !== -1 || id.indexOf(\"note\") !== -1) return false;\n    var cls = (ta.className || \"\").toLowerCase();\n    var ph = (ta.getAttribute(\"placeholder\") || \"\").toLowerCase();\n    var val = (ta.value || \"\").toUpperCase();\n    if (id.indexOf(\"sql\") !== -1 || id.indexOf(\"query\") !== -1 || id.indexOf(\"editor\") !== -1) return true;\n    if (cls.indexOf(\"sql\") !== -1 || cls.indexOf(\"code\") !== -1 || cls.indexOf(\"font-mono\") !== -1) return true;\n    if (ph.indexOf(\"select\") !== -1 || ph.indexOf(\"sql\") !== -1 || ph.indexOf(\"query\") !== -1) return true;\n    if (val.indexOf(\"SELECT\") !== -1 || val.indexOf(\"-- \") !== -1) return true;\n    return false;\n  }\n\n  // Caret coordinate calculator using a hidden mirror div\n  var MIRROR_PROPS = [\n    \"direction\", \"boxSizing\", \"width\", \"height\", \"overflowX\", \"overflowY\",\n    \"borderTopWidth\", \"borderRightWidth\", \"borderBottomWidth\", \"borderLeftWidth\",\n    \"paddingTop\", \"paddingRight\", \"paddingBottom\", \"paddingLeft\",\n    \"fontStyle\", \"fontVariant\", \"fontWeight\", \"fontStretch\", \"fontSize\",\n    \"fontSizeAdjust\", \"lineHeight\", \"fontFamily\", \"textAlign\", \"textTransform\",\n    \"textIndent\", \"textDecoration\", \"letterSpacing\", \"wordSpacing\", \"tabSize\"\n  ];\n  function getCaretViewportPos(ta, pos) {\n    var div = document.createElement(\"div\");\n    var style = window.getComputedStyle(ta);\n    div.style.position = \"fixed\";\n    div.style.visibility = \"hidden\";\n    div.style.whiteSpace = \"pre-wrap\";\n    div.style.wordWrap = \"break-word\";\n    div.style.top = \"0px\";\n    div.style.left = \"-9999px\";\n    for (var i = 0; i < MIRROR_PROPS.length; i++) {\n      var p = MIRROR_PROPS[i];\n      div.style[p] = style[p];\n    }\n    div.textContent = ta.value.substring(0, pos);\n    var span = document.createElement(\"span\");\n    span.textContent = ta.value.substring(pos) || \".\";\n    div.appendChild(span);\n    document.body.appendChild(div);\n    var rect = ta.getBoundingClientRect();\n    var lh = parseFloat(style.lineHeight) || (parseFloat(style.fontSize) || 14) * 1.4;\n    var left = rect.left + span.offsetLeft - ta.scrollLeft;\n    var top = rect.top + span.offsetTop - ta.scrollTop + lh + 2;\n    document.body.removeChild(div);\n    return { left: left, top: top };\n  }\n\n  var popup = null;\n  var activeTa = null;\n  var activeMatches = [];\n  var activeIdx = 0;\n  var activeTokenStart = 0;\n  var catalogCache = null;\n\n  function ensurePopup() {\n    if (popup) return popup;\n    popup = document.createElement(\"div\");\n    popup.id = \"tis-sql-ac-popup\";\n    popup.className = \"tis-sql-ac-popup\";\n    popup.style.display = \"none\";\n    document.body.appendChild(popup);\n    return popup;\n  }\n\n  function hidePopup() {\n    if (popup) popup.style.display = \"none\";\n    activeMatches = [];\n    activeIdx = 0;\n  }\n\n  function getMatches(prefix, forceAll) {\n    if (!catalogCache || catalogCache.length < 35) catalogCache = collectSchemaCatalog();\n    var up = (prefix || \"\").toUpperCase();\n    if (!up && !forceAll) return [];\n    var starts = [], contains = [];\n    for (var i = 0; i < catalogCache.length; i++) {\n      var it = catalogCache[i];\n      var lblUp = it.label.toUpperCase();\n      if (!up) {\n        starts.push(it);\n      } else if (lblUp === up) {\n        // Exact match already typed \u2014 don't pop up unless forced\n        if (forceAll) starts.push(it);\n      } else if (lblUp.indexOf(up) === 0) {\n        starts.push(it);\n      } else if (up.length >= 2 && lblUp.indexOf(up) !== -1) {\n        contains.push(it);\n      }\n    }\n    // Sort prefix matches: exact prefix shorter labels first, keeping TBL/COL/KW balanced\n    var rank = { KW: 1, TBL: 2, COL: 2, FN: 3 };\n    starts.sort(function (a, b) {\n      if (rank[a.kind] !== rank[b.kind]) return rank[a.kind] - rank[b.kind];\n      return a.label.length - b.label.length;\n    });\n    return starts.concat(contains).slice(0, 8);\n  }\n\n  function applySelection(idx) {\n    if (!activeTa || !activeMatches[idx]) return;\n    var item = activeMatches[idx];\n    var val = activeTa.value;\n    var end = activeTa.selectionStart;\n    var before = val.substring(0, activeTokenStart);\n    var after = val.substring(end);\n    activeTa.value = before + item.insert + after;\n    var newCaret = before.length + item.insert.length - (item.cursorBack || 0);\n    activeTa.setSelectionRange(newCaret, newCaret);\n    activeTa.focus();\n    activeTa.dispatchEvent(new Event(\"input\", { bubbles: true }));\n    hidePopup();\n  }\n\n  function renderPopup(ta) {\n    var box = ensurePopup();\n    if (!activeMatches.length) { hidePopup(); return; }\n    box.innerHTML = \"\";\n    activeMatches.forEach(function (item, idx) {\n      var row = document.createElement(\"div\");\n      row.className = \"tis-sql-ac-item\" + (idx === activeIdx ? \" is-active\" : \"\");\n      row.innerHTML =\n        '<span class=\"tis-sql-ac-label\">' + item.label.replace(/</g, \"&lt;\") + '</span>' +\n        '<span class=\"tis-sql-ac-badge tis-ac-' + item.kind.toLowerCase() + '\">' + item.kindLabel + '</span>';\n      row.addEventListener(\"mousedown\", function (e) {\n        e.preventDefault();\n        applySelection(idx);\n      });\n      box.appendChild(row);\n    });\n    var pos = getCaretViewportPos(ta, ta.selectionStart);\n    box.style.display = \"block\";\n    var bw = box.offsetWidth || 230;\n    var bh = box.offsetHeight || 180;\n    var left = Math.min(Math.max(8, pos.left), Math.max(8, window.innerWidth - bw - 12));\n    var top = pos.top;\n    if (top + bh > window.innerHeight - 10) {\n      top = Math.max(8, pos.top - bh - 26);\n    }\n    box.style.left = left + \"px\";\n    box.style.top = top + \"px\";\n  }\n\n  function updateAutocomplete(ta, forceAll) {\n    if (!isHintEnabled() && !forceAll) { hidePopup(); return; }\n    var pos = ta.selectionStart;\n    if (pos !== ta.selectionEnd) { hidePopup(); return; }\n    var textBefore = ta.value.substring(0, pos);\n    // Do not trigger inside single-quoted string or -- comment on current line\n    var lineStart = textBefore.lastIndexOf(\"\\n\") + 1;\n    var curLine = textBefore.substring(lineStart);\n    if (curLine.indexOf(\"--\") !== -1) { hidePopup(); return; }\n    var quotes = (curLine.match(/'/g) || []).length;\n    if (quotes % 2 === 1) { hidePopup(); return; }\n\n    var m = textBefore.match(/([a-zA-Z_][a-zA-Z0-9_]*)$/);\n    var prefix = m ? m[1] : \"\";\n    if (!prefix && !forceAll) { hidePopup(); return; }\n    activeTa = ta;\n    activeTokenStart = pos - prefix.length;\n    activeMatches = getMatches(prefix, forceAll);\n    activeIdx = 0;\n    renderPopup(ta);\n  }\n\n  function refreshAllToggleButtons() {\n    var on = isHintEnabled();\n    var btns = document.querySelectorAll(\".tis-ac-toggle-btn\");\n    for (var i = 0; i < btns.length; i++) {\n      btns[i].classList.toggle(\"is-on\", on);\n      btns[i].textContent = on ? \"\u2728 Auto-Hint: ON\" : \"Auto-Hint: OFF\";\n      btns[i].title = on ? \"SQL Code Autocomplete \u1016\u103d\u1004\u1037\u103a\u1011\u102c\u1038\u1015\u102b\u101e\u100a\u103a (\u1015\u102d\u1010\u103a\u101b\u1014\u103a\u1014\u103e\u102d\u1015\u103a\u1015\u102b)\" : \"SQL Code Autocomplete \u1015\u102d\u1010\u103a\u1011\u102c\u1038\u1015\u102b\u101e\u100a\u103a (\u1016\u103d\u1004\u1037\u103a\u101b\u1014\u103a\u1014\u103e\u102d\u1015\u103a\u1015\u102b)\";\n    }\n    if (!on) hidePopup();\n  }\n\n  function attachToggleNear(ta) {\n    if (ta.dataset.tisAcToggleAttached) return;\n    ta.dataset.tisAcToggleAttached = \"1\";\n    var btn = document.createElement(\"button\");\n    btn.type = \"button\";\n    btn.className = \"tis-ac-toggle-btn\";\n    btn.addEventListener(\"click\", function (e) {\n      e.preventDefault();\n      e.stopPropagation();\n      setHintEnabled(!isHintEnabled());\n      refreshAllToggleButtons();\n      ta.focus();\n    });\n\n    // Try placing cleanly inside the nearest editor header bar if present\n    var placed = false;\n    var prev = ta.previousElementSibling;\n    if (prev && prev.tagName === \"DIV\" && prev.children.length >= 1 && prev.offsetHeight > 16 && prev.offsetHeight < 56) {\n      var rightGroup = document.createElement(\"div\");\n      rightGroup.style.display = \"inline-flex\";\n      rightGroup.style.alignItems = \"center\";\n      rightGroup.style.gap = \"8px\";\n      if (prev.lastElementChild && prev.children.length >= 2) {\n        var lastEl = prev.lastElementChild;\n        prev.insertBefore(rightGroup, lastEl);\n        rightGroup.appendChild(btn);\n        rightGroup.appendChild(lastEl);\n      } else {\n        prev.appendChild(btn);\n      }\n      placed = true;\n    }\n    if (!placed && ta.parentNode) {\n      var bar = document.createElement(\"div\");\n      bar.style.display = \"flex\";\n      bar.style.justifyContent = \"flex-end\";\n      bar.style.marginBottom = \"4px\";\n      bar.appendChild(btn);\n      ta.parentNode.insertBefore(bar, ta);\n    }\n    refreshAllToggleButtons();\n  }\n\n  function attachToTextarea(ta) {\n    if (!isSqlTextarea(ta) || ta.dataset.tisAcBound) return;\n    ta.dataset.tisAcBound = \"1\";\n    attachToggleNear(ta);\n\n    ta.addEventListener(\"input\", function () {\n      updateAutocomplete(ta, false);\n    });\n    ta.addEventListener(\"keydown\", function (e) {\n      if (e.ctrlKey && e.code === \"Space\") {\n        e.preventDefault();\n        catalogCache = collectSchemaCatalog();\n        updateAutocomplete(ta, true);\n        return;\n      }\n      if (!popup || popup.style.display === \"none\" || !activeMatches.length) return;\n      if (e.key === \"ArrowDown\") {\n        e.preventDefault();\n        activeIdx = (activeIdx + 1) % activeMatches.length;\n        renderPopup(ta);\n      } else if (e.key === \"ArrowUp\") {\n        e.preventDefault();\n        activeIdx = (activeIdx - 1 + activeMatches.length) % activeMatches.length;\n        renderPopup(ta);\n      } else if (e.key === \"Tab\" || (e.key === \"Enter\" && !e.ctrlKey && !e.metaKey)) {\n        e.preventDefault();\n        applySelection(activeIdx);\n      } else if (e.key === \"Escape\") {\n        e.preventDefault();\n        hidePopup();\n      }\n    });\n    ta.addEventListener(\"blur\", function () {\n      setTimeout(hidePopup, 140);\n    });\n    ta.addEventListener(\"scroll\", hidePopup);\n  }\n\n  function scanEditors() {\n    catalogCache = collectSchemaCatalog();\n    var list = document.querySelectorAll(\"textarea\");\n    for (var i = 0; i < list.length; i++) attachToTextarea(list[i]);\n  }\n\n  if (document.readyState === \"loading\") {\n    document.addEventListener(\"DOMContentLoaded\", scanEditors);\n  } else {\n    scanEditors();\n  }\n  setTimeout(scanEditors, 500);\n  setTimeout(scanEditors, 1600);\n\n  if (window.MutationObserver) {\n    var obs = new MutationObserver(function () {\n      var list = document.querySelectorAll(\"textarea\");\n      for (var i = 0; i < list.length; i++) attachToTextarea(list[i]);\n    });\n    if (document.body) obs.observe(document.body, { childList: true, subtree: true });\n  }\n})();\n";
-      function patchSlideLightModeHtml(rawHtml) {
+      function patchSlideLightModeHtml(rawHtml, lessonId) {
         if (!rawHtml || typeof rawHtml !== "string") return rawHtml;
         const twConfigTag = `<script>if (window.tailwind) { tailwind.config = { darkMode: 'class' }; }<\/script>`;
         const lightCssTag = `<style id="tis-light-contrast-fix">
@@ -1061,16 +1066,119 @@
         } else {
           out = `${twConfigTag}\n${lightCssTag}\n` + out;
         }
+        // 1. Fix double-escaped literal "\\n" inside slide share caption arrays
+        out = out.replace(/\.join\(\s*["']\\\\n["']\s*\)/g, '.join("\\n")');
+
+        // 2. Align hardcoded lesson SHARE_URL with the actual opened lessonId
+        if (lessonId) {
+          const safeLid = encodeURIComponent(String(lessonId));
+          const canonicalLessonUrl = `${window.location.origin}${window.location.pathname}?lesson=${safeLid}`;
+          out = out.replace(
+            /https:\/\/arkarpro\.github\.io\/tis\/slides\/sql_course\.html\?lesson=[A-Za-z0-9_\-]+/g,
+            canonicalLessonUrl
+          );
+        }
+
+        // 3. Defer auto-opening of slide #congratsModal until parent Feedback box is submitted/closed
+        if (out.includes("function openCongratsModal() {")) {
+          out = out.replace(
+            "function openCongratsModal() {",
+            "function openCongratsModal(fromPortal) { if (!fromPortal && !window.__tisFeedbackDone) { window.__tisPendingCongrats = true; return; }"
+          );
+          out = out.replace(
+            "function closeCongratsModal() {",
+            "window.__tisOpenCongratsModal = openCongratsModal; function closeCongratsModal() {"
+          );
+        }
+
+        const bridgeScriptTag = `<script id="tis-portal-bridge">
+(function () {
+  window.__tisFeedbackDone = false;
+  window.__tisPendingCongrats = false;
+  var _bridgeLessonId = ${JSON.stringify(lessonId || "")};
+  var _bridgeOrigin = ${JSON.stringify(window.location.origin + window.location.pathname)};
+
+  function cleanCaption(raw) {
+    return String(raw || "").replace(/\\\\n/g, "\\n").trim();
+  }
+
+  function getCanonicalUrl() {
+    var linkEl = document.getElementById("congratsShareLink");
+    if (linkEl && linkEl.href) return linkEl.href;
+    if (_bridgeLessonId) return _bridgeOrigin + "?lesson=" + encodeURIComponent(_bridgeLessonId);
+    return _bridgeOrigin;
+  }
+
+  function getSlideCaption() {
+    var capEl = document.getElementById("congratsCaption");
+    if (capEl && typeof capEl.value === "string" && capEl.value.trim()) {
+      return cleanCaption(capEl.value);
+    }
+    var prevEl = document.getElementById("sharePreview");
+    if (prevEl && prevEl.textContent && prevEl.textContent.trim()) {
+      return cleanCaption(prevEl.textContent);
+    }
+    return "Congratulations! 🎉 " + getCanonicalUrl();
+  }
+
+  function showLocalToast(msg) {
+    var toast = document.getElementById("congratsToast");
+    if (toast) {
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+    }
+  }
+
+  // Intercept LinkedIn & Facebook share buttons inside slide iframe and delegate to parent window
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("#shareLinkedinBtn, #shareFacebookBtn") : null;
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    var platform = btn.id === "shareLinkedinBtn" ? "linkedin" : "facebook";
+    var caption = getSlideCaption();
+    var capEl = document.getElementById("congratsCaption");
+    if (capEl) capEl.value = caption;
+    var url = getCanonicalUrl();
+    try {
+      window.parent.postMessage({
+        type: "tis_share_request",
+        platform: platform,
+        caption: caption,
+        url: url
+      }, "*");
+    } catch (_) {}
+  }, true);
+
+  // Listen for parent commands (show congrats after feedback closes, or show share toast)
+  window.addEventListener("message", function (ev) {
+    var d = ev.data || {};
+    if (d.type === "tis_show_congrats") {
+      window.__tisFeedbackDone = true;
+      if (typeof window.__tisOpenCongratsModal === "function") {
+        window.__tisOpenCongratsModal(true);
+      } else {
+        var m = document.getElementById("congratsModal");
+        if (m) m.classList.remove("hidden");
+      }
+    } else if (d.type === "tis_share_toast" && d.message) {
+      showLocalToast(d.message);
+    }
+  });
+})();
+<\/script>`;
+
         if (out.includes("</body>")) {
-          out = out.replace("</body>", `${acScriptTag}\n</body>`);
+          out = out.replace("</body>", `${acScriptTag}\n${bridgeScriptTag}\n</body>`);
         } else {
-          out = out + `\n${acScriptTag}`;
+          out = out + `\n${acScriptTag}\n${bridgeScriptTag}`;
         }
         return out;
       }
 
       // ---- Navigation Switcher ----
       function switchView(viewName) {
+        if (typeof closeFeedbackModal === "function") closeFeedbackModal(false);
         currentView = viewName;
         ["viewLoginGate", "viewLoading", "viewProfile", "viewPractice", "viewLearn", "viewReader"].forEach((id) => {
           document.getElementById(id).classList.add("hidden");
@@ -1627,6 +1735,7 @@
       }
 
       async function openItemInReader(lessonId, kind) {
+        if (typeof closeFeedbackModal === "function") closeFeedbackModal(false);
         const item = catalog.find((x) => x.lesson_id === lessonId);
         if (!item) return;
         activeLessonId = lessonId;
@@ -1700,7 +1809,7 @@
         const token = localStorage.getItem("tis_google_token") || "";
         const res = await apiPost({ action: "getSqlCourseSlide", lesson_id: lessonId, token });
         if (res && res.status === "success" && res.html) {
-          const patched = patchSlideLightModeHtml(res.html);
+          const patched = patchSlideLightModeHtml(res.html, lessonId);
           slideCache[lessonId] = patched;
           overlay.classList.add("hidden");
           frame.srcdoc = patched;
@@ -1745,12 +1854,77 @@
         return `🚀 I've completed ${totalDone} SQL lessons & business questions on The Insights Solution (TIS) SQL Learning Zone! Practice real-world SQL here: ${refUrl}`;
       }
 
+      function isMobileBrowser() {
+        return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ||
+          (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
+      }
+
+      async function copyTextSafe(text) {
+        const clean = String(text || "");
+        try {
+          await navigator.clipboard.writeText(clean);
+          return true;
+        } catch (_) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = clean;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            return true;
+          } catch (__) {
+            return false;
+          }
+        }
+      }
+
+      async function executeSocialShare({ platform, caption, url, onToast }) {
+        const cleanCaption = String(caption || "").replace(/\\n/g, "\n").trim();
+        const shareUrl = String(url || window.location.href).trim();
+        await copyTextSafe(cleanCaption || shareUrl);
+
+        // On Mobile, use native Web Share API so LinkedIn/Facebook apps receive caption + link directly
+        if (isMobileBrowser() && typeof navigator.share === "function") {
+          try {
+            await navigator.share({
+              title: "The Insights Solution (TIS) — SQL Lab",
+              text: cleanCaption || shareUrl,
+              url: shareUrl
+            });
+            if (onToast) onToast("Share menu ဖွင့်ပြီးပါပြီ (Caption ကိုလည်း Copy ကူးပေးထားပါတယ် ✓)");
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+
+        // Desktop (Laptop) & fallback: open web share composer
+        if (platform === "linkedin") {
+          const liUrl = cleanCaption
+            ? `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(cleanCaption)}`
+            : `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+          window.open(liUrl, "_blank", "noopener,width=680,height=640");
+          if (onToast) onToast("LinkedIn Post ဖွင့်ပြီးပါပြီ (Caption ကိုလည်း Copy ကူးပေးထားပါတယ် ✓)");
+        } else {
+          const fbUrl = cleanCaption
+            ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(cleanCaption)}`
+            : `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+          window.open(fbUrl, "_blank", "noopener,width=680,height=640");
+          if (onToast) onToast("Caption ကို Copy ကူးပြီးပါပြီ — Facebook မှာ Paste ချပြီး Share နိုင်ပါတယ် ✓");
+        }
+      }
+
       async function handleShareAction(platform, specificQuestionId) {
         const refUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent((dashboard && dashboard.referral_code) || "TIS")}`;
-        const shareUrl = platform === "linkedin"
-          ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(refUrl)}`
-          : `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(refUrl)}`;
-        window.open(shareUrl, "_blank", "noopener,width=640,height=600");
+        await executeSocialShare({
+          platform,
+          caption: buildShareCaption(),
+          url: refUrl
+        });
 
         const token = localStorage.getItem("tis_google_token") || "";
         const res = await apiPost({ action: "claimShareUnlock", token, platform, question_id: specificQuestionId || "" });
@@ -1959,18 +2133,22 @@
 
       document.getElementById("pqCongratsLinkedinBtn").addEventListener("click", async () => {
         const caption = document.getElementById("pqCongratsCaption").value || "";
-        await copyCongratsCaption();
-        const url = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(caption)}`;
-        window.open(url, "_blank", "noopener,width=680,height=640");
-        showPqCongratsToast("LinkedIn Post ဖွင့်ပြီးပါပြီ (Caption ကိုလည်း Copy ကူးပေးထားပါတယ် ✓)");
+        await executeSocialShare({
+          platform: "linkedin",
+          caption,
+          url: activeCongratsUrl,
+          onToast: showPqCongratsToast
+        });
       });
 
       document.getElementById("pqCongratsFacebookBtn").addEventListener("click", async () => {
         const caption = document.getElementById("pqCongratsCaption").value || "";
-        await copyCongratsCaption();
-        const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(activeCongratsUrl)}&quote=${encodeURIComponent(caption)}`;
-        window.open(url, "_blank", "noopener,width=680,height=640");
-        showPqCongratsToast("Caption ကို Copy ကူးပြီးပါပြီ — Facebook မှာ Paste ချပြီး Share နိုင်ပါတယ် ✓");
+        await executeSocialShare({
+          platform: "facebook",
+          caption,
+          url: activeCongratsUrl,
+          onToast: showPqCongratsToast
+        });
       });
 
       document.getElementById("pqCongratsNextBtn").addEventListener("click", () => {
@@ -1979,7 +2157,10 @@
         if (nextLid) openItemInReader(nextLid, "practice");
       });
 
-      // ---- Lesson Completion & Feedback Popup (from iframe postMessage) ----
+      // ---- Lesson Completion & Feedback Popup (Bottom Drawer -> Congratulations Modal) ----
+      let feedbackLessonId = null;
+      const promptedFeedbackIds = new Set();
+
       document.querySelectorAll(".fb-chip").forEach((btn) => {
         btn.addEventListener("click", () => {
           selectedFbTag = btn.getAttribute("data-fb");
@@ -1990,15 +2171,52 @@
         });
       });
 
-      function closeFeedbackModal() {
-        document.getElementById("feedbackModal").classList.add("hidden");
+      function triggerSlideCongratsModal() {
+        const frame = document.getElementById("slideFrame");
+        if (frame && frame.contentWindow) {
+          try {
+            frame.contentWindow.postMessage({ type: "tis_show_congrats" }, "*");
+          } catch (_) {}
+        }
       }
-      document.getElementById("closeFbBtn").addEventListener("click", closeFeedbackModal);
-      document.getElementById("skipFbBtn").addEventListener("click", closeFeedbackModal);
+
+      function openFeedbackModalForLesson(item) {
+        feedbackLessonId = item.lesson_id;
+        selectedFbTag = "Helpful";
+        document.querySelectorAll(".fb-chip").forEach((b) => {
+          const isDef = b.getAttribute("data-fb") === selectedFbTag;
+          b.classList.toggle("border-rose-500", isDef);
+          b.classList.toggle("text-rose-600", isDef);
+        });
+        document.getElementById("fbLessonLabel").textContent = item.title_en || item.lesson_id;
+        document.getElementById("fbNoteInput").value = "";
+        document.getElementById("feedbackModal").classList.remove("hidden");
+      }
+
+      function closeFeedbackModal(showCongratsAfter) {
+        const modal = document.getElementById("feedbackModal");
+        const wasOpen = modal && !modal.classList.contains("hidden");
+        if (modal) modal.classList.add("hidden");
+        feedbackLessonId = null;
+        if (showCongratsAfter && wasOpen) {
+          triggerSlideCongratsModal();
+        }
+      }
+
+      document.getElementById("closeFbBtn").addEventListener("click", () => closeFeedbackModal(true));
+      document.getElementById("skipFbBtn").addEventListener("click", () => closeFeedbackModal(true));
       document.getElementById("submitFbBtn").addEventListener("click", async () => {
+        const submitBtn = document.getElementById("submitFbBtn");
         const note = (document.getElementById("fbNoteInput").value || "").trim();
         const token = localStorage.getItem("tis_google_token") || "";
-        const item = catalog.find((x) => x.lesson_id === activeLessonId);
+        const targetLessonId = feedbackLessonId || activeLessonId;
+        const item = catalog.find((x) => x.lesson_id === targetLessonId);
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Saving...";
+        }
+
         if (token && item) {
           await apiPost({
             action: "log_sql_progress",
@@ -2011,10 +2229,22 @@
             pct: 100,
             feedback_choice: selectedFbTag,
             feedback_note: note
+          }).then(() => {
+            // Silently refresh dashboard & sidebar in background (NO iframe reload!)
+            apiPost({ action: "getSqlUserDashboard", token }).then((fresh) => {
+              if (fresh && fresh.status === "success") {
+                dashboard = fresh;
+                renderReaderSidebar();
+              }
+            }).catch(() => {});
           }).catch(() => {});
         }
-        closeFeedbackModal();
-        bootstrapPortal(currentView, activeLessonId);
+
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit";
+        }
+        closeFeedbackModal(true);
       });
 
       window.addEventListener("message", (ev) => {
@@ -2023,6 +2253,18 @@
         const d = ev.data || {};
         if ((d.type === "tis_theme_change" || d.type === "TIS_THEME_SYNC") && d.theme) {
           applyPortalTheme(d.theme);
+        } else if (d.type === "tis_share_request") {
+          executeSocialShare({
+            platform: d.platform || "linkedin",
+            caption: d.caption || "",
+            url: d.url || `${window.location.origin}${window.location.pathname}${activeLessonId ? `?lesson=${encodeURIComponent(activeLessonId)}` : ""}`,
+            onToast: (msg) => {
+              const frame = document.getElementById("slideFrame");
+              if (frame && frame.contentWindow) {
+                try { frame.contentWindow.postMessage({ type: "tis_share_toast", message: msg }, "*"); } catch (_) {}
+              }
+            }
+          });
         } else if ((d.type === "tis_sql_progress" || d.type === "TIS_SQL_PROGRESS") && activeLessonId) {
           const item = catalog.find((x) => x.lesson_id === activeLessonId);
           const token = localStorage.getItem("tis_google_token") || "";
@@ -2030,7 +2272,8 @@
           const stepsDone = parseInt(d.steps_completed, 10) || 1;
           const totalSteps = parseInt(d.total_steps, 10) || (item.kind === "practice" ? 1 : 12);
           const pct = parseInt(d.pct, 10) || Math.round((stepsDone / totalSteps) * 100);
-          const isCompleted = Boolean(d.completed) || pct >= 90 || stepsDone >= totalSteps;
+          // Only mark completed on true completion (prevents premature Feedback popup at Step 14/15)
+          const isCompleted = Boolean(d.completed) || stepsDone >= totalSteps;
 
           apiPost({
             action: "log_sql_progress",
@@ -2063,11 +2306,14 @@
             renderReaderSidebar();
             if (item.kind === "practice") {
               openPqCongratsModal(item, d);
-            } else if (!d.feedback_choice) {
-              // Show portal feedback modal for regular Learn SQL lessons only
-              document.getElementById("fbLessonLabel").textContent = item.title_en || item.lesson_id;
-              document.getElementById("fbNoteInput").value = "";
-              document.getElementById("feedbackModal").classList.remove("hidden");
+            } else {
+              const hasUserFeedback = Boolean(d.feedback_choice && d.feedback_choice !== "Completed");
+              if (!hasUserFeedback && !promptedFeedbackIds.has(item.lesson_id)) {
+                promptedFeedbackIds.add(item.lesson_id);
+                openFeedbackModalForLesson(item);
+              } else {
+                triggerSlideCongratsModal();
+              }
             }
           }
         }
