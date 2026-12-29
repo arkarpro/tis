@@ -336,6 +336,12 @@
             <span id="themeToggleLabel" class="hidden sm:inline">Light</span>
           </button>
 
+          <a id="navAdminDashBtn" href="dashboard.html" title="TIS Live Admin Dashboard"
+             class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-bold text-emerald-300 transition">
+            <span>📊</span>
+            <span class="hidden sm:inline">Dashboard</span>
+          </a>
+
           <div class="relative" id="navAuthWrapper">
             <button type="button" id="navAuthBtn"
                     class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#131C31] hover:bg-[#18243E] border border-[#38BDF8]/30 text-xs font-semibold text-slate-100 transition">
@@ -348,6 +354,11 @@
                 <p id="navAuthDropdownName" class="text-xs font-bold text-white truncate">Student</p>
                 <p class="text-[10px] text-emerald-400">● Signed in</p>
               </div>
+              <a id="navDropdownAdminDash" href="dashboard.html"
+                 class="hidden w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-emerald-400 hover:bg-emerald-500/15 flex items-center gap-2 transition mb-1">
+                <span>📊</span>
+                <span>Live Admin Dashboard</span>
+              </a>
               <button type="button" onclick="closeAllNavMenus(); openStudyGuidesModal('DAE')"
                       class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-[#38BDF8] hover:bg-[#38BDF8]/10 flex items-center gap-2 transition mb-1">
                 <span>📚</span>
@@ -988,5 +999,38 @@
   <script src="js/study_guides.js?v=20261226v1"></script>
   <script src="js/main.js?v=20261226v1"></script>
   <script src="js/engagement.js?v=20261226v1"></script>
+  <!-- Admin-Only Live Dashboard Shortcut (Visible ONLY for arkarlinn1988@gmail.com) -->
+  <script>
+    (function () {
+      const ADMIN_EMAIL = "arkarlinn1988@gmail.com";
+      function getSignedInEmail() {
+        try {
+          const direct = (localStorage.getItem("tis_user_email") || "").trim().toLowerCase();
+          if (direct) return direct;
+          const jwt = localStorage.getItem("tis_google_token") || "";
+          const parts = jwt.split(".");
+          if (parts.length >= 2) {
+            const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+            const payload = JSON.parse(atob(b64));
+            return String(payload.email || "").trim().toLowerCase();
+          }
+        } catch (_) {}
+        return "";
+      }
+      function syncAdminDashVisibility() {
+        const isAdmin = getSignedInEmail() === ADMIN_EMAIL;
+        const btn = document.getElementById("navAdminDashBtn");
+        const dd = document.getElementById("navDropdownAdminDash");
+        if (btn) btn.classList.toggle("hidden", !isAdmin);
+        if (dd) dd.classList.toggle("hidden", !isAdmin);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", syncAdminDashVisibility);
+      } else {
+        syncAdminDashVisibility();
+      }
+      window.addEventListener("storage", syncAdminDashVisibility);
+    })();
+  </script>
 </body>
 </html>

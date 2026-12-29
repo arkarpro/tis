@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="my" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>TIS Live Admin Dashboard — Course Enrollments, Activity &amp; Leaderboard</title>
+  <script src="js/config.js?v=20261230v1"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'Noto Sans Myanmar', 'system-ui', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #070D19;
+      --bg-card: rgba(15, 23, 42, 0.88);
+      --bg-subtle: rgba(30, 41, 59, 0.65);
+      --border-soft: rgba(148, 163, 184, 0.14);
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+    }
+    html.light {
+      --bg-canvas: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --border-soft: #E2E8F0;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+    }
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      backdrop-filter: blur(12px);
+    }
+    .subtle-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+    .muted-text {
+      color: var(--text-muted);
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.8); opacity: 0; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+    .live-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: #10B981;
+      animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563EB, #0EA5E9);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+    }
+    .range-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38BDF8;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    html.light .range-btn.active {
+      background: #DBEAFE;
+      color: #1D4ED8;
+      border-color: #93C5FD;
+    }
+    .switch-pill.active {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+    }
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+    .spin-now {
+      animation: spinSlow 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30">
+  <!-- TOAST -->
+  <div id="toastBar" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow-2xl flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+    <span id="toastText">Done</span>
+  </div>
+
+  <!-- REAL GOOGLE OAUTH ADMIN GATE (VISIBLE BY DEFAULT — ZERO DATA IN HTML) -->
+  <div id="adminLockOverlay" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 sm:p-7 space-y-5 shadow-2xl border border-sky-500/30">
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 text-[11px] font-semibold">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          PRIVATE ADMIN GATE
+        </span>
+        <a href="index.html" class="text-[11px] text-sky-400 hover:underline font-medium">← Main Website</a>
+      </div>
+
+      <div class="space-y-1.5">
+        <h2 class="text-lg font-bold">The Insights Solution — Live Dashboard</h2>
+        <p class="text-xs muted-text leading-relaxed">
+          Admin Google Account (<code class="text-sky-400">arkarlinn1988@gmail.com</code>) ဖြင့် Sign in ဝင်ရောက်မှသာ <code class="text-emerald-400">TIS_Users_DB</code> မှ Live Data များကို ဆွဲယူပြသပါမည်။
+        </p>
+      </div>
+
+      <!-- Status / Error Box -->
+      <div id="authGateStatus" class="hidden rounded-xl p-3 text-xs font-medium leading-relaxed"></div>
+
+      <!-- Real Google Sign-In Button Container -->
+      <div id="googleSignInWrap" class="flex flex-col items-center gap-3 py-1">
+        <div id="googleSignInBtn" class="flex justify-center min-h-[44px]"></div>
+        <div id="authLoadingSpinner" class="hidden items-center gap-2 text-xs text-sky-400 font-semibold">
+          <span class="w-4 h-4 border-2 border-sky-400/30 border-t-sky-400 rounded-full animate-spin inline-block"></span>
+          <span id="authLoadingText">Verifying Admin Session &amp; Loading Live Data...</span>
+        </div>
+      </div>
+
+      <div class="subtle-box rounded-xl p-3.5 space-y-1 text-[11px]">
+        <div class="flex items-center justify-between">
+          <span class="muted-text">Security Mode</span>
+          <span class="font-semibold text-emerald-400">Server-Verified Google OAuth</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="muted-text">Data Storage in HTML</span>
+          <span class="font-semibold text-sky-400">Zero (100% Live API)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD SHELL (HIDDEN UNTIL VERIFIED) -->
+  <div id="dashboardShell" class="hidden">
+    <!-- TOP COMMAND HEADER -->
+    <header class="sticky top-0 z-30 glass-card border-x-0 border-t-0">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <a href="index.html" title="Back to TIS Main Website" class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-sky-500 to-emerald-400 flex items-center justify-center text-white font-extrabold text-sm shadow-lg shrink-0 hover:opacity-90 transition">
+            TIS
+          </a>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">TIS Live Dashboard</h1>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold">
+                <span class="relative w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                LIVE CONNECTED
+              </span>
+            </div>
+            <p class="text-[11px] muted-text truncate">
+              TIS_Users_DB • Last synced: <span id="asOfLabel">—</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <a href="index.html" class="subtle-box hover:border-sky-400/50 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="home" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span class="hidden sm:inline">Main Site</span>
+          </a>
+
+          <button id="manualRefreshBtn" type="button" title="Refresh Live Data Now" class="subtle-box hover:border-emerald-400/50 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="refresh-cw" id="refreshIcon" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span class="hidden sm:inline">Sync</span>
+          </button>
+
+          <div class="subtle-box rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-xs">
+            <select id="autoRefreshSelect" aria-label="Auto refresh interval" class="bg-transparent text-xs font-medium focus:outline-none cursor-pointer">
+              <option value="0" class="bg-slate-900 text-slate-100">Auto: Off</option>
+              <option value="30" class="bg-slate-900 text-slate-100">Every 30s</option>
+              <option value="60" class="bg-slate-900 text-slate-100">Every 60s</option>
+            </select>
+            <span id="countdownBadge" class="hidden font-mono text-[11px] text-emerald-400 font-semibold">30s</span>
+          </div>
+
+          <button id="exportCsvBtn" type="button" class="subtle-box hover:border-sky-400/50 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span class="hidden sm:inline">CSV</span>
+          </button>
+
+          <button id="themeToggleBtn" type="button" aria-label="Toggle theme" class="subtle-box hover:border-amber-400/50 p-2 rounded-xl transition">
+            <i data-lucide="sun" id="themeIcon" class="w-4 h-4 text-amber-400"></i>
+          </button>
+
+          <button id="signOutBtn" type="button" title="Lock / Sign Out" class="subtle-box hover:border-rose-400/50 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-rose-400 flex items-center gap-1 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-NAVBAR: TABS & DATE RANGE -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-wrap items-center justify-between gap-2.5">
+        <nav class="flex items-center gap-1.5 overflow-x-auto" aria-label="Dashboard views">
+          <button type="button" data-tab="overview" class="tab-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-transparent whitespace-nowrap transition">
+            Overview
+          </button>
+          <button type="button" data-tab="enrollments" class="tab-btn subtle-box px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+            <span>Course Enrollments</span>
+            <span id="tabEnrollBadge" class="px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-400 text-[10px] font-bold">0</span>
+          </button>
+          <button type="button" data-tab="learners" class="tab-btn subtle-box px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+            <span>Daily Activity &amp; Leaderboard</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-400 text-[10px] font-bold">XP</span>
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-1.5" role="group" aria-label="Date range filter">
+          <button type="button" data-range="today" class="range-btn active subtle-box px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Today</button>
+          <button type="button" data-range="7d" class="range-btn subtle-box px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">7 Days</button>
+          <button type="button" data-range="14d" class="range-btn subtle-box px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">14 Days</button>
+          <button type="button" data-range="all" class="range-btn subtle-box px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">All Time</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="space-y-6">
+        <!-- 6 KPI CARDS -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+          <div class="glass-card rounded-2xl p-4 space-y-2 border-rose-500/30">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-400">Course Enrollments</span>
+              <span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center"><i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div id="kpiEnrollments" class="text-2xl sm:text-3xl font-extrabold tracking-tight">—</div>
+            <div id="kpiEnrollmentsSub" class="text-[11px] text-rose-400 font-medium">Loading...</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider muted-text">Active Learners</span>
+              <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="users" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div id="kpiLearners" class="text-2xl sm:text-3xl font-extrabold tracking-tight">—</div>
+            <div id="kpiLearnersSub" class="text-[11px] text-emerald-400 font-medium">Loading...</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider muted-text">SQL Activity</span>
+              <span class="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div id="kpiCompleted" class="text-2xl sm:text-3xl font-extrabold tracking-tight">—</div>
+            <div id="kpiCompletedSub" class="text-[11px] text-sky-400 font-medium">Loading...</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider muted-text">Slide Views</span>
+              <span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i data-lucide="eye" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div id="kpiViews" class="text-2xl sm:text-3xl font-extrabold tracking-tight">—</div>
+            <div id="kpiViewsSub" class="text-[11px] muted-text font-medium">Loading...</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider muted-text">SQL Signups</span>
+              <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div id="kpiSignups" class="text-2xl sm:text-3xl font-extrabold tracking-tight">—</div>
+            <div id="kpiSignupsSub" class="text-[11px] text-amber-400 font-medium">Loading...</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider muted-text">Feedback</span>
+              <span class="w-7 h-7 rounded-lg bg-teal-500/15 text-teal-400 flex items-center justify-center"><i data-lucide="message-square-heart" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div id="kpiFeedback" class="text-2xl sm:text-3xl font-extrabold tracking-tight">—</div>
+            <div id="kpiFeedbackSub" class="text-[11px] text-teal-400 font-medium">Loading...</div>
+          </div>
+        </div>
+
+        <!-- CHARTS ROW 1 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="glass-card rounded-2xl p-5 lg:col-span-2 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h2 class="text-sm font-bold">Daily Website Traffic &amp; SQL Activity Trend</h2>
+                <p class="text-[11px] muted-text">Slide Views vs. SQL Learning Log Entries (Last 14 Days)</p>
+              </div>
+              <span id="trendScopePill" class="px-2.5 py-1 rounded-lg subtle-box text-[11px] font-semibold text-sky-400">14-Day Window</span>
+            </div>
+            <div class="relative h-72">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold">TIS Course Enrollments</h2>
+                <p id="courseDistSub" class="text-[11px] muted-text">Active students by course</p>
+              </div>
+              <button type="button" id="jumpEnrollChartBtn" class="text-[11px] font-semibold text-sky-400 hover:underline">Details</button>
+            </div>
+            <div class="relative h-72">
+              <canvas id="funnelChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHARTS ROW 2 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="glass-card rounded-2xl p-5 lg:col-span-2 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold">Top 8 Most Viewed Lessons &amp; Practice</h2>
+                <p class="text-[11px] muted-text">From Slide_Audit_Log (total views per Lesson ID)</p>
+              </div>
+              <span class="text-[11px] muted-text font-mono">Top 8</span>
+            </div>
+            <div class="relative h-72">
+              <canvas id="lessonsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold">Latest Course Enrollments</h2>
+              <button type="button" id="jumpEnrollBtn" class="text-[11px] font-semibold text-sky-400 hover:underline">Manage All</button>
+            </div>
+            <div class="space-y-2.5" id="overviewEnrollList"></div>
+            <div class="pt-2 border-t border-slate-700/40 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Top 3 SQL Leaderboard</div>
+                <button type="button" id="jumpLeaderboardBtn" class="text-[11px] font-semibold text-amber-400 hover:underline">Open Leaderboard</button>
+              </div>
+              <div id="overviewTop3List" class="space-y-1.5 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: COURSE ENROLLMENTS & FEEDBACK -->
+      <section id="tab-enrollments" class="hidden space-y-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="glass-card rounded-2xl p-4 space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Total Enrolled (Student_Data)</div>
+            <div id="statTotalStudents" class="text-2xl font-extrabold text-sky-400">0</div>
+            <div class="text-[11px] muted-text">Active records in TIS_Users_DB</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">New Web Inquiries</div>
+            <div id="enrollNewCount" class="text-2xl font-extrabold text-rose-400">0</div>
+            <div class="text-[11px] text-rose-400 font-medium">Status: New (Action Needed)</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Open Course Tracks</div>
+            <div id="statOpenCourses" class="text-2xl font-extrabold text-emerald-400">0</div>
+            <div id="statOpenCoursesSub" class="text-[11px] muted-text">From Enroll_Courses</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Top Enrolled Course</div>
+            <div id="statTopCourse" class="text-2xl font-extrabold text-amber-400">—</div>
+            <div id="statTopCourseSub" class="text-[11px] muted-text">Live Student_Data rank</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          <div class="glass-card rounded-2xl p-5 lg:col-span-3 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h2 class="text-sm font-bold">Live Website Course Enrollment Queue</h2>
+                <p class="text-[11px] muted-text">Status badge ကိုနှိပ်ပြီး New → Contacted → Paid → Enrolled တိုက်ရိုက်ပြောင်းသိမ်းနိုင်ပါတယ်</p>
+              </div>
+              <span id="enrollQueueBadge" class="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 text-[11px] font-semibold">0 Inquiries</span>
+            </div>
+            <div id="fullEnrollList" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 lg:col-span-2 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold">Enrolled Students by Course</h2>
+              <p class="text-[11px] muted-text">Live counts from Student_Data</p>
+            </div>
+            <div class="relative h-64">
+              <canvas id="courseEnrollChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          <div class="glass-card rounded-2xl p-5 lg:col-span-3 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h2 class="text-sm font-bold">TIS Course Catalog &amp; Seat Status</h2>
+                <p class="text-[11px] muted-text">Live pricing (MMK), format &amp; open/full availability</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-cfilter="all" class="cfilter-btn range-btn active subtle-box px-2.5 py-1 rounded-lg text-[11px] font-semibold">All</button>
+                <button type="button" data-cfilter="Open" class="cfilter-btn subtle-box px-2.5 py-1 rounded-lg text-[11px] font-semibold">Open</button>
+                <button type="button" data-cfilter="Fully Booked" class="cfilter-btn subtle-box px-2.5 py-1 rounded-lg text-[11px] font-semibold">Full</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-700/40 muted-text text-[11px] uppercase tracking-wider">
+                    <th class="py-2 px-2.5">Course</th>
+                    <th class="py-2 px-2.5">Format</th>
+                    <th class="py-2 px-2.5 text-right">Fee (MMK)</th>
+                    <th class="py-2 px-2.5 text-right">Enrolled</th>
+                    <th class="py-2 px-2.5 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="courseCatalogBody" class="divide-y divide-slate-800/40"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 lg:col-span-2 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h2 class="text-sm font-bold">Visitor Feedback Stream</h2>
+                <p id="feedbackStreamSub" class="text-[11px] muted-text">Latest responses</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-fbfilter="all" class="fbfilter-btn range-btn active subtle-box px-2 py-1 rounded-lg text-[11px] font-semibold">All</button>
+                <button type="button" data-fbfilter="Yes" class="fbfilter-btn subtle-box px-2 py-1 rounded-lg text-[11px] font-semibold">Positive</button>
+                <button type="button" data-fbfilter="Not Sure" class="fbfilter-btn subtle-box px-2 py-1 rounded-lg text-[11px] font-semibold">Other</button>
+              </div>
+            </div>
+            <div id="feedbackFeedList" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DAILY ACTIVITY & LEADERBOARD -->
+      <section id="tab-learners" class="hidden space-y-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold flex items-center gap-2">
+              <span id="learnerSectionTitle">Daily Activity Dashboard</span>
+              <span id="learnerModeBadge" class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 text-[10px] font-semibold">LIVE ADMIN VIEW</span>
+            </h2>
+            <p id="learnerSectionSub" class="text-[11px] muted-text mt-0.5">
+              SQL_Learning_Log မှ ကျောင်းသားတစ်ဦးချင်းစီ၏ နေ့စဉ်လေ့လာမှုနှင့် XP Leaderboard
+            </p>
+          </div>
+
+          <div class="subtle-box p-1 rounded-xl flex items-center gap-1" role="group" aria-label="Switch between Daily Activity and Leaderboard">
+            <button type="button" id="btnModeActivity" class="switch-pill active px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+              <span>Daily Activity</span>
+            </button>
+            <button type="button" id="btnModeLeaderboard" class="switch-pill px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition muted-text hover:text-white">
+              <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+              <span>Leaderboard</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW A: DAILY ACTIVITY -->
+        <div id="viewDailyActivity" class="space-y-4">
+          <div class="glass-card rounded-2xl p-5 border-sky-500/25 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">14-Day SQL Lab Activity Pulse</div>
+                <div id="heatmapHeadline" class="text-sm font-bold mt-0.5">Live SQL Learning Log Heatmap</div>
+              </div>
+              <button type="button" id="previewSwitchToLbBtn" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition">
+                <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                <span>View Leaderboard</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div class="subtle-box rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 overflow-x-auto" id="miniHeatmapStrip"></div>
+              <div class="flex items-center gap-1.5 text-[11px] muted-text">
+                <span>Less</span>
+                <span class="w-3 h-3 rounded-sm bg-slate-800 border border-slate-700"></span>
+                <span class="w-3 h-3 rounded-sm bg-emerald-700"></span>
+                <span class="w-3 h-3 rounded-sm bg-emerald-500"></span>
+                <span class="w-3 h-3 rounded-sm bg-emerald-400"></span>
+                <span>More</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold">Active SQL Learners (Admin Detail View)</h3>
+                <p class="text-[11px] muted-text">Real learner activity from SQL_Learning_Log (admin test account excluded)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                  <i data-lucide="search" class="w-3.5 h-3.5 muted-text absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="learnerSearchInput" type="text" placeholder="Search name or email..." class="subtle-box rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-sky-400 w-52" />
+                </div>
+                <button type="button" data-lfilter="all" class="lfilter-btn range-btn active subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">All Active</button>
+                <button type="button" data-lfilter="today" class="lfilter-btn subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">Active Today</button>
+                <button type="button" data-lfilter="power" class="lfilter-btn subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">10+ Lessons</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-700/40 muted-text text-[11px] uppercase tracking-wider">
+                    <th class="py-2.5 px-3">#</th>
+                    <th class="py-2.5 px-3">Learner</th>
+                    <th class="py-2.5 px-3 text-right">Today Done</th>
+                    <th class="py-2.5 px-3 text-right">Total Done</th>
+                    <th class="py-2.5 px-3 text-right">Total XP</th>
+                    <th class="py-2.5 px-3">Last Active</th>
+                    <th class="py-2.5 px-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="learnersTableBody" class="divide-y divide-slate-800/40"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW B: LEADERBOARD -->
+        <div id="viewLeaderboard" class="hidden space-y-4">
+          <div class="glass-card rounded-2xl p-5 space-y-5 border-amber-500/25">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">PRIVACY-SAFE • NAME ONLY</span>
+                  <span class="text-[11px] muted-text">Email များ မဖော်ပြပါ</span>
+                </div>
+                <h3 class="text-base font-extrabold mt-1">TIS SQL Lab — Learner Leaderboard</h3>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="subtle-box p-1 rounded-xl flex items-center gap-1 text-[11px]">
+                  <button type="button" data-lbmetric="both" class="lbmetric-btn range-btn active px-2.5 py-1 rounded-lg font-semibold">Rank + XP</button>
+                  <button type="button" data-lbmetric="rank" class="lbmetric-btn px-2.5 py-1 rounded-lg font-semibold muted-text">Rank Only</button>
+                  <button type="button" data-lbmetric="xp" class="lbmetric-btn px-2.5 py-1 rounded-lg font-semibold muted-text">XP Only</button>
+                </div>
+                <button type="button" id="toggleAdminInLbBtn" class="subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold flex items-center gap-1.5">
+                  <i data-lucide="user-x" class="w-3.5 h-3.5 text-sky-400"></i>
+                  <span id="adminExcludeLabel">Admin Hidden</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="leaderboardPodium" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-700/40 muted-text text-[11px] uppercase tracking-wider">
+                    <th class="py-2.5 px-3 w-20">Rank</th>
+                    <th class="py-2.5 px-3">Learner Name</th>
+                    <th class="py-2.5 px-3 hidden sm:table-cell">Progress</th>
+                    <th class="py-2.5 px-3 text-right">Ranking / XP</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardTableBody" class="divide-y divide-slate-800/40"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const USERS_API_URL =
+        (window.TIS_CONFIG && window.TIS_CONFIG.USERS_API_URL) ||
+        "https://script.google.com/macros/s/AKfycbwKjSsZdC1B1_ciKrxO48btuP9HF5-XiPWOKaaS2MAWIaeVVgyNIdsHloMtc8DCiatd8A/exec";
+      const GOOGLE_CLIENT_ID =
+        (window.TIS_CONFIG && window.TIS_CONFIG.GOOGLE_CLIENT_ID) ||
+        "710420508887-aekrb2bugfeeaa3hnhv71o5etts76gnn.apps.googleusercontent.com";
+      const ALLOWED_ADMIN_EMAIL = "arkarlinn1988@gmail.com";
+
+      let DATA = null;
+      let activeToken = "";
+
+      const state = {
+        activeTab: "overview",
+        range: "today",
+        learnerView: "activity",
+        lbMetric: "both",
+        excludeAdminInLb: true,
+        learnerFilter: "all",
+        learnerSearch: "",
+        courseFilter: "all",
+        fbFilter: "all",
+        isLight: false,
+        refreshSec: 0,
+        countdown: 0,
+        timerId: null
+      };
+
+      let trendChart = null;
+      let funnelChart = null;
+      let lessonsChart = null;
+      let courseEnrollChart = null;
+
+      function showToast(msg, isErr) {
+        const bar = document.getElementById("toastBar");
+        const txt = document.getElementById("toastText");
+        txt.textContent = msg;
+        bar.classList.toggle("bg-rose-600", !!isErr);
+        bar.classList.toggle("bg-emerald-600", !isErr);
+        bar.classList.remove("hidden");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => bar.classList.add("hidden"), 2600);
+      }
+
+      function setGateStatus(msg, type) {
+        const el = document.getElementById("authGateStatus");
+        if (!msg) {
+          el.classList.add("hidden");
+          return;
+        }
+        el.textContent = msg;
+        el.className = "rounded-xl p-3 text-xs font-medium leading-relaxed " + (
+          type === "error"
+            ? "bg-rose-500/15 text-rose-300 border border-rose-500/30"
+            : "bg-sky-500/15 text-sky-300 border border-sky-500/30"
+        );
+        el.classList.remove("hidden");
+      }
+
+      function setGateLoading(loading, text) {
+        const sp = document.getElementById("authLoadingSpinner");
+        const btn = document.getElementById("googleSignInBtn");
+        if (text) document.getElementById("authLoadingText").textContent = text;
+        sp.classList.toggle("hidden", !loading);
+        sp.classList.toggle("flex", loading);
+        btn.classList.toggle("hidden", loading);
+      }
+
+      function escHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function initials(name) {
+        const parts = String(name || "L").trim().split(/\s+/);
+        return ((parts[0] ? parts[0][0] : "") + (parts[1] ? parts[1][0] : "")).toUpperCase() || "L";
+      }
+
+      function decodeJwtEmail(jwt) {
+        try {
+          const parts = String(jwt || "").split(".");
+          if (parts.length < 2) return "";
+          const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+          const json = decodeURIComponent(
+            atob(b64).split("").map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")
+          );
+          const payload = JSON.parse(json);
+          return String(payload.email || "").trim().toLowerCase();
+        } catch (_) {
+          return "";
+        }
+      }
+
+      async function apiPost(payload) {
+        const res = await fetch(USERS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      }
+
+      async function loadLiveDashboard(token, isSilentRefresh) {
+        if (!token) return false;
+        const icon = document.getElementById("refreshIcon");
+        if (icon) icon.classList.add("spin-now");
+        if (!isSilentRefresh) {
+          setGateStatus("", "");
+          setGateLoading(true, "Verifying Admin Google Token & Fetching Live TIS_Users_DB...");
+        }
+
+        try {
+          const result = await apiPost({ action: "getAdminDashboard", token: token });
+          if (result && result.status === "success" && result.data) {
+            activeToken = token;
+            DATA = result.data;
+            try {
+              localStorage.setItem("tis_google_token", token);
+              localStorage.setItem("tis_user_email", ALLOWED_ADMIN_EMAIL);
+              localStorage.setItem("tis_is_logged_in", "true");
+            } catch (_) {}
+
+            document.getElementById("adminLockOverlay").classList.add("hidden");
+            document.getElementById("dashboardShell").classList.remove("hidden");
+            document.getElementById("asOfLabel").textContent = DATA.as_of || "Just now";
+            renderAll();
+            if (isSilentRefresh) showToast("Live data synced (" + (DATA.as_of || "now") + ")");
+            return true;
+          } else {
+            const msg = (result && result.message) || "Admin access denied or session expired.";
+            if (!isSilentRefresh) {
+              setGateLoading(false);
+              setGateStatus(msg, "error");
+              renderGoogleSignInButton();
+            } else {
+              showToast(msg, true);
+            }
+            return false;
+          }
+        } catch (err) {
+          const msg = "API ချိတ်ဆက်မှု မအောင်မြင်ပါ။ Internet သို့မဟုတ် Apps Script Deployment ကို စစ်ဆေးပါ။";
+          if (!isSilentRefresh) {
+            setGateLoading(false);
+            setGateStatus(msg, "error");
+            renderGoogleSignInButton();
+          } else {
+            showToast(msg, true);
+          }
+          return false;
+        } finally {
+          if (icon) icon.classList.remove("spin-now");
+        }
+      }
+
+      function renderGoogleSignInButton() {
+        const container = document.getElementById("googleSignInBtn");
+        if (!container) return;
+        if (typeof google === "undefined" || !google.accounts || !google.accounts.id) {
+          setTimeout(renderGoogleSignInButton, 350);
+          return;
+        }
+        container.innerHTML = "";
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: (resp) => {
+            if (!resp || !resp.credential) {
+              setGateStatus("Google Sign-In မအောင်မြင်ပါ။ ထပ်မံကြိုးစားပါ။", "error");
+              return;
+            }
+            const email = decodeJwtEmail(resp.credential);
+            if (email && email !== ALLOWED_ADMIN_EMAIL) {
+              setGateStatus("Unauthorized account (" + email + ") — " + ALLOWED_ADMIN_EMAIL + " ဖြင့်သာ ဝင်ရောက်ခွင့်ရှိပါသည်။", "error");
+              return;
+            }
+            loadLiveDashboard(resp.credential, false);
+          }
+        });
+        google.accounts.id.renderButton(container, {
+          theme: "filled_blue",
+          size: "large",
+          shape: "pill",
+          text: "signin_with",
+          width: 280
+        });
+      }
+
+      function renderAll() {
+        if (!DATA) return;
+        updateKPIs();
+        renderLearners();
+        renderMiniHeatmap();
+        renderLeaderboard();
+        renderEnrollments();
+        renderCourseCatalog();
+        renderFeedback();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        ["overview", "enrollments", "learners"].forEach((t) => {
+          document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+        });
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          const isAct = btn.getAttribute("data-tab") === tabName;
+          btn.classList.toggle("active", isAct);
+          btn.classList.toggle("subtle-box", !isAct);
+        });
+        if (tabName === "enrollments") renderCourseEnrollChart();
+      }
+
+      function setLearnerView(mode) {
+        state.learnerView = mode;
+        const isLb = mode === "leaderboard";
+        document.getElementById("viewDailyActivity").classList.toggle("hidden", isLb);
+        document.getElementById("viewLeaderboard").classList.toggle("hidden", !isLb);
+
+        const btnAct = document.getElementById("btnModeActivity");
+        const btnLb = document.getElementById("btnModeLeaderboard");
+        btnAct.classList.toggle("active", !isLb);
+        btnAct.classList.toggle("muted-text", isLb);
+        btnLb.classList.toggle("active", isLb);
+        btnLb.classList.toggle("muted-text", !isLb);
+
+        document.getElementById("learnerSectionTitle").textContent = isLb
+          ? "SQL Lab Learner Leaderboard"
+          : "Daily Activity Dashboard";
+        document.getElementById("learnerModeBadge").textContent = isLb
+          ? "NAME ONLY • RANK & XP"
+          : "LIVE ADMIN VIEW";
+        if (isLb) renderLeaderboard();
+      }
+
+      function updateKPIs() {
+        if (!DATA) return;
+        const trend = DATA.trend || [];
+        const last7 = trend.slice(-7);
+        const last14 = trend;
+        const sum = (arr, key) => arr.reduce((a, b) => a + (Number(b[key]) || 0), 0);
+        const t = DATA.totals || {};
+        const td = DATA.today || {};
+
+        document.getElementById("tabEnrollBadge").textContent = t.enrolled_students || 0;
+        document.getElementById("courseDistSub").textContent = "Active students by course (" + (t.enrolled_students || 0) + " total)";
+        document.getElementById("statTotalStudents").textContent = (t.enrolled_students || 0).toLocaleString();
+
+        const openCnt = (DATA.enroll_courses || []).filter((c) => String(c.status).toLowerCase() === "open").length;
+        const totalCourses = (DATA.enroll_courses || []).length;
+        document.getElementById("statOpenCourses").innerHTML = openCnt + ' <span class="text-sm font-semibold muted-text">/ ' + totalCourses + '</span>';
+        document.getElementById("statOpenCoursesSub").textContent = (totalCourses - openCnt) + " Fully Booked / Closed";
+
+        const dist = DATA.course_distribution || [];
+        if (dist.length) {
+          document.getElementById("statTopCourse").innerHTML = escHtml(dist[0].code) + ' <span class="text-sm font-semibold muted-text">(' + dist[0].count + ')</span>';
+          const others = dist.slice(1, 3).map((d) => d.code + ": " + d.count).join(" • ");
+          document.getElementById("statTopCourseSub").textContent = others || "Top active track";
+        }
+
+        if (state.range === "today") {
+          document.getElementById("kpiEnrollments").textContent = td.new_enrollments || 0;
+          document.getElementById("kpiEnrollmentsSub").textContent = "Web: " + (t.enrollments || 0) + " • DB: " + (t.enrolled_students || 0);
+          document.getElementById("kpiLearners").textContent = td.active_learners || 0;
+          document.getElementById("kpiLearnersSub").textContent = "Today • excl. admin";
+          document.getElementById("kpiCompleted").textContent = td.lessons_completed || 0;
+          document.getElementById("kpiCompletedSub").textContent = "SQL logs today";
+          document.getElementById("kpiViews").textContent = td.slide_views || 0;
+          document.getElementById("kpiViewsSub").textContent = "Total: " + (t.slide_views || 0) + " views";
+          document.getElementById("kpiSignups").textContent = td.sql_signups || 0;
+          document.getElementById("kpiSignupsSub").textContent = "Total SQL Lab: " + (t.sql_lab_users || 0);
+          document.getElementById("kpiFeedback").textContent = (t.fb_positive_pct || 0) + "%";
+          document.getElementById("kpiFeedbackSub").textContent = "Positive (" + (td.visitor_feedback || 0) + " today)";
+          document.getElementById("trendScopePill").textContent = "14-Day Trend (Today Highlighted)";
+        } else if (state.range === "7d") {
+          document.getElementById("kpiEnrollments").textContent = sum(last7, "new_enrollments");
+          document.getElementById("kpiEnrollmentsSub").textContent = "Last 7 days web inquiries";
+          document.getElementById("kpiLearners").textContent = (DATA.top_learners || []).length;
+          document.getElementById("kpiLearnersSub").textContent = "Tracked active learners";
+          document.getElementById("kpiCompleted").textContent = sum(last7, "sql_activity");
+          document.getElementById("kpiCompletedSub").textContent = "SQL log updates (7D)";
+          document.getElementById("kpiViews").textContent = sum(last7, "slide_views");
+          document.getElementById("kpiViewsSub").textContent = "Last 7 days";
+          document.getElementById("kpiSignups").textContent = sum(last7, "sql_signups");
+          document.getElementById("kpiSignupsSub").textContent = "SQL Lab signups (7D)";
+          document.getElementById("kpiFeedback").textContent = (t.fb_positive_pct || 0) + "%";
+          document.getElementById("kpiFeedbackSub").textContent = "Positive (" + (t.visitor_feedback || 0) + " total)";
+          document.getElementById("trendScopePill").textContent = "7-Day Window";
+        } else if (state.range === "14d") {
+          document.getElementById("kpiEnrollments").textContent = sum(last14, "new_enrollments");
+          document.getElementById("kpiEnrollmentsSub").textContent = "Last 14 days web inquiries";
+          document.getElementById("kpiLearners").textContent = (DATA.top_learners || []).length;
+          document.getElementById("kpiLearnersSub").textContent = "Tracked active learners";
+          document.getElementById("kpiCompleted").textContent = sum(last14, "sql_activity");
+          document.getElementById("kpiCompletedSub").textContent = "SQL log updates (14D)";
+          document.getElementById("kpiViews").textContent = sum(last14, "slide_views");
+          document.getElementById("kpiViewsSub").textContent = "Last 14 days";
+          document.getElementById("kpiSignups").textContent = sum(last14, "sql_signups");
+          document.getElementById("kpiSignupsSub").textContent = "SQL Lab signups (14D)";
+          document.getElementById("kpiFeedback").textContent = (t.fb_positive_pct || 0) + "%";
+          document.getElementById("kpiFeedbackSub").textContent = "Positive (" + (t.visitor_feedback || 0) + " total)";
+          document.getElementById("trendScopePill").textContent = "14-Day Window";
+        } else {
+          document.getElementById("kpiEnrollments").textContent = t.enrolled_students || 0;
+          document.getElementById("kpiEnrollmentsSub").textContent = "Student_Data • " + (t.enrollments || 0) + " web";
+          document.getElementById("kpiLearners").textContent = t.sql_lab_users || 0;
+          document.getElementById("kpiLearnersSub").textContent = "All SQL Lab users";
+          document.getElementById("kpiCompleted").textContent = t.sql_logs || 0;
+          document.getElementById("kpiCompletedSub").textContent = "Total SQL log rows";
+          document.getElementById("kpiViews").textContent = t.slide_views || 0;
+          document.getElementById("kpiViewsSub").textContent = "All-time slide views";
+          document.getElementById("kpiSignups").textContent = t.website_users || 0;
+          document.getElementById("kpiSignupsSub").textContent = "Website registered users";
+          document.getElementById("kpiFeedback").textContent = t.visitor_feedback || 0;
+          document.getElementById("kpiFeedbackSub").textContent = (t.fb_positive_pct || 0) + "% positive";
+          document.getElementById("trendScopePill").textContent = "14-Day Trend + All-Time KPIs";
+        }
+        renderCharts();
+      }
+
+      function chartColors() {
+        return {
+          grid: state.isLight ? "rgba(148, 163, 184, 0.28)" : "rgba(148, 163, 184, 0.12)",
+          tick: state.isLight ? "#475569" : "#94A3B8",
+          legend: state.isLight ? "#0F172A" : "#E2E8F0"
+        };
+      }
+
+      function renderCharts() {
+        if (!window.Chart || !DATA) return;
+        const c = chartColors();
+        const trend = DATA.trend || [];
+        const slice = state.range === "7d" ? trend.slice(-7) : trend;
+
+        if (trendChart) trendChart.destroy();
+        trendChart = new Chart(document.getElementById("trendChart"), {
+          type: "line",
+          data: {
+            labels: slice.map((d) => d.date),
+            datasets: [
+              {
+                label: "Slide Views",
+                data: slice.map((d) => d.slide_views),
+                borderColor: "#38BDF8",
+                backgroundColor: "rgba(56, 189, 248, 0.16)",
+                fill: true,
+                tension: 0.35,
+                borderWidth: 2.5,
+                pointRadius: 3.5,
+                pointHoverRadius: 6
+              },
+              {
+                label: "SQL Learning Logs",
+                data: slice.map((d) => d.sql_activity),
+                borderColor: "#10B981",
+                backgroundColor: "rgba(16, 185, 129, 0.14)",
+                fill: true,
+                tension: 0.35,
+                borderWidth: 2.5,
+                pointRadius: 3.5,
+                pointHoverRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: { legend: { labels: { color: c.legend, boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: c.tick, font: { size: 11 } } },
+              y: { beginAtZero: true, grid: { color: c.grid }, ticks: { color: c.tick, font: { size: 11 } } }
+            }
+          }
+        });
+
+        const dist = (DATA.course_distribution || []).slice(0, 5);
+        if (funnelChart) funnelChart.destroy();
+        funnelChart = new Chart(document.getElementById("funnelChart"), {
+          type: "doughnut",
+          data: {
+            labels: dist.map((d) => d.code + " (" + d.count + ")"),
+            datasets: [{
+              data: dist.map((d) => d.count),
+              backgroundColor: dist.map((d) => d.color),
+              borderWidth: 0,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "64%",
+            plugins: { legend: { position: "bottom", labels: { color: c.legend, padding: 12, boxWidth: 10, font: { size: 11 } } } }
+          }
+        });
+
+        const topL = DATA.top_lessons || [];
+        if (lessonsChart) lessonsChart.destroy();
+        lessonsChart = new Chart(document.getElementById("lessonsChart"), {
+          type: "bar",
+          data: {
+            labels: topL.map((d) => d.lesson),
+            datasets: [{
+              label: "Total Views",
+              data: topL.map((d) => d.views),
+              backgroundColor: ["#38BDF8", "#0EA5E9", "#2563EB", "#6366F1", "#10B981", "#14B8A6", "#F59E0B", "#FB7185"],
+              borderRadius: 6,
+              barThickness: 18
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, grid: { color: c.grid }, ticks: { color: c.tick, font: { size: 11 } } },
+              y: { grid: { display: false }, ticks: { color: c.legend, font: { size: 11, weight: "600" } } }
+            }
+          }
+        });
+
+        if (state.activeTab === "enrollments") renderCourseEnrollChart();
+      }
+
+      function renderCourseEnrollChart() {
+        if (!window.Chart || !DATA) return;
+        const c = chartColors();
+        const dist = DATA.course_distribution || [];
+        if (courseEnrollChart) courseEnrollChart.destroy();
+        courseEnrollChart = new Chart(document.getElementById("courseEnrollChart"), {
+          type: "bar",
+          data: {
+            labels: dist.map((d) => d.label),
+            datasets: [{
+              label: "Enrolled Students",
+              data: dist.map((d) => d.count),
+              backgroundColor: dist.map((d) => d.color),
+              borderRadius: 6,
+              barThickness: 20
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, grid: { color: c.grid }, ticks: { color: c.tick, font: { size: 11 } } },
+              y: { grid: { display: false }, ticks: { color: c.legend, font: { size: 11, weight: "600" } } }
+            }
+          }
+        });
+      }
+
+      function renderLearners() {
+        const list = (DATA && DATA.top_learners) || [];
+        const q = state.learnerSearch.trim().toLowerCase();
+        const filtered = list.filter((l) => {
+          if (state.learnerFilter === "today" && l.today_done <= 0) return false;
+          if (state.learnerFilter === "power" && l.lessons_done < 10) return false;
+          if (q && !l.name.toLowerCase().includes(q) && !l.email.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const tbody = document.getElementById("learnersTableBody");
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center muted-text">No matching learners found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = filtered.map((l, idx) => {
+          const isToday = l.today_done > 0;
+          const badge = isToday
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold">Active Today</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-slate-500/15 muted-text text-[10px] font-semibold">Recent</span>';
+          return (
+            '<tr class="hover:bg-sky-500/5 transition">' +
+              '<td class="py-3 px-3 font-mono muted-text">' + (idx + 1) + '</td>' +
+              '<td class="py-3 px-3"><div class="font-semibold">' + escHtml(l.name) + '</div><div class="text-[11px] muted-text">' + escHtml(l.email) + '</div></td>' +
+              '<td class="py-3 px-3 text-right font-bold ' + (isToday ? "text-emerald-400" : "muted-text") + '">' + l.today_done + '</td>' +
+              '<td class="py-3 px-3 text-right font-semibold">' + l.lessons_done + '</td>' +
+              '<td class="py-3 px-3 text-right font-mono text-amber-400 font-semibold">' + Number(l.xp || 0).toLocaleString() + ' XP</td>' +
+              '<td class="py-3 px-3 font-mono text-[11px] muted-text">' + escHtml(l.last_active) + '</td>' +
+              '<td class="py-3 px-3">' + badge + '</td>' +
+            '</tr>'
+          );
+        }).join("");
+      }
+
+      function renderMiniHeatmap() {
+        const trend = (DATA && DATA.trend) || [];
+        const total14 = trend.reduce((a, b) => a + (Number(b.sql_activity) || 0), 0);
+        document.getElementById("heatmapHeadline").textContent = total14 + " SQL learning activities in the last 14 days";
+        document.getElementById("miniHeatmapStrip").innerHTML = trend.map((d) => {
+          const v = Number(d.sql_activity) || 0;
+          const cls = v === 0
+            ? "bg-slate-800 border-slate-700"
+            : v < 15
+              ? "bg-emerald-800 border-emerald-700"
+              : v < 35
+                ? "bg-emerald-600 border-emerald-500"
+                : "bg-emerald-400 border-emerald-300";
+          return (
+            '<div class="flex flex-col items-center gap-1" title="' + escHtml(d.date) + ': ' + v + ' SQL logs">' +
+              '<span class="w-4 h-4 rounded-sm border ' + cls + '"></span>' +
+              '<span class="text-[9px] font-mono muted-text">' + escHtml(String(d.date).slice(3)) + '</span>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderLeaderboard() {
+        const raw = (DATA && DATA.leaderboard) || [];
+        const list = raw
+          .filter((item) => !(state.excludeAdminInLb && item.isAdmin))
+          .sort((a, b) => b.xp - a.xp);
+        const maxXp = list.length ? Math.max(list[0].xp, 1) : 1;
+
+        document.getElementById("overviewTop3List").innerHTML = list.slice(0, 3).map((item, i) => {
+          const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : "🥉";
+          return (
+            '<div class="subtle-box rounded-xl px-3 py-2 flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2 min-w-0">' +
+                '<span>' + medal + '</span>' +
+                '<span class="font-semibold truncate">' + escHtml(item.name) + '</span>' +
+              '</div>' +
+              '<span class="font-mono text-[11px] font-bold text-amber-400 shrink-0">' + Number(item.xp || 0).toLocaleString() + ' XP</span>' +
+            '</div>'
+          );
+        }).join("") || '<div class="text-xs muted-text">No leaderboard records yet.</div>';
+
+        const podiumColors = [
+          "border-amber-400/50 bg-amber-500/10",
+          "border-slate-400/40 bg-slate-500/10",
+          "border-orange-400/40 bg-orange-500/10"
+        ];
+        const podiumBadges = ["🥇 Rank #1", "🥈 Rank #2", "🥉 Rank #3"];
+        document.getElementById("leaderboardPodium").innerHTML = list.slice(0, 3).map((item, i) => {
+          const rightVal = state.lbMetric === "rank"
+            ? '<span class="text-lg font-extrabold text-amber-400">#' + (i + 1) + '</span>'
+            : '<span class="text-base font-extrabold text-amber-400">' + Number(item.xp || 0).toLocaleString() + ' XP</span>';
+          return (
+            '<div class="rounded-2xl p-4 border ' + podiumColors[i] + ' flex items-center justify-between gap-3">' +
+              '<div class="flex items-center gap-3 min-w-0">' +
+                '<div class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">' +
+                  escHtml(initials(item.name)) +
+                '</div>' +
+                '<div class="min-w-0">' +
+                  '<div class="text-[11px] font-bold text-amber-400">' + podiumBadges[i] + '</div>' +
+                  '<div class="text-sm font-extrabold truncate">' + escHtml(item.name) + '</div>' +
+                  '<div class="text-[11px] muted-text">' + item.lessons + ' lessons • ' + item.activeDays + 'd active</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="text-right shrink-0">' + rightVal + '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        document.getElementById("leaderboardTableBody").innerHTML = list.map((item, idx) => {
+          const rank = idx + 1;
+          const pct = Math.max(4, Math.round((item.xp / maxXp) * 100));
+          const rankPill = rank <= 3
+            ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 font-extrabold text-xs">#' + rank + '</span>'
+            : '<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg subtle-box font-mono font-bold text-xs muted-text">#' + rank + '</span>';
+
+          let rightCell = "";
+          if (state.lbMetric === "rank") {
+            rightCell = '<span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400 font-mono font-bold">Rank #' + rank + '</span>';
+          } else if (state.lbMetric === "xp") {
+            rightCell = '<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-mono font-bold">' + Number(item.xp || 0).toLocaleString() + ' XP</span>';
+          } else {
+            rightCell =
+              '<div class="inline-flex items-center gap-2">' +
+                '<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400 font-mono text-[11px] font-bold">#' + rank + '</span>' +
+                '<span class="font-mono font-extrabold text-amber-400">' + Number(item.xp || 0).toLocaleString() + ' XP</span>' +
+              '</div>';
+          }
+
+          return (
+            '<tr class="hover:bg-amber-500/5 transition">' +
+              '<td class="py-3 px-3">' + rankPill + '</td>' +
+              '<td class="py-3 px-3">' +
+                '<div class="flex items-center gap-2.5">' +
+                  '<div class="w-8 h-8 rounded-full bg-slate-700/80 text-sky-300 font-bold text-[11px] flex items-center justify-center shrink-0">' + escHtml(initials(item.name)) + '</div>' +
+                  '<div>' +
+                    '<div class="font-bold text-xs sm:text-sm">' + escHtml(item.name) + (item.isAdmin ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400">Admin</span>' : '') + '</div>' +
+                    '<div class="text-[11px] muted-text">' + item.lessons + ' lessons solved</div>' +
+                  '</div>' +
+                '</div>' +
+              '</td>' +
+              '<td class="py-3 px-3 hidden sm:table-cell w-48">' +
+                '<div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">' +
+                  '<div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-amber-400" style="width:' + pct + '%"></div>' +
+                '</div>' +
+              '</td>' +
+              '<td class="py-3 px-3 text-right">' + rightCell + '</td>' +
+            '</tr>'
+          );
+        }).join("") || '<tr><td colspan="4" class="py-6 text-center muted-text">No leaderboard records yet.</td></tr>';
+      }
+
+      const statusOrder = ["New", "Contacted", "Paid", "Enrolled"];
+      function statusPillClass(st) {
+        if (st === "New") return "bg-rose-500/15 text-rose-400 border-rose-500/30";
+        if (st === "Contacted") return "bg-amber-500/15 text-amber-400 border-amber-500/30";
+        if (st === "Paid") return "bg-sky-500/15 text-sky-400 border-sky-500/30";
+        return "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
+      }
+
+      function renderEnrollments() {
+        const list = (DATA && DATA.enrollments) || [];
+        const newCnt = list.filter((e) => e.status === "New").length;
+        document.getElementById("enrollNewCount").textContent = newCnt;
+        document.getElementById("enrollQueueBadge").textContent = list.length + " Inquiries";
+
+        document.getElementById("overviewEnrollList").innerHTML = list.slice(0, 4).map((e) => (
+          '<div class="subtle-box rounded-xl p-3 space-y-1">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="font-bold text-xs truncate">' + escHtml(e.name) + '</span>' +
+              '<span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold ' + statusPillClass(e.status) + '">' + escHtml(e.status) + '</span>' +
+            '</div>' +
+            '<div class="text-[11px] muted-text truncate">' + escHtml(e.course) + '</div>' +
+            '<div class="text-[10px] font-mono muted-text">' + escHtml(e.time) + ' • ' + escHtml(e.type) + '</div>' +
+          '</div>'
+        )).join("") || '<div class="text-xs muted-text">No web enrollment inquiries yet.</div>';
+
+        document.getElementById("fullEnrollList").innerHTML = list.map((e, idx) => (
+          '<div class="subtle-box rounded-xl p-4 flex flex-wrap items-start justify-between gap-3">' +
+            '<div class="space-y-1 min-w-0">' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="font-bold text-sm">' + escHtml(e.name) + '</span>' +
+                '<span class="text-[10px] font-mono muted-text">' + escHtml(e.id) + '</span>' +
+              '</div>' +
+              '<div class="text-xs text-sky-400 font-semibold">' + escHtml(e.course) + '</div>' +
+              '<div class="text-[11px] muted-text">' + escHtml(e.type) + ' • Viber: ' + escHtml(e.phone) + ' • ' + escHtml(e.email) + '</div>' +
+              (e.note ? '<div class="text-[11px] text-amber-400">Note: ' + escHtml(e.note) + '</div>' : '') +
+              '<div class="text-[10px] font-mono muted-text">Submitted: ' + escHtml(e.time) + '</div>' +
+            '</div>' +
+            '<button type="button" data-enroll-idx="' + idx + '" class="enroll-status-btn px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition hover:opacity-90 ' + statusPillClass(e.status) + '">' +
+              escHtml(e.status) + ' ↻' +
+            '</button>' +
+          '</div>'
+        )).join("") || '<div class="text-xs muted-text py-4 text-center">No enrollment inquiries found.</div>';
+
+        document.querySelectorAll(".enroll-status-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const i = Number(btn.getAttribute("data-enroll-idx"));
+            const item = DATA.enrollments[i];
+            if (!item) return;
+            const cur = statusOrder.indexOf(item.status);
+            const nextStatus = statusOrder[(cur + 1) % statusOrder.length];
+            const prevStatus = item.status;
+            item.status = nextStatus;
+            renderEnrollments();
+            try {
+              const res = await apiPost({
+                action: "updateEnrollmentStatus",
+                token: activeToken,
+                enrollment_id: item.id,
+                status: nextStatus
+              });
+              if (res && res.status === "success") {
+                showToast("Saved to Sheet: " + item.name + " → " + nextStatus);
+              } else {
+                item.status = prevStatus;
+                renderEnrollments();
+                showToast((res && res.message) || "Failed to update status", true);
+              }
+            } catch (_) {
+              item.status = prevStatus;
+              renderEnrollments();
+              showToast("Network error while saving status", true);
+            }
+          });
+        });
+      }
+
+      function renderCourseCatalog() {
+        const list = (DATA && DATA.enroll_courses) || [];
+        const rows = list.filter((c) => state.courseFilter === "all" || c.status === state.courseFilter);
+        document.getElementById("courseCatalogBody").innerHTML = rows.map((c) => {
+          const feeHtml = c.promoFee
+            ? '<span class="font-bold text-emerald-400">' + Number(c.promoFee).toLocaleString() + '</span> <span class="line-through muted-text text-[10px]">' + Number(c.regularFee || 0).toLocaleString() + '</span>'
+            : '<span class="font-semibold">' + Number(c.regularFee || 0).toLocaleString() + '</span>';
+          const stPill = String(c.status).toLowerCase() === "open"
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold">Open</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-semibold">' + escHtml(c.status) + '</span>';
+          return (
+            '<tr class="hover:bg-sky-500/5 transition">' +
+              '<td class="py-2.5 px-2.5"><div class="font-semibold">' + escHtml(c.name) + '</div><div class="text-[10px] font-mono muted-text">' + escHtml(c.code) + '</div></td>' +
+              '<td class="py-2.5 px-2.5 muted-text">' + escHtml(c.format) + '</td>' +
+              '<td class="py-2.5 px-2.5 text-right font-mono">' + feeHtml + '</td>' +
+              '<td class="py-2.5 px-2.5 text-right font-bold">' + (c.enrolled || 0) + '</td>' +
+              '<td class="py-2.5 px-2.5 text-right">' + stPill + '</td>' +
+            '</tr>'
+          );
+        }).join("") || '<tr><td colspan="5" class="py-5 text-center muted-text">No courses found.</td></tr>';
+      }
+
+      function renderFeedback() {
+        const list = (DATA && DATA.recent_feedback) || [];
+        document.getElementById("feedbackStreamSub").textContent =
+          "Latest responses (" + ((DATA && DATA.totals && DATA.totals.fb_positive_pct) || 0) + "% positive)";
+        const filtered = list.filter((f) => {
+          const isPos = f.choice === "Yes" || f.choice === "Helpful";
+          if (state.fbFilter === "all") return true;
+          if (state.fbFilter === "Yes") return isPos;
+          return !isPos;
+        });
+        document.getElementById("feedbackFeedList").innerHTML = filtered.map((f) => {
+          const isPos = f.choice === "Yes" || f.choice === "Helpful";
+          const pill = isPos ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400";
+          return (
+            '<div class="subtle-box rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs">' +
+              '<div class="min-w-0"><span class="font-semibold">/' + escHtml(f.page) + '</span><span class="ml-2 text-[11px] font-mono muted-text">' + escHtml(f.time) + '</span>' +
+              (f.note ? '<div class="text-[11px] muted-text truncate mt-0.5">' + escHtml(f.note) + '</div>' : '') + '</div>' +
+              '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ' + pill + '">' + escHtml(f.choice) + '</span>' +
+            '</div>'
+          );
+        }).join("") || '<div class="text-xs muted-text py-4 text-center">No feedback entries found.</div>';
+      }
+
+      function setupAutoRefresh(sec) {
+        clearInterval(state.timerId);
+        state.refreshSec = sec;
+        const badge = document.getElementById("countdownBadge");
+        if (!sec) {
+          badge.classList.add("hidden");
+          return;
+        }
+        state.countdown = sec;
+        badge.textContent = sec + "s";
+        badge.classList.remove("hidden");
+        state.timerId = setInterval(() => {
+          state.countdown -= 1;
+          if (state.countdown <= 0) {
+            state.countdown = state.refreshSec;
+            if (activeToken) loadLiveDashboard(activeToken, true);
+          }
+          badge.textContent = state.countdown + "s";
+        }, 1000);
+      }
+
+      function exportCsv() {
+        if (!DATA || !DATA.leaderboard) return;
+        const rows = [
+          ["Rank", "Name", "XP", "Lessons", "Active_Days"],
+          ...DATA.leaderboard.filter((x) => !x.isAdmin).map((l, i) => [i + 1, l.name, l.xp, l.lessons, l.activeDays])
+        ];
+        const csv = rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "tis_live_leaderboard_" + new Date().toISOString().slice(0, 10) + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Exported live CSV");
+      }
+
+      // EVENT LISTENERS
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+      });
+      document.getElementById("jumpEnrollBtn").addEventListener("click", () => switchTab("enrollments"));
+      document.getElementById("jumpEnrollChartBtn").addEventListener("click", () => switchTab("enrollments"));
+      document.getElementById("jumpLeaderboardBtn").addEventListener("click", () => {
+        switchTab("learners");
+        setLearnerView("leaderboard");
+      });
+      document.getElementById("btnModeActivity").addEventListener("click", () => setLearnerView("activity"));
+      document.getElementById("btnModeLeaderboard").addEventListener("click", () => setLearnerView("leaderboard"));
+      document.getElementById("previewSwitchToLbBtn").addEventListener("click", () => setLearnerView("leaderboard"));
+
+      document.querySelectorAll(".lbmetric-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.lbMetric = btn.getAttribute("data-lbmetric");
+          document.querySelectorAll(".lbmetric-btn").forEach((b) => {
+            const act = b === btn;
+            b.classList.toggle("range-btn", act);
+            b.classList.toggle("active", act);
+            b.classList.toggle("muted-text", !act);
+          });
+          renderLeaderboard();
+        });
+      });
+
+      document.getElementById("toggleAdminInLbBtn").addEventListener("click", () => {
+        state.excludeAdminInLb = !state.excludeAdminInLb;
+        document.getElementById("adminExcludeLabel").textContent = state.excludeAdminInLb ? "Admin Hidden" : "Admin Shown";
+        renderLeaderboard();
+      });
+
+      document.querySelectorAll(".range-btn[data-range]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.range = btn.getAttribute("data-range");
+          document.querySelectorAll(".range-btn[data-range]").forEach((b) => b.classList.toggle("active", b === btn));
+          updateKPIs();
+        });
+      });
+
+      document.querySelectorAll(".lfilter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.learnerFilter = btn.getAttribute("data-lfilter");
+          document.querySelectorAll(".lfilter-btn").forEach((b) => {
+            b.classList.toggle("range-btn", b === btn);
+            b.classList.toggle("active", b === btn);
+          });
+          renderLearners();
+        });
+      });
+
+      document.getElementById("learnerSearchInput").addEventListener("input", (e) => {
+        state.learnerSearch = e.target.value;
+        renderLearners();
+      });
+
+      document.querySelectorAll(".cfilter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.courseFilter = btn.getAttribute("data-cfilter");
+          document.querySelectorAll(".cfilter-btn").forEach((b) => {
+            b.classList.toggle("range-btn", b === btn);
+            b.classList.toggle("active", b === btn);
+          });
+          renderCourseCatalog();
+        });
+      });
+
+      document.querySelectorAll(".fbfilter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fbFilter = btn.getAttribute("data-fbfilter");
+          document.querySelectorAll(".fbfilter-btn").forEach((b) => {
+            b.classList.toggle("range-btn", b === btn);
+            b.classList.toggle("active", b === btn);
+          });
+          renderFeedback();
+        });
+      });
+
+      document.getElementById("autoRefreshSelect").addEventListener("change", (e) => {
+        setupAutoRefresh(Number(e.target.value));
+      });
+      document.getElementById("manualRefreshBtn").addEventListener("click", () => {
+        if (activeToken) loadLiveDashboard(activeToken, true);
+      });
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        state.isLight = !state.isLight;
+        document.documentElement.classList.toggle("light", state.isLight);
+        document.documentElement.classList.toggle("dark", !state.isLight);
+        renderCharts();
+      });
+      document.getElementById("signOutBtn").addEventListener("click", () => {
+        clearInterval(state.timerId);
+        activeToken = "";
+        DATA = null;
+        document.getElementById("dashboardShell").classList.add("hidden");
+        document.getElementById("adminLockOverlay").classList.remove("hidden");
+        setGateLoading(false);
+        setGateStatus("Dashboard ကို Lock ချလိုက်ပါပြီ။ ပြန်ဝင်ရန် Sign in လုပ်ပါ။", "info");
+        renderGoogleSignInButton();
+      });
+
+      // BOOTSTRAP: Auto-verify existing Google session from index.html / sql_course.html
+      if (window.lucide) lucide.createIcons();
+      const savedToken = (() => { try { return localStorage.getItem("tis_google_token") || ""; } catch (_) { return ""; } })();
+      const savedEmail = savedToken ? decodeJwtEmail(savedToken) : "";
+      if (savedToken && savedEmail === ALLOWED_ADMIN_EMAIL) {
+        loadLiveDashboard(savedToken, false);
+      } else {
+        renderGoogleSignInButton();
+      }
+    })();
+  </script>
+</body>
+</html>
