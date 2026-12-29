@@ -374,39 +374,80 @@
         </div>
       </div>
 
-      <!-- GitHub-Style Compact Activity Heatmap Card -->
-      <div class="surface-card rounded-2xl px-5 py-4 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="heatmapHeading" class="text-sm font-bold">0 activities in the last year</h2>
-          <span id="heatmapMonthBadge" class="text-[11px] font-medium text-muted"></span>
+      <!-- GitHub-Style Compact Activity Heatmap & Privacy-Safe Leaderboard Card -->
+      <div class="surface-card rounded-2xl px-5 py-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <h2 id="heatmapHeading" class="text-sm font-bold">0 activities in the last year</h2>
+            <span id="heatmapMonthBadge" class="text-[11px] font-medium text-muted"></span>
+          </div>
+          <!-- Switch to Leaderboard Toggle -->
+          <div class="inline-flex items-center gap-1 p-1 rounded-xl surface-subtle shrink-0" role="group" aria-label="Switch between Daily Activity and Leaderboard">
+            <button id="switchDailyActBtn" type="button"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500 text-white shadow-sm transition">
+              📅 Daily Activity
+            </button>
+            <button id="switchLeaderboardBtn" type="button"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted hover:text-amber-500 transition inline-flex items-center gap-1">
+              <span>🏆</span><span>Leaderboard</span>
+            </button>
+          </div>
         </div>
-        <div class="overflow-x-auto pb-1">
-          <div class="gh-heatmap-wrap">
-            <div id="ghMonthsRow" class="gh-months-row"></div>
-            <div class="gh-body-row">
-              <div class="gh-days-col">
-                <span></span>
-                <span>Mon</span>
-                <span></span>
-                <span>Wed</span>
-                <span></span>
-                <span>Fri</span>
-                <span></span>
+
+        <!-- Panel A: Daily Activity Heatmap -->
+        <div id="dailyActivityPanel" class="space-y-2.5">
+          <div class="overflow-x-auto pb-1">
+            <div class="gh-heatmap-wrap">
+              <div id="ghMonthsRow" class="gh-months-row"></div>
+              <div class="gh-body-row">
+                <div class="gh-days-col">
+                  <span></span>
+                  <span>Mon</span>
+                  <span></span>
+                  <span>Wed</span>
+                  <span></span>
+                  <span>Fri</span>
+                  <span></span>
+                </div>
+                <div id="monthHeatmapGrid" class="gh-grid"></div>
               </div>
-              <div id="monthHeatmapGrid" class="gh-grid"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-muted">
+            <span id="heatmapActiveDaysNote">SQL Learning Activity • Past 52 Weeks</span>
+            <div class="flex items-center gap-1">
+              <span class="mr-0.5">Less</span>
+              <span class="gh-cell gh-0 inline-block"></span>
+              <span class="gh-cell gh-1 inline-block"></span>
+              <span class="gh-cell gh-2 inline-block"></span>
+              <span class="gh-cell gh-3 inline-block"></span>
+              <span class="gh-cell gh-4 inline-block"></span>
+              <span class="ml-0.5">More</span>
             </div>
           </div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-muted">
-          <span id="heatmapActiveDaysNote">SQL Learning Activity • Past 52 Weeks</span>
-          <div class="flex items-center gap-1">
-            <span class="mr-0.5">Less</span>
-            <span class="gh-cell gh-0 inline-block"></span>
-            <span class="gh-cell gh-1 inline-block"></span>
-            <span class="gh-cell gh-2 inline-block"></span>
-            <span class="gh-cell gh-3 inline-block"></span>
-            <span class="gh-cell gh-4 inline-block"></span>
-            <span class="ml-0.5">More</span>
+
+        <!-- Panel B: Privacy-Safe Learner Leaderboard (Name Only + Rank & XP) -->
+        <div id="leaderboardPanel" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span id="lbMyRankSummary" class="text-muted font-medium">Top SQL Learners • အမည်၊ Rank နှင့် XP ကိုသာ ဖော်ပြပါသည်</span>
+            <button id="refreshLeaderboardBtn" type="button"
+                    class="px-2.5 py-1 rounded-lg surface-subtle hover:opacity-80 text-[11px] font-semibold text-sky-600 dark:text-sky-400 transition">
+              ↻ Refresh
+            </button>
+          </div>
+          <div id="lbPodiumGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 text-[11px] text-muted uppercase">
+                  <th class="py-2 px-3 w-16 font-semibold">Rank</th>
+                  <th class="py-2 px-3 font-semibold">Learner</th>
+                  <th class="py-2 px-3 text-right font-semibold">XP</th>
+                </tr>
+              </thead>
+              <tbody id="lbTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -1419,6 +1460,181 @@
           }
         }
       }
+
+      // ---- Learner Leaderboard (Privacy-Safe: Name Only + Rank & XP) ----
+      let activeProfileActivityTab = "activity";
+      let leaderboardCache = null;
+      let leaderboardLoading = false;
+
+      function setProfileActivityTab(mode) {
+        activeProfileActivityTab = mode === "leaderboard" ? "leaderboard" : "activity";
+        const isLb = activeProfileActivityTab === "leaderboard";
+        const actPanel = document.getElementById("dailyActivityPanel");
+        const lbPanel = document.getElementById("leaderboardPanel");
+        const btnAct = document.getElementById("switchDailyActBtn");
+        const btnLb = document.getElementById("switchLeaderboardBtn");
+        if (actPanel) actPanel.classList.toggle("hidden", isLb);
+        if (lbPanel) lbPanel.classList.toggle("hidden", !isLb);
+        if (btnAct) {
+          btnAct.className = isLb
+            ? "px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted hover:text-rose-500 transition"
+            : "px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500 text-white shadow-sm transition";
+        }
+        if (btnLb) {
+          btnLb.className = isLb
+            ? "px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500 text-white shadow-sm transition inline-flex items-center gap-1"
+            : "px-2.5 py-1 rounded-lg text-[11px] font-semibold text-muted hover:text-amber-500 transition inline-flex items-center gap-1";
+        }
+        const headingEl = document.getElementById("heatmapHeading");
+        const subEl = document.getElementById("heatmapMonthBadge");
+        if (isLb) {
+          if (headingEl) headingEl.textContent = "🏆 SQL Lab Leaderboard";
+          if (subEl) subEl.textContent = "Top Learners by XP";
+          loadAndRenderLeaderboard(false);
+        } else {
+          renderProfileView();
+        }
+      }
+
+      async function loadAndRenderLeaderboard(forceRefresh) {
+        const podiumEl = document.getElementById("lbPodiumGrid");
+        const tbodyEl = document.getElementById("lbTableBody");
+        const summaryEl = document.getElementById("lbMyRankSummary");
+        if (!tbodyEl || !podiumEl) return;
+
+        if (!forceRefresh && Array.isArray(dashboard && dashboard.leaderboard) && dashboard.leaderboard.length) {
+          leaderboardCache = dashboard.leaderboard;
+        }
+
+        if (!forceRefresh && leaderboardCache && ((Array.isArray(leaderboardCache) && leaderboardCache.length) || (Array.isArray(leaderboardCache.list) && leaderboardCache.list.length))) {
+          renderLeaderboardUi(leaderboardCache);
+          return;
+        }
+
+        if (leaderboardLoading) return;
+        leaderboardLoading = true;
+        podiumEl.innerHTML = "";
+        tbodyEl.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-muted">Leaderboard ကို ဖတ်နေပါသည်...</td></tr>`;
+
+        try {
+          const token = localStorage.getItem("tis_google_token") || "";
+          const res = await apiPost({ action: "getSqlLeaderboard", token });
+          if (res && res.status === "success" && Array.isArray(res.leaderboard)) {
+            leaderboardCache = { list: res.leaderboard, me: res.me || null };
+            renderLeaderboardUi(leaderboardCache);
+          } else {
+            // Graceful fallback before Apps Script endpoint is deployed: show current learner's own XP
+            const myXp = ((dashboard && dashboard.history) || []).reduce((acc, h) => acc + (parseInt(h.xp, 10) || 0), 0);
+            const fallbackList = dashboard ? [{
+              name: dashboard.display_name || "You",
+              xp: myXp,
+              lessons: ((dashboard.solved_lesson_ids || []).length + (dashboard.solved_practice_ids || []).length),
+              is_me: true
+            }] : [];
+            renderLeaderboardUi({ list: fallbackList, me: null });
+            if (summaryEl) {
+              summaryEl.textContent = "Live Leaderboard endpoint ချိတ်ဆက်ပြီးသည်နှင့် Top 20 Ranking နှင့် သင့်အဆင့် ပေါ်လာပါမည်";
+            }
+          }
+        } catch (_) {
+          tbodyEl.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-muted">Leaderboard data ခေတ္တဖတ်၍မရပါ — Refresh ပြန်နှိပ်ကြည့်ပါ။</td></tr>`;
+        } finally {
+          leaderboardLoading = false;
+        }
+      }
+
+      function renderLeaderboardUi(payload) {
+        const podiumEl = document.getElementById("lbPodiumGrid");
+        const tbodyEl = document.getElementById("lbTableBody");
+        const summaryEl = document.getElementById("lbMyRankSummary");
+        if (!tbodyEl || !podiumEl) return;
+
+        const rawList = Array.isArray(payload) ? payload : ((payload && payload.list) || []);
+        const serverMe = (!Array.isArray(payload) && payload && payload.me) ? payload.me : null;
+        const cleanRows = rawList.slice().sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0));
+        if (!cleanRows.length) {
+          podiumEl.innerHTML = "";
+          tbodyEl.innerHTML = `<tr><td colspan="3" class="py-6 px-3 text-center text-xs text-muted">Leaderboard မှတ်တမ်း မရှိသေးပါ။</td></tr>`;
+          return;
+        }
+
+        const TOP_LIMIT = 20;
+        const myNameNorm = String((dashboard && dashboard.display_name) || "").trim().toLowerCase();
+        const myIdxInList = cleanRows.findIndex((r) => r.is_me || String(r.name || "").trim().toLowerCase() === myNameNorm);
+        const myRecord = myIdxInList >= 0
+          ? { rank: myIdxInList + 1, name: cleanRows[myIdxInList].name, xp: Number(cleanRows[myIdxInList].xp) || 0 }
+          : (serverMe ? { rank: Number(serverMe.rank) || 0, name: serverMe.name || (dashboard && dashboard.display_name) || "You", xp: Number(serverMe.xp) || 0 } : null);
+
+        if (summaryEl) {
+          if (myRecord && myRecord.rank > 0) {
+            const topNote = myRecord.rank <= 10 ? "🔥 Top 10" : (myRecord.rank <= 20 ? "⭐ Top 20" : "Keep going!");
+            summaryEl.innerHTML = `သင့်လက်ရှိအဆင့်: <strong class="text-rose-500">Rank #${myRecord.rank}</strong> (<strong class="text-amber-600 dark:text-amber-400">${myRecord.xp.toLocaleString()} XP</strong>) • ${topNote}`;
+          } else {
+            summaryEl.textContent = "Top 20 SQL Learners • အမည်၊ Rank နှင့် XP ကိုသာ ဖော်ပြပါသည်";
+          }
+        }
+
+        const medals = ["🥇", "🥈", "🥉"];
+        const podiumStyles = [
+          "border-amber-400/50 bg-amber-500/10",
+          "border-slate-400/40 bg-slate-500/10",
+          "border-orange-400/40 bg-orange-500/10"
+        ];
+        podiumEl.innerHTML = cleanRows.slice(0, 3).map((r, i) => {
+          const isMe = r.is_me || String(r.name || "").trim().toLowerCase() === myNameNorm;
+          return `
+            <div class="rounded-xl p-3 border ${podiumStyles[i]} flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-cyan-400 text-slate-900 font-bold text-xs flex items-center justify-center shrink-0">${escHtml(getInitials(r.name, ""))}</span>
+                <div class="min-w-0">
+                  <div class="text-[10px] font-bold text-amber-600 dark:text-amber-400">${medals[i]} Rank #${i + 1}</div>
+                  <div class="text-xs font-bold truncate">${escHtml(r.name)}${isMe ? ' <span class="text-[10px] text-rose-500">(You)</span>' : ''}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400">${(Number(r.xp) || 0).toLocaleString()} XP</div>
+              </div>
+            </div>`;
+        }).join("");
+
+        function buildRowHtml(rank, name, xp, isMe) {
+          const rankBadge = rank <= 3
+            ? `<span class="inline-flex items-center justify-center w-7 h-6 rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400 font-extrabold text-[11px]">#${rank}</span>`
+            : `<span class="inline-flex items-center justify-center min-w-[28px] px-1 h-6 rounded-md surface-subtle font-mono font-bold text-[11px] text-muted">#${rank}</span>`;
+          return `
+            <tr class="${isMe ? "bg-rose-50/80 dark:bg-rose-500/15 ring-1 ring-inset ring-rose-500/30" : "hover:bg-slate-50 dark:hover:bg-slate-800/40"}">
+              <td class="py-2.5 px-3">${rankBadge}</td>
+              <td class="py-2.5 px-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full ${isMe ? "bg-rose-500 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200"} font-bold text-[10px] flex items-center justify-center shrink-0">${escHtml(getInitials(name, ""))}</span>
+                  <span class="font-semibold">${escHtml(name)}</span>
+                  ${isMe ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-300">You</span>' : ''}
+                </div>
+              </td>
+              <td class="py-2.5 px-3 text-right font-mono font-bold text-amber-600 dark:text-amber-400">${(Number(xp) || 0).toLocaleString()} XP</td>
+            </tr>`;
+        }
+
+        const top20 = cleanRows.slice(0, TOP_LIMIT);
+        let rowsHtml = top20.map((r, i) => {
+          const isMe = r.is_me || String(r.name || "").trim().toLowerCase() === myNameNorm;
+          return buildRowHtml(i + 1, r.name, r.xp, isMe);
+        }).join("");
+
+        // If the current learner is outside Top 20, pin their row cleanly right below #20
+        if (myRecord && myRecord.rank > TOP_LIMIT) {
+          rowsHtml += `
+            <tr>
+              <td colspan="3" class="py-1.5 px-3 text-center text-[11px] font-bold tracking-widest text-muted bg-slate-50/60 dark:bg-slate-900/40">• • •</td>
+            </tr>` + buildRowHtml(myRecord.rank, myRecord.name, myRecord.xp, true);
+        }
+
+        tbodyEl.innerHTML = rowsHtml;
+      }
+
+      document.getElementById("switchDailyActBtn").addEventListener("click", () => setProfileActivityTab("activity"));
+      document.getElementById("switchLeaderboardBtn").addEventListener("click", () => setProfileActivityTab("leaderboard"));
+      document.getElementById("refreshLeaderboardBtn").addEventListener("click", () => loadAndRenderLeaderboard(true));
 
       // Profile Edit Handlers
       document.getElementById("editProfileBtn").addEventListener("click", () => {
