@@ -2698,7 +2698,13 @@
           fbTitle: "💬 သင်ခန်းစာအတွက် Feedback ပေးပို့ရန်",
           fbPlaceholder: "မေးချင်တာ (သို့) အကြံပြုချက်ရှိရင် ရေးခဲ့နိုင်ပါတယ် (Optional)...",
           fbFooterNote: "သင့်အကြံပြုချက်များကို TIS Team ထံ တိုက်ရိုက်ပေးပို့ပါမည်",
-          upgradeSub: "လိုအပ်တဲ့ Level ကို ရွေးချယ်စာရင်းသွင်းပါ"
+          upgradeSub: "လိုအပ်တဲ့ Level ကို ရွေးချယ်စာရင်းသွင်းပါ",
+          watchWorkshopBtn: "Watch Workshop Record",
+          wsModalTitle: "Fabric, SQL & Power BI — Workshop Recordings",
+          wsModalSub: "Day 1 & Day 2 Live Workshop မှတ်တမ်းဗီဒီယိုများ",
+          wsPlayLabel: "ဗီဒီယို ဖွင့်ကြည့်ရန် နှိပ်ပါ",
+          wsFallbackNote: "Video မပေါ်ပါက သင်တန်းအပ်ထားသော Gmail ဖြင့် Google တွင် Sign-in ဝင်ထားကြောင်း စစ်ဆေးပါ (သို့) Drive ဖြင့် တိုက်ရိုက်ဖွင့်ကြည့်ပါ။",
+          wsOpenDriveBtn: "Google Drive ဖြင့် ဖွင့်ကြည့်ရန် ↗"
         },
         en: {
           navPracticeShort: "Practice",
@@ -2725,7 +2731,13 @@
           fbTitle: "💬 Share Your Feedback",
           fbPlaceholder: "Questions or suggestions? Share them here (Optional)...",
           fbFooterNote: "Your feedback is sent directly to the TIS Team",
-          upgradeSub: "Choose your SQL level to enroll"
+          upgradeSub: "Choose your SQL level to enroll",
+          watchWorkshopBtn: "Watch Workshop Record",
+          wsModalTitle: "Fabric, SQL & Power BI — Workshop Recordings",
+          wsModalSub: "Recorded sessions from Day 1 & Day 2 Live Workshop",
+          wsPlayLabel: "Click to Play Recording",
+          wsFallbackNote: "If the video doesn't load, ensure you're signed into your authorized Gmail account or open it directly in Google Drive.",
+          wsOpenDriveBtn: "Open in Google Drive ↗"
         }
       };
 
@@ -3083,6 +3095,271 @@
           pop.classList.add("hidden");
         }
       });
+    })();
+  </script>
+  
+<!-- ================================================================= -->
+  <!-- WORKSHOP RECORDINGS MODAL (WebP Thumbnails + Lazy Google Drive Iframe) -->
+  <!-- ================================================================= -->
+  <div id="workshopRecordModal"
+    class="hidden fixed inset-0 z-[85] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
+    <div class="surface-card rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-700/80 my-auto">
+
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+              Workshop
+            </span>
+            <h3 class="text-sm sm:text-base font-bold truncate" data-i18n="wsModalTitle">
+              Fabric, SQL &amp; Power BI — Workshop Recordings
+            </h3>
+          </div>
+          <p class="text-[11px] sm:text-xs text-muted truncate mt-0.5" data-i18n="wsModalSub">
+            Day 1 &amp; Day 2 Live Workshop မှတ်တမ်းဗီဒီယိုများ
+          </p>
+        </div>
+        <button id="closeWorkshopModalBtn" type="button" aria-label="Close"
+          class="shrink-0 w-8 h-8 rounded-lg surface-subtle hover:text-rose-500 flex items-center justify-center text-sm font-bold transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-3.5 sm:p-6 space-y-4">
+
+        <!-- 16:9 Main Video Stage (WebP Poster -> Click to Load Iframe) -->
+        <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-inner">
+          <button id="wsPosterStageBtn" type="button"
+            class="group absolute inset-0 z-10 w-full h-full text-left focus:outline-none">
+            <img id="wsPosterImg" src="../Media_Files/courses/sql_workshop_day1.webp" alt="Workshop Video Thumbnail"
+              class="w-full h-full object-cover opacity-80 group-hover:scale-[1.02] transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-slate-950/20"></div>
+
+            <!-- Center Play Button -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 px-4 text-center">
+              <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-rose-500 group-hover:bg-rose-600 group-hover:scale-110 text-white flex items-center justify-center text-xl sm:text-2xl shadow-2xl ring-4 ring-white/20 transition">
+                ▶
+              </span>
+              <span class="px-3 py-1 rounded-full bg-slate-900/80 border border-white/15 text-white text-xs font-semibold backdrop-blur-sm"
+                data-i18n="wsPlayLabel">
+                ဗီဒီယို ဖွင့်ကြည့်ရန် နှိပ်ပါ
+              </span>
+            </div>
+
+            <!-- Bottom Poster Caption -->
+            <div class="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-end justify-between gap-2">
+              <div class="min-w-0">
+                <span id="wsPosterBadge" class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-sky-500 text-white">
+                  DAY 1
+                </span>
+                <div id="wsPosterTitle" class="text-white text-xs sm:text-base font-bold truncate mt-1">
+                  Day 1: Google Drive, Dataflow Gen2, Warehouse &amp; Power BI
+                </div>
+              </div>
+            </div>
+          </button>
+
+          <!-- Google Drive Video Iframe -->
+          <iframe id="wsVideoIframe" title="TIS Workshop Recording Player" src=""
+            allow="autoplay; fullscreen" allowfullscreen
+            class="hidden w-full h-full border-0 bg-black"></iframe>
+        </div>
+
+        <!-- Day 1 & Day 2 Thumbnail Switcher Cards -->
+        <div id="wsVideoSwitcherGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- Restricted Access & Mobile Browser Fallback Bar -->
+        <div class="surface-subtle rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <p class="text-[11px] text-muted leading-relaxed" data-i18n="wsFallbackNote">
+            Video မပေါ်ပါက သင်တန်းအပ်ထားသော Gmail ဖြင့် Google တွင် Sign-in ဝင်ထားကြောင်း စစ်ဆေးပါ (သို့) Drive ဖြင့် တိုက်ရိုက်ဖွင့်ကြည့်ပါ။
+          </p>
+          <a id="wsOpenDriveLink" href="#" target="_blank" rel="noopener noreferrer"
+            class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-300 border border-sky-500/30 text-[11px] font-semibold transition whitespace-nowrap"
+            data-i18n="wsOpenDriveBtn">
+            Google Drive ဖြင့် ဖွင့်ကြည့်ရန် ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var WORKSHOP_VIDEOS = [
+        {
+          id: "day1",
+          badge: "DAY 1",
+          title: "Google Drive, Dataflow Gen2, Warehouse & Power BI",
+          desc: "End-to-End Cloud Data Pipeline & Fabric Warehouse Setup",
+          fileId: "1XEY7akc3bEeKOMSlyduJadTHu2hltqAW",
+          thumbWebp: "../Media_Files/courses/sql_workshop_day1.webp",
+          fallbackWebp: "../Media_Files/courses/sql_ads.webp"
+        },
+        {
+          id: "day2",
+          badge: "DAY 2",
+          title: "Business Solution & Analytics Dashboard",
+          desc: "Real-World Business Analytics & Interactive Reporting",
+          fileId: "13kd92my42pd0x43ehrotauR7nLrqfvJx",
+          thumbWebp: "../Media_Files/courses/sql_workshop_day2.webp",
+          fallbackWebp: "../Media_Files/courses/sql_ads.webp"
+        }
+      ];
+
+      var activeVideoId = "day1";
+      var modal = document.getElementById("workshopRecordModal");
+      var openBtn = document.getElementById("openWorkshopRecordBtn");
+      var closeBtn = document.getElementById("closeWorkshopModalBtn");
+      var posterBtn = document.getElementById("wsPosterStageBtn");
+      var posterImg = document.getElementById("wsPosterImg");
+      var posterBadge = document.getElementById("wsPosterBadge");
+      var posterTitle = document.getElementById("wsPosterTitle");
+      var iframe = document.getElementById("wsVideoIframe");
+      var switcherGrid = document.getElementById("wsVideoSwitcherGrid");
+      var driveLink = document.getElementById("wsOpenDriveLink");
+
+      if (!modal || !openBtn) return;
+
+      function getDriveThumb(fileId) {
+        return "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w1280";
+      }
+
+      function bindSafeThumb(imgEl, video) {
+        if (!imgEl || !video) return;
+        imgEl.dataset.fallbackStep = "0";
+        imgEl.onerror = function () {
+          var step = imgEl.dataset.fallbackStep;
+          if (step === "0") {
+            imgEl.dataset.fallbackStep = "1";
+            imgEl.src = getDriveThumb(video.fileId);
+          } else if (step === "1") {
+            imgEl.dataset.fallbackStep = "2";
+            imgEl.src = video.fallbackWebp;
+          }
+        };
+        imgEl.src = video.thumbWebp;
+      }
+
+      function getVideoById(id) {
+        for (var i = 0; i < WORKSHOP_VIDEOS.length; i++) {
+          if (WORKSHOP_VIDEOS[i].id === id) return WORKSHOP_VIDEOS[i];
+        }
+        return WORKSHOP_VIDEOS[0];
+      }
+
+      function renderSwitcherCards() {
+        if (!switcherGrid) return;
+        switcherGrid.innerHTML = WORKSHOP_VIDEOS.map(function (v) {
+          var isAct = v.id === activeVideoId;
+          return (
+            '<button type="button" data-ws-pick="' + v.id + '" ' +
+            'class="group text-left p-2.5 rounded-xl border transition flex items-center gap-3 ' +
+            (isAct
+              ? 'border-sky-500 bg-sky-500/10 ring-1 ring-sky-500/30'
+              : 'surface-subtle hover:border-slate-400 dark:hover:border-slate-600') + '">' +
+              '<div class="relative w-24 sm:w-28 aspect-video rounded-lg overflow-hidden bg-slate-900 shrink-0 border border-slate-200/20">' +
+                '<img data-ws-thumb="' + v.id + '" alt="' + v.badge + ' Thumbnail" loading="lazy" ' +
+                'class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />' +
+                '<span class="absolute inset-0 bg-slate-950/30 flex items-center justify-center">' +
+                  '<span class="w-6 h-6 rounded-full ' + (isAct ? 'bg-rose-500' : 'bg-slate-900/80') + ' text-white text-[9px] flex items-center justify-center shadow">▶</span>' +
+                '</span>' +
+              '</div>' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' +
+                  (isAct ? 'bg-sky-500 text-white' : 'bg-slate-200 dark:bg-slate-800 text-muted') + '">' + v.badge + '</span>' +
+                  (isAct ? '<span class="text-[10px] font-semibold text-sky-600 dark:text-sky-400">Selected</span>' : '') +
+                '</div>' +
+                '<div class="text-xs font-bold leading-snug line-clamp-2 mt-1">' + v.title + '</div>' +
+                '<div class="text-[11px] text-muted truncate mt-0.5">' + v.desc + '</div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join("");
+
+        WORKSHOP_VIDEOS.forEach(function (v) {
+          var img = switcherGrid.querySelector('[data-ws-thumb="' + v.id + '"]');
+          bindSafeThumb(img, v);
+        });
+
+        switcherGrid.querySelectorAll("[data-ws-pick]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            selectVideo(btn.getAttribute("data-ws-pick"), false);
+          });
+        });
+      }
+
+      function selectVideo(id, autoPlay) {
+        activeVideoId = id;
+        var v = getVideoById(id);
+        if (posterBadge) posterBadge.textContent = v.badge;
+        if (posterTitle) posterTitle.textContent = v.badge + ": " + v.title;
+        bindSafeThumb(posterImg, v);
+
+        if (driveLink) {
+          driveLink.href = "https://drive.google.com/file/d/" + v.fileId + "/view";
+        }
+
+        if (autoPlay) {
+          if (posterBtn) posterBtn.classList.add("hidden");
+          if (iframe) {
+            iframe.src = "https://drive.google.com/file/d/" + v.fileId + "/preview";
+            iframe.classList.remove("hidden");
+          }
+        } else {
+          if (iframe) {
+            iframe.src = "";
+            iframe.classList.add("hidden");
+          }
+          if (posterBtn) posterBtn.classList.remove("hidden");
+        }
+        renderSwitcherCards();
+      }
+
+      function openWorkshopModal(initialId) {
+        selectVideo(initialId || activeVideoId || "day1", false);
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeWorkshopModal() {
+        if (modal.classList.contains("hidden")) return;
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        if (iframe) {
+          iframe.src = "";
+          iframe.classList.add("hidden");
+        }
+        if (posterBtn) posterBtn.classList.remove("hidden");
+        document.body.style.overflow = "";
+      }
+
+      openBtn.addEventListener("click", function () {
+        openWorkshopModal("day1");
+      });
+
+      if (posterBtn) {
+        posterBtn.addEventListener("click", function () {
+          selectVideo(activeVideoId, true);
+        });
+      }
+
+      if (closeBtn) closeBtn.addEventListener("click", closeWorkshopModal);
+
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeWorkshopModal();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+          closeWorkshopModal();
+        }
+      });
+
+      window.openTisWorkshopModal = openWorkshopModal;
     })();
   </script>
 
