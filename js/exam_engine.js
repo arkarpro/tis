@@ -116,7 +116,13 @@ function resolveExamImageUrl(rawUrl) {
     return `https://lh3.googleusercontent.com/d/${queryIdMatch[1]}`;
   }
 
-  return url;
+  // Full URL သို့မဟုတ် Relative path ပါပြီးသားဖြစ်လျှင် မူလအတိုင်းသုံးမည်
+  if (/^(https?:\/\/|data:|\/|\.\.\/)/i.test(url)) {
+    return url;
+  }
+
+  // ဖိုင်အမည်သက်သက် (ဥပမာ EBA_001.webp) ဆိုလျှင် Media_Files/quizzes/ မှ ယူမည်
+  return `../Media_Files/quizzes/${url}`;
 }
 
 function shuffleArray(arr) {
