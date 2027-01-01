@@ -354,18 +354,21 @@
     <!-- ================================================================= -->
     <section id="viewProfile" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <!-- Slim Workshop Agenda Banner (Dismissible, No Expiry) -->
-      <div id="sqlWorkshopBanner" class="surface-card rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 border border-amber-500/25">
-        <a href="../workshop_agenda.html" class="flex items-center gap-2.5 min-w-0 group flex-1">
-          <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-500 dark:text-amber-300 border border-amber-500/30">
-            Free Workshop
+      <!-- Slim Workshop Recordings Banner (Opens Video Modal) -->
+      <div id="sqlWorkshopBanner" class="surface-card rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 border border-sky-500/25">
+        <button type="button"
+                onclick="if(window.openTisWorkshopModal) window.openTisWorkshopModal('day1');"
+                class="flex items-center gap-2.5 min-w-0 group flex-1 text-left">
+          <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30">
+            🎬 Recordings
           </span>
           <span class="text-xs sm:text-[13px] font-medium truncate group-hover:text-sky-500 dark:group-hover:text-sky-400 transition">
-            <span data-i18n="workshopBannerText">Fabric, SQL &amp; Power BI (Dec 26–27) — Agenda ကြည့်ပြီး ကြိုတင် Vote ပေးထားပါ</span>
+            <span data-i18n="workshopBannerText">Fabric, SQL &amp; Power BI Workshop (Day 1 &amp; Day 2) — မှတ်တမ်းဗီဒီယိုများ ပြန်လည်ကြည့်ရှုရန်</span>
           </span>
           <span class="shrink-0 text-xs font-bold text-sky-600 dark:text-sky-400">
-            Vote Now →
+            Watch Now →
           </span>
-        </a>
+        </button>
         <button type="button" aria-label="Close announcement"
                 onclick="document.getElementById('sqlWorkshopBanner').remove(); try{sessionStorage.setItem('tis_ws_banner_closed','1');}catch(e){}"
                 class="shrink-0 w-6 h-6 rounded-md text-muted hover:text-rose-500 flex items-center justify-center text-xs transition">
@@ -2694,7 +2697,7 @@
           loginTitle: "TIS SQL Learning Zone သို့ ဝင်ရောက်ပါ",
           loginDesc: "သင့် Profile, Learning Progress, Practice Business Questions နှင့် Monthly Activity များကို စနစ်တကျ မှတ်တမ်းတင်ထားနိုင်ရန် Google Account ဖြင့် အရင် Login ဝင်ပေးပါ။",
           loadingPortal: "TIS SQL Learning Zone ကို ဖွင့်နေပါသည်...",
-          workshopBannerText: "Fabric, SQL & Power BI (Dec 26–27) — Agenda ကြည့်ပြီး ကြိုတင် Vote ပေးထားပါ",
+          workshopBannerText: "Fabric, SQL & Power BI Workshop (Day 1 & Day 2) — မှတ်တမ်းဗီဒီယိုများ ပြန်လည်ကြည့်ရှုရန်",
           editNamePlaceholder: "သင့်အမည် ထည့်ပါ...",
           lbDefaultSummary: "Top SQL Learners • အမည်၊ Rank နှင့် XP ကိုသာ ဖော်ပြပါသည်",
           historyHeading: "📋 Learning & Solved History (အသေးစိတ် မှတ်တမ်း)",
@@ -2727,7 +2730,7 @@
           loginTitle: "Sign in to TIS SQL Learning Zone",
           loginDesc: "Sign in with your Google Account to save your profile, learning progress, practice business questions, and daily activity.",
           loadingPortal: "Loading TIS SQL Learning Zone...",
-          workshopBannerText: "Fabric, SQL & Power BI (Dec 26–27) — View the agenda and vote early",
+          workshopBannerText: "Fabric, SQL & Power BI Workshop (Day 1 & Day 2) — Watch the recorded sessions",
           editNamePlaceholder: "Enter your display name...",
           lbDefaultSummary: "Top SQL Learners • Showing Name, Rank & XP only",
           historyHeading: "📋 Learning & Solved History",
