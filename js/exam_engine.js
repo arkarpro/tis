@@ -1,6 +1,7 @@
 // =========================================================================
-// 🎓 The Insights Solution (TIS) - Gated Certification Exam Engine
+// 🎓 The Insights Solution (TIS) - Gated Certification Exam Engine (v2)
 // Shared across all 5 standalone exam HTMLs in slides/
+// Security: POST-Only Auth, Server-Side Grading, Max_Attempts & Refresh Guard
 // =========================================================================
 
 const EXAM_MASTER_API = "https://script.google.com/macros/s/AKfycbyciO0J7fJyfeBGJ34O2TuJ_3u6sR-Gje24ryB_5VAV8j7R8xZvf-T0uJIJrf56RAW1/exec";
@@ -80,13 +81,16 @@ const COURSE_EXAM_CONFIGS = {
 
 const examState = {
   config: null,
-  student: null, // { fullName, email, studentId }
+  student: null, // { fullName, email, studentId, maxAttempts, attemptsUsed }
+  credentials: null, // in-memory only for POST grading, never saved to storage
   questions: [],
   answers: {}, // { index: userAnswer }
   currentIndex: 0,
   secondsLeft: 0,
   timerInterval: null,
   startTimestamp: null,
+  inProgress: false,
+  isSubmitting: false,
   result: null,
   certEmailSent: false
 };
@@ -125,14 +129,21 @@ function resolveExamImageUrl(rawUrl) {
   return `../Media_Files/quizzes/${url}`;
 }
 
-function shuffleArray(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
+async function postExamApi(payload) {
+  const res = await fetch(EXAM_MASTER_API, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  return await res.json();
 }
+
+window.addEventListener("beforeunload", (e) => {
+  if (examState.inProgress && !examState.isSubmitting) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
 
 function initExamPortal(courseId) {
   const cfg = COURSE_EXAM_CONFIGS[courseId];
@@ -291,113 +302,57 @@ async function handleExamLogin(e) {
   errBox.classList.add("hidden");
 
   btn.disabled = true;
-  btn.textContent = "⏳ Verifying with TIS Database...";
+  btn.textContent = "⏳ Verifying & Loading Randomized Exam...";
 
   try {
     const cfg = examState.config;
-    const verifyUrl = `${EXAM_MASTER_API}?action=verifyExamStudent&email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}&courseId=${encodeURIComponent(cfg.id)}`;
-    const res = await fetch(verifyUrl);
-    const json = await res.json();
+    const json = await postExamApi({
+      action: "verifyAndLoadExam",
+      email,
+      password,
+      courseId: cfg.id,
+      tab: cfg.sheetTab,
+      totalQuestions: cfg.totalQuestions,
+      labQuota: cfg.labQuota
+    });
 
     if (!json || json.status !== "success" || !json.allowed) {
       throw new Error(json?.message || "Email သို့မဟုတ် Password မှားယွင်းနေပါသည် (သို့မဟုတ် ဤသင်တန်းအတွက် ဖြေဆိုခွင့် မရှိသေးပါ)။");
     }
 
-    examState.student = {
-      studentId: json.studentId || "",
-      fullName: json.fullName || email.split("@")[0],
-      email: email
-    };
+    const qs = Array.isArray(json.questions) ? json.questions : [];
+    if (!qs.length) {
+      throw new Error("Question Bank ထဲတွင် မေးခွန်းများ မရှိသေးပါ။ Admin သို့ ဆက်သွယ်ပါ။");
+    }
 
-    btn.textContent = "📥 Loading Randomized Question Bank...";
-    await loadAndStartExam();
+    examState.student = {
+      studentId: json.student?.studentId || "",
+      fullName: json.student?.fullName || email.split("@")[0],
+      email: json.student?.email || email,
+      maxAttempts: json.student?.maxAttempts || 0,
+      attemptsUsed: json.student?.attemptsUsed || 0
+    };
+    examState.credentials = { email, password };
+    examState.questions = qs.map((q, idx) => ({
+      ...q,
+      idx,
+      imageUrl: resolveExamImageUrl(q.imageUrl || "")
+    }));
+    examState.answers = {};
+    examState.currentIndex = 0;
+    examState.secondsLeft = cfg.durationMins * 60;
+    examState.startTimestamp = Date.now();
+    examState.inProgress = true;
+    examState.isSubmitting = false;
+
+    startTimer();
+    renderQuestionView();
   } catch (err) {
     errBox.textContent = `❌ ${err.message}`;
     errBox.classList.remove("hidden");
     btn.disabled = false;
     btn.textContent = "🔓 Verify & Load Exam Questions ➔";
   }
-}
-
-async function loadAndStartExam() {
-  const cfg = examState.config;
-  const qUrl = `${EXAM_MASTER_API}?action=getExamQuestions&tab=${encodeURIComponent(cfg.sheetTab)}&courseId=${encodeURIComponent(cfg.id)}`;
-  const res = await fetch(qUrl);
-  const json = await res.json();
-
-  const pool = Array.isArray(json) ? json : (json?.data || []);
-  const activePool = pool.filter((q) => q.Is_Active === true || String(q.Is_Active).toUpperCase() === "TRUE" || q.Is_Active === "" || q.Is_Active === undefined);
-
-  if (!activePool.length) {
-    throw new Error("Question Bank ထဲတွင် မေးခွန်းများ မရှိသေးပါ။ Admin သို့ ဆက်သွယ်ပါ။");
-  }
-
-  const mcqs = shuffleArray(activePool.filter((q) => String(q.Type || "MCQ").toUpperCase() !== "LAB"));
-  const labs = shuffleArray(activePool.filter((q) => String(q.Type || "").toUpperCase() === "LAB"));
-
-  const selectedLabs = labs.slice(0, Math.min(cfg.labQuota, labs.length));
-  const remainingNeeded = Math.max(0, cfg.totalQuestions - selectedLabs.length);
-  const selectedMcqs = mcqs.slice(0, Math.min(remainingNeeded, mcqs.length));
-
-  const combined = shuffleArray([...selectedMcqs, ...selectedLabs]).map((q, idx) => {
-    const type = String(q.Type || "MCQ").toUpperCase() === "LAB" ? "LAB" : "MCQ";
-    const imageUrl = resolveExamImageUrl(q.Image_URL || q.image_url || q.imageUrl || "");
-
-    if (type === "MCQ") {
-      // Preserve correct option text across option shuffle
-      const rawOpts = [
-        { key: "A", text: q.Option_A },
-        { key: "B", text: q.Option_B },
-        { key: "C", text: q.Option_C },
-        { key: "D", text: q.Option_D }
-      ].filter((o) => o.text !== undefined && String(o.text).trim() !== "");
-
-      const correctRaw = String(q.Correct_Answer || "").trim().toUpperCase();
-      let correctText = "";
-      if (["A", "B", "C", "D", "1", "2", "3", "4"].includes(correctRaw)) {
-        const idxMap = { A: 0, "1": 0, B: 1, "2": 1, C: 2, "3": 2, D: 3, "4": 3 };
-        correctText = String(rawOpts[idxMap[correctRaw]]?.text || "").trim();
-      } else {
-        correctText = String(q.Correct_Answer || "").trim();
-      }
-
-      const shuffledOpts = shuffleArray(rawOpts).map((o) => String(o.text).trim());
-      return {
-        idx,
-        id: q.Q_ID || `Q-${idx + 1}`,
-        type: "MCQ",
-        module: q.Module || "General",
-        question: q.Question_Text || "",
-        labContext: q.Lab_Context || "",
-        imageUrl,
-        options: shuffledOpts,
-        correctText,
-        explanation: q.Explanation || ""
-      };
-    }
-
-    return {
-      idx,
-      id: q.Q_ID || `LAB-${idx + 1}`,
-      type: "LAB",
-      module: q.Module || "Practical Lab",
-      question: q.Question_Text || "",
-      labContext: q.Lab_Context || "",
-      imageUrl,
-      options: [],
-      correctText: String(q.Correct_Answer || "").trim(),
-      explanation: q.Explanation || ""
-    };
-  });
-
-  examState.questions = combined;
-  examState.answers = {};
-  examState.currentIndex = 0;
-  examState.secondsLeft = cfg.durationMins * 60;
-  examState.startTimestamp = Date.now();
-
-  startTimer();
-  renderQuestionView();
 }
 
 function startTimer() {
@@ -520,7 +475,7 @@ function renderQuestionView() {
         </div>
       </div>
 
-      <!-- Main 2-Column Workspace (Mobile: Ref Image -> Question -> Options; Desktop: Question+Options Left | 1:1 Ref Image Right) -->
+      <!-- Main 2-Column Workspace -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- Question & Options -->
         <div class="lg:col-span-7 order-2 lg:order-1 rounded-2xl bg-[#131C31] border border-slate-800 p-5 sm:p-7 space-y-5 shadow-xl">
@@ -584,76 +539,73 @@ function confirmSubmitExam() {
   finishExam(false);
 }
 
-function normalizeLabAnswer(str) {
-  return String(str || "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "")
-    .replace(/;+$/, "");
-}
-
 async function finishExam(isTimeout) {
+  if (examState.isSubmitting) return;
+  examState.isSubmitting = true;
   clearInterval(examState.timerInterval);
-  const cfg = examState.config;
-  let mcqCorrect = 0, mcqTotal = 0, labCorrect = 0, labTotal = 0;
 
+  const cfg = examState.config;
+  const stage = document.getElementById("examStage");
+  stage.innerHTML = `
+    <div class="max-w-md mx-auto my-12 rounded-2xl bg-[#131C31] border border-slate-800 p-8 text-center space-y-4 shadow-2xl">
+      <div class="w-10 h-10 mx-auto border-2 border-slate-700 border-t-[#38BDF8] rounded-full animate-spin"></div>
+      <h3 class="text-base font-bold text-white">⏳ အဖြေလွှာကို Server တွင် စစ်ဆေးနေပါသည်...</h3>
+      <p class="text-xs text-slate-400">ကျေးဇူးပြု၍ ဤစာမျက်နှာကို မပိတ်ပါနှင့်။</p>
+    </div>
+  `;
+
+  const elapsedSec = Math.max(1, Math.round((Date.now() - examState.startTimestamp) / 1000));
+  const elapsedMins = Math.max(1, Math.round(elapsedSec / 60));
+
+  const questionIds = examState.questions.map((q) => q.id);
+  const answersById = {};
   examState.questions.forEach((q, i) => {
-    const userAns = String(examState.answers[i] || "").trim();
-    if (q.type === "MCQ") {
-      mcqTotal += 1;
-      if (userAns === q.correctText) mcqCorrect += 1;
-    } else {
-      labTotal += 1;
-      const normUser = normalizeLabAnswer(userAns);
-      const accepted = q.correctText.split("||").map(normalizeLabAnswer).filter(Boolean);
-      if (normUser && accepted.includes(normUser)) labCorrect += 1;
-    }
+    answersById[q.id] = String(examState.answers[i] || "").trim();
   });
 
-  const totalCorrect = mcqCorrect + labCorrect;
-  const totalQ = examState.questions.length;
-  const scorePercent = Math.round((totalCorrect / Math.max(1, totalQ)) * 100);
-  const passed = scorePercent >= cfg.passPercent;
-  const elapsedSec = Math.max(1, Math.round((Date.now() - examState.startTimestamp) / 1000));
-  const certId = passed ? `TIS-${cfg.code}-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}` : "";
-
-  examState.result = {
-    scorePercent,
-    totalCorrect,
-    totalQ,
-    mcqCorrect,
-    mcqTotal,
-    labCorrect,
-    labTotal,
-    passed,
-    certId,
-    isTimeout,
-    elapsedMins: Math.max(1, Math.round(elapsedSec / 60)),
-    dateStr: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-  };
-
-  // Log attempt to Google Sheet silently
-  fetch(EXAM_MASTER_API, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({
-      action: "submitExamResult",
+  try {
+    const json = await postExamApi({
+      action: "submitAndGradeExam",
+      email: examState.credentials.email,
+      password: examState.credentials.password,
       courseId: cfg.id,
+      courseCode: cfg.code,
       courseTitle: cfg.title,
-      studentId: examState.student.studentId,
-      fullName: examState.student.fullName,
-      email: examState.student.email,
-      scorePercent,
-      totalCorrect,
-      totalQ,
-      passed,
-      certId,
-      elapsedMins: examState.result.elapsedMins
-    })
-  }).catch(() => {});
+      tab: cfg.sheetTab,
+      passPercent: cfg.passPercent,
+      questionIds,
+      answers: answersById,
+      elapsedMins
+    });
 
-  renderResultsView();
+    if (!json || json.status !== "success" || !json.result) {
+      throw new Error(json?.message || "အဖြေလွှာ စစ်ဆေးရာတွင် အမှားဖြစ်ပေါ်နေပါသည်။");
+    }
+
+    examState.inProgress = false;
+    examState.isSubmitting = false;
+    examState.credentials = null; // Clear password from memory immediately after grading
+    examState.result = {
+      ...json.result,
+      isTimeout
+    };
+
+    renderResultsView();
+  } catch (err) {
+    examState.isSubmitting = false;
+    stage.innerHTML = `
+      <div class="max-w-md mx-auto my-12 rounded-2xl bg-[#131C31] border border-red-400/40 p-7 text-center space-y-4 shadow-2xl">
+        <div class="text-3xl">⚠️</div>
+        <h3 class="text-base font-bold text-white">အဖြေလွှာတင်ရာတွင် ချိတ်ဆက်မှု ပြတ်တောက်သွားပါသည်</h3>
+        <p class="text-xs text-red-300">${esc(err.message)}</p>
+        <p class="text-xs text-slate-400">သင့်အဖြေများ မပျောက်သေးပါ။ အင်တာနက်စစ်ဆေးပြီး အောက်ပါခလုတ်ကို ပြန်နှိပ်ပါ။</p>
+        <button type="button" onclick="finishExam(${Boolean(isTimeout)})"
+                class="w-full py-3 rounded-xl bg-[#2F80ED] hover:bg-[#3B82F6] text-white text-xs font-bold transition">
+          🔄 Retry Submit Exam
+        </button>
+      </div>
+    `;
+  }
 }
 
 function renderResultsView() {
@@ -745,28 +697,28 @@ async function requestCertificateAndGenerate() {
 
   if (!examState.certEmailSent) {
     btn.disabled = true;
-    btn.textContent = "⏳ Sending Certificate Request to arkarlinn1988@gmail.com...";
+    btn.textContent = "⏳ Sending Verified Certificate Request...";
     try {
-      await fetch(EXAM_MASTER_API, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "requestCertificateEmail",
-          toEmail: "arkarlinn1988@gmail.com",
-          fullName: st.fullName,
-          studentEmail: st.email,
-          courseTitle: cfg.title,
-          scorePercent: r.scorePercent,
-          certId: r.certId,
-          dateStr: r.dateStr
-        })
+      const json = await postExamApi({
+        action: "requestCertificateEmail",
+        fullName: st.fullName,
+        studentEmail: st.email,
+        courseTitle: cfg.title,
+        scorePercent: r.scorePercent,
+        certId: r.certId,
+        dateStr: r.dateStr
       });
-      examState.certEmailSent = true;
-      msg.innerHTML = `<span class="text-emerald-400">✅ arkarlinn1988@gmail.com သို့ Certificate Request Email ပေးပို့ပြီးပါပြီ။ အောက်တွင် E-Certificate ကို Download &amp; Share လုပ်နိုင်ပါပြီ။</span>`;
-      btn.textContent = "✅ Request Sent & E-Certificate Ready";
-    } catch (_) {
-      msg.innerHTML = `<span class="text-amber-300">⚠️ Email request sent. E-Certificate ကို အောက်တွင် Download ရယူနိုင်ပါသည်။</span>`;
+      if (json && json.status === "success") {
+        examState.certEmailSent = true;
+        msg.innerHTML = `<span class="text-emerald-400">✅ arkarlinn1988@gmail.com သို့ Certificate Request Email ပေးပို့ပြီးပါပြီ။ အောက်တွင် E-Certificate ကို Download &amp; Share လုပ်နိုင်ပါပြီ။</span>`;
+        btn.textContent = "✅ Request Sent & E-Certificate Ready";
+      } else {
+        throw new Error(json?.message || "Email ပေးပို့၍မရပါ။");
+      }
+    } catch (err) {
+      msg.innerHTML = `<span class="text-amber-300">⚠️ ${esc(err.message)} — E-Certificate ကို အောက်တွင် Download ရယူနိုင်ပါသည်။</span>`;
+      btn.disabled = false;
+      btn.textContent = "📩 Retry Request Certificate Email";
     }
   }
 
@@ -889,7 +841,7 @@ function drawCertificateCanvas() {
   ctx.font = "16px sans-serif";
   ctx.fillText("Founder & Lead Instructor, TIS", 310, 1006);
 
-  // Center Subtle Champagne-Gold Line-Art Seal (NO solid fill, watermark-like elegance)
+  // Center Subtle Champagne-Gold Line-Art Seal
   const sx = 800, sy = 942;
   ctx.beginPath();
   for (let i = 0; i < 44; i++) {
@@ -925,7 +877,7 @@ function drawCertificateCanvas() {
   ctx.font = "bold 11px sans-serif";
   ctx.fillText("CERTIFIED", sx, sy + 24);
 
-  // Right Issue Date & Credential ID (NO website URL)
+  // Right Issue Date & Credential ID
   ctx.textAlign = "right";
   ctx.fillStyle = "#0B132B";
   ctx.font = "bold 19px sans-serif";
