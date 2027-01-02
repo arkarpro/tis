@@ -174,7 +174,7 @@
               </span>
             </div>
             <p class="text-[11px] muted-text truncate">
-              TIS_Users_DB • Last synced: <span id="asOfLabel">—</span>
+              TIS_Users_DB &amp; TIS_Exam_Master_DB • Last synced: <span id="asOfLabel">—</span>
             </p>
           </div>
         </div>
@@ -227,6 +227,10 @@
           <button type="button" data-tab="learners" class="tab-btn subtle-box px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5">
             <span>Daily Activity &amp; Leaderboard</span>
             <span class="px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-400 text-[10px] font-bold">XP</span>
+          </button>
+          <button type="button" data-tab="exams" class="tab-btn subtle-box px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+            <span>Exam Results</span>
+            <span id="tabExamBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">0</span>
           </button>
         </nav>
 
@@ -585,6 +589,75 @@
           </div>
         </div>
       </section>
+
+      <!-- TAB 4: CERTIFICATION EXAM RESULTS -->
+      <section id="tab-exams" class="hidden space-y-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="glass-card rounded-2xl p-4 space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Total Exam Attempts</div>
+            <div id="examTotalAttempts" class="text-2xl font-extrabold text-sky-400">0</div>
+            <div id="examTodaySub" class="text-[11px] muted-text">0 attempts today</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Pass Rate</div>
+            <div id="examPassRate" class="text-2xl font-extrabold text-emerald-400">0%</div>
+            <div id="examPassedSub" class="text-[11px] text-emerald-400 font-medium">0 passed</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Average Score</div>
+            <div id="examAvgScore" class="text-2xl font-extrabold text-amber-400">0%</div>
+            <div class="text-[11px] muted-text">Across all courses</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Registered Exam Accounts</div>
+            <div id="examRegStudents" class="text-2xl font-extrabold text-indigo-400">0</div>
+            <div class="text-[11px] muted-text">Active in Exam_Students</div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold">Live Certification Exam Results (TIS_Exam_Master_DB)</h2>
+              <p class="text-[11px] muted-text">Server-verified scores &amp; issued Certificate IDs</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 muted-text absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="examSearchInput" type="text" placeholder="Search name, email, Cert ID..." class="subtle-box rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-sky-400 w-56" />
+              </div>
+              <select id="examCourseFilter" class="subtle-box rounded-xl px-2.5 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer">
+                <option value="ALL" class="bg-slate-900 text-slate-100">All Courses</option>
+                <option value="EXCEL_BASIC" class="bg-slate-900 text-slate-100">EXCEL_BASIC</option>
+                <option value="EXCEL_BIZ" class="bg-slate-900 text-slate-100">EXCEL_BIZ</option>
+                <option value="EXCEL_AUTO" class="bg-slate-900 text-slate-100">EXCEL_AUTO</option>
+                <option value="POWER_BI" class="bg-slate-900 text-slate-100">POWER_BI</option>
+                <option value="SQL" class="bg-slate-900 text-slate-100">SQL</option>
+              </select>
+              <button type="button" data-efilter="all" class="efilter-btn range-btn active subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">All</button>
+              <button type="button" data-efilter="passed" class="efilter-btn subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">Passed</button>
+              <button type="button" data-efilter="failed" class="efilter-btn subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">Failed</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-700/40 muted-text text-[11px] uppercase tracking-wider">
+                  <th class="py-2.5 px-3">Date / Time</th>
+                  <th class="py-2.5 px-3">Candidate</th>
+                  <th class="py-2.5 px-3">Course</th>
+                  <th class="py-2.5 px-3 text-right">Score</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3">Certificate ID</th>
+                  <th class="py-2.5 px-3 text-right">Mins</th>
+                </tr>
+              </thead>
+              <tbody id="examResultsTableBody" class="divide-y divide-slate-800/40"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -597,8 +670,10 @@
         (window.TIS_CONFIG && window.TIS_CONFIG.GOOGLE_CLIENT_ID) ||
         "710420508887-aekrb2bugfeeaa3hnhv71o5etts76gnn.apps.googleusercontent.com";
       const ALLOWED_ADMIN_EMAIL = "arkarlinn1988@gmail.com";
+      const EXAM_API_URL = "https://script.google.com/macros/s/AKfycbyciO0J7fJyfeBGJ34O2TuJ_3u6sR-Gje24ryB_5VAV8j7R8xZvf-T0uJIJrf56RAW1/exec";
 
       let DATA = null;
+      let EXAM_DATA = null;
       let activeToken = "";
 
       const state = {
@@ -611,6 +686,9 @@
         learnerSearch: "",
         courseFilter: "all",
         fbFilter: "all",
+        examCourse: "ALL",
+        examStatus: "all",
+        examSearch: "",
         isLight: false,
         refreshSec: 0,
         countdown: 0,
@@ -704,7 +782,18 @@
         }
 
         try {
-          const result = await apiPost({ action: "getAdminDashboard", token: token });
+          const [mainRes, examRes] = await Promise.allSettled([
+            apiPost({ action: "getAdminDashboard", token: token }),
+            fetch(EXAM_API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "getAdminExamDashboard", token: token })
+            }).then((r) => r.json())
+          ]);
+          const result = mainRes.status === "fulfilled" ? mainRes.value : null;
+          if (examRes.status === "fulfilled" && examRes.value && examRes.value.status === "success") {
+            EXAM_DATA = examRes.value.data;
+          }
           if (result && result.status === "success" && result.data) {
             activeToken = token;
             DATA = result.data;
@@ -787,12 +876,13 @@
         renderEnrollments();
         renderCourseCatalog();
         renderFeedback();
+        renderExams();
         if (window.lucide) lucide.createIcons();
       }
 
       function switchTab(tabName) {
         state.activeTab = tabName;
-        ["overview", "enrollments", "learners"].forEach((t) => {
+        ["overview", "enrollments", "learners", "exams"].forEach((t) => {
           document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
         });
         document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -1313,6 +1403,65 @@
         }).join("") || '<div class="text-xs muted-text py-4 text-center">No feedback entries found.</div>';
       }
 
+      function renderExams() {
+        const s = (EXAM_DATA && EXAM_DATA.summary) || {
+          totalAttempts: 0,
+          totalPassed: 0,
+          passRate: 0,
+          avgScore: 0,
+          todayAttempts: 0,
+          totalRegistered: 0
+        };
+        const list = (EXAM_DATA && EXAM_DATA.results) || [];
+
+        document.getElementById("tabExamBadge").textContent = s.totalAttempts || 0;
+        document.getElementById("examTotalAttempts").textContent = (s.totalAttempts || 0).toLocaleString();
+        document.getElementById("examTodaySub").textContent = (s.todayAttempts || 0) + " attempts today";
+        document.getElementById("examPassRate").textContent = (s.passRate || 0) + "%";
+        document.getElementById("examPassedSub").textContent = (s.totalPassed || 0) + " passed";
+        document.getElementById("examAvgScore").textContent = (s.avgScore || 0) + "%";
+        document.getElementById("examRegStudents").textContent = (s.totalRegistered || 0).toLocaleString();
+
+        const q = state.examSearch.trim().toLowerCase();
+        const filtered = list.filter((r) => {
+          if (state.examCourse !== "ALL" && r.courseId !== state.examCourse) return false;
+          if (state.examStatus === "passed" && !r.passed) return false;
+          if (state.examStatus === "failed" && r.passed) return false;
+          if (
+            q &&
+            !String(r.fullName || "").toLowerCase().includes(q) &&
+            !String(r.email || "").toLowerCase().includes(q) &&
+            !String(r.certId || "").toLowerCase().includes(q)
+          ) {
+            return false;
+          }
+          return true;
+        });
+
+        const tbody = document.getElementById("examResultsTableBody");
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center muted-text">No exam records found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((r) => {
+          const stBadge = r.passed
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">PASSED</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-bold">FAILED</span>';
+          return (
+            '<tr class="hover:bg-sky-500/5 transition">' +
+              '<td class="py-3 px-3 font-mono text-[11px] muted-text whitespace-nowrap">' + escHtml(r.time) + '</td>' +
+              '<td class="py-3 px-3"><div class="font-semibold">' + escHtml(r.fullName) + '</div><div class="text-[11px] muted-text">' + escHtml(r.email) + '</div></td>' +
+              '<td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md subtle-box font-mono text-[11px] text-sky-400">' + escHtml(r.courseId) + '</span></td>' +
+              '<td class="py-3 px-3 text-right font-mono font-bold ' + (r.passed ? "text-emerald-400" : "text-rose-400") + '">' + r.scorePercent + '% <span class="text-[10px] muted-text">(' + r.correct + '/' + r.total + ')</span></td>' +
+              '<td class="py-3 px-3">' + stBadge + '</td>' +
+              '<td class="py-3 px-3 font-mono text-[11px] text-amber-400">' + (r.certId ? escHtml(r.certId) : "—") + '</td>' +
+              '<td class="py-3 px-3 text-right font-mono muted-text">' + r.elapsedMins + 'm</td>' +
+            '</tr>'
+          );
+        }).join("");
+      }
+
       function setupAutoRefresh(sec) {
         clearInterval(state.timerId);
         state.refreshSec = sec;
@@ -1335,22 +1484,38 @@
       }
 
       function exportCsv() {
-        if (!DATA || !DATA.leaderboard) return;
-        const rows = [
-          ["Rank", "Name", "XP", "Lessons", "Active_Days"],
-          ...DATA.leaderboard.filter((x) => !x.isAdmin).map((l, i) => [i + 1, l.name, l.xp, l.lessons, l.activeDays])
-        ];
-        const csv = rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+        let rows = [];
+        let filename = "";
+        if (state.activeTab === "exams") {
+          const list = (EXAM_DATA && EXAM_DATA.results) || [];
+          if (!list.length) {
+            showToast("No exam records to export", true);
+            return;
+          }
+          rows = [
+            ["Date_Time", "Student_ID", "Full_Name", "Email", "Course_ID", "Score_Percent", "Correct", "Total", "Status", "Certificate_ID", "Elapsed_Mins"],
+            ...list.map((r) => [r.time, r.studentId, r.fullName, r.email, r.courseId, r.scorePercent, r.correct, r.total, r.passed ? "PASSED" : "FAILED", r.certId, r.elapsedMins])
+          ];
+          filename = "tis_exam_results_" + new Date().toISOString().slice(0, 10) + ".csv";
+        } else {
+          if (!DATA || !DATA.leaderboard) return;
+          rows = [
+            ["Rank", "Name", "XP", "Lessons", "Active_Days"],
+            ...DATA.leaderboard.filter((x) => !x.isAdmin).map((l, i) => [i + 1, l.name, l.xp, l.lessons, l.activeDays])
+          ];
+          filename = "tis_live_leaderboard_" + new Date().toISOString().slice(0, 10) + ".csv";
+        }
+        const csv = rows.map((r) => r.map((v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n");
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "tis_live_leaderboard_" + new Date().toISOString().slice(0, 10) + ".csv";
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast("Exported live CSV");
+        showToast("Exported " + filename);
       }
 
       // EVENT LISTENERS
@@ -1432,6 +1597,27 @@
         });
       });
 
+      document.getElementById("examSearchInput").addEventListener("input", (e) => {
+        state.examSearch = e.target.value;
+        renderExams();
+      });
+
+      document.getElementById("examCourseFilter").addEventListener("change", (e) => {
+        state.examCourse = e.target.value;
+        renderExams();
+      });
+
+      document.querySelectorAll(".efilter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.examStatus = btn.getAttribute("data-efilter");
+          document.querySelectorAll(".efilter-btn").forEach((b) => {
+            b.classList.toggle("range-btn", b === btn);
+            b.classList.toggle("active", b === btn);
+          });
+          renderExams();
+        });
+      });
+
       document.getElementById("autoRefreshSelect").addEventListener("change", (e) => {
         setupAutoRefresh(Number(e.target.value));
       });
@@ -1449,6 +1635,7 @@
         clearInterval(state.timerId);
         activeToken = "";
         DATA = null;
+        EXAM_DATA = null;
         document.getElementById("dashboardShell").classList.add("hidden");
         document.getElementById("adminLockOverlay").classList.remove("hidden");
         setGateLoading(false);
