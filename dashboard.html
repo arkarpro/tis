@@ -590,71 +590,172 @@
         </div>
       </section>
 
-      <!-- TAB 4: CERTIFICATION EXAM RESULTS -->
+      <!-- TAB 4: CERTIFICATION & FREE EXAM RESULTS -->
       <section id="tab-exams" class="hidden space-y-5">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div class="glass-card rounded-2xl p-4 space-y-1.5">
-            <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Total Exam Attempts</div>
-            <div id="examTotalAttempts" class="text-2xl font-extrabold text-sky-400">0</div>
-            <div id="examTodaySub" class="text-[11px] muted-text">0 attempts today</div>
+        <!-- Switch Pill Header (Paid Certification vs Free Quizzes & Mock) -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold flex items-center gap-2">
+              <span id="examSectionTitle">Paid Certification Exams</span>
+              <span id="examModeBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-semibold">TIS_Exam_Master_DB</span>
+            </h2>
+            <p id="examSectionSub" class="text-[11px] muted-text mt-0.5">
+              Paid Course Certificate စာမေးပွဲရလဒ်များနှင့် Free Self-Paced Quizzes / PL-300 Mock Tests ရလဒ်များ
+            </p>
           </div>
-          <div class="glass-card rounded-2xl p-4 space-y-1.5">
-            <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Pass Rate</div>
-            <div id="examPassRate" class="text-2xl font-extrabold text-emerald-400">0%</div>
-            <div id="examPassedSub" class="text-[11px] text-emerald-400 font-medium">0 passed</div>
-          </div>
-          <div class="glass-card rounded-2xl p-4 space-y-1.5">
-            <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Average Score</div>
-            <div id="examAvgScore" class="text-2xl font-extrabold text-amber-400">0%</div>
-            <div class="text-[11px] muted-text">Across all courses</div>
-          </div>
-          <div class="glass-card rounded-2xl p-4 space-y-1.5">
-            <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Registered Exam Accounts</div>
-            <div id="examRegStudents" class="text-2xl font-extrabold text-indigo-400">0</div>
-            <div class="text-[11px] muted-text">Active in Exam_Students</div>
+
+          <div class="subtle-box p-1 rounded-xl flex items-center gap-1" role="group" aria-label="Switch between Paid Exams and Free Quizzes">
+            <button type="button" id="btnExamModePaid" class="switch-pill active px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="award" class="w-3.5 h-3.5"></i>
+              <span>Paid Certification</span>
+              <span id="paidExamPillCount" class="px-1.5 py-0.2 rounded bg-black/20 text-[10px] font-mono">0</span>
+            </button>
+            <button type="button" id="btnExamModeFree" class="switch-pill px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition muted-text hover:text-white">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Free Quizzes &amp; Mock</span>
+              <span id="freeExamPillCount" class="px-1.5 py-0.2 rounded bg-black/20 text-[10px] font-mono">0</span>
+            </button>
           </div>
         </div>
 
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-sm font-bold">Live Certification Exam Results (TIS_Exam_Master_DB)</h2>
-              <p class="text-[11px] muted-text">Server-verified scores &amp; issued Certificate IDs</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="relative">
-                <i data-lucide="search" class="w-3.5 h-3.5 muted-text absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="examSearchInput" type="text" placeholder="Search name, email, Cert ID..." class="subtle-box rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-sky-400 w-56" />
-              </div>
-              <select id="examCourseFilter" class="subtle-box rounded-xl px-2.5 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer">
-                <option value="ALL" class="bg-slate-900 text-slate-100">All Courses</option>
-                <option value="EXCEL_BASIC" class="bg-slate-900 text-slate-100">EXCEL_BASIC</option>
-                <option value="EXCEL_BIZ" class="bg-slate-900 text-slate-100">EXCEL_BIZ</option>
-                <option value="EXCEL_AUTO" class="bg-slate-900 text-slate-100">EXCEL_AUTO</option>
-                <option value="POWER_BI" class="bg-slate-900 text-slate-100">POWER_BI</option>
-                <option value="SQL" class="bg-slate-900 text-slate-100">SQL</option>
-              </select>
-              <button type="button" data-efilter="all" class="efilter-btn range-btn active subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">All</button>
-              <button type="button" data-efilter="passed" class="efilter-btn subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">Passed</button>
-              <button type="button" data-efilter="failed" class="efilter-btn subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">Failed</button>
+        <!-- SUB-VIEW A: PAID CERTIFICATION EXAMS (TIS_Exam_Master_DB) -->
+        <div id="viewPaidExams" class="space-y-5">
+          <div id="paidExamErrorBanner" class="hidden rounded-2xl p-4 bg-rose-500/15 border border-rose-500/35 text-xs text-rose-300 flex items-start gap-2.5">
+            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <div class="space-y-1">
+              <div class="font-bold">Paid Exam API (TIS_Exam_Master_DB) ချိတ်ဆက်မှု သတိပေးချက်</div>
+              <div id="paidExamErrorText" class="text-[11px] opacity-90"></div>
             </div>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr class="border-b border-slate-700/40 muted-text text-[11px] uppercase tracking-wider">
-                  <th class="py-2.5 px-3">Date / Time</th>
-                  <th class="py-2.5 px-3">Candidate</th>
-                  <th class="py-2.5 px-3">Course</th>
-                  <th class="py-2.5 px-3 text-right">Score</th>
-                  <th class="py-2.5 px-3">Status</th>
-                  <th class="py-2.5 px-3">Certificate ID</th>
-                  <th class="py-2.5 px-3 text-right">Mins</th>
-                </tr>
-              </thead>
-              <tbody id="examResultsTableBody" class="divide-y divide-slate-800/40"></tbody>
-            </table>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="glass-card rounded-2xl p-4 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Total Exam Attempts</div>
+              <div id="examTotalAttempts" class="text-2xl font-extrabold text-sky-400">0</div>
+              <div id="examTodaySub" class="text-[11px] muted-text">0 attempts today</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Pass Rate</div>
+              <div id="examPassRate" class="text-2xl font-extrabold text-emerald-400">0%</div>
+              <div id="examPassedSub" class="text-[11px] text-emerald-400 font-medium">0 passed</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Average Score</div>
+              <div id="examAvgScore" class="text-2xl font-extrabold text-amber-400">0%</div>
+              <div class="text-[11px] muted-text">Across all courses</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Registered Exam Accounts</div>
+              <div id="examRegStudents" class="text-2xl font-extrabold text-indigo-400">0</div>
+              <div class="text-[11px] muted-text">Active in Exam_Students</div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold">Live Certification Exam Results (TIS_Exam_Master_DB)</h2>
+                <p class="text-[11px] muted-text">Server-verified scores &amp; issued Certificate IDs</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                  <i data-lucide="search" class="w-3.5 h-3.5 muted-text absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="examSearchInput" type="text" placeholder="Search name, email, Cert ID..." class="subtle-box rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-sky-400 w-56" />
+                </div>
+                <select id="examCourseFilter" class="subtle-box rounded-xl px-2.5 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer">
+                  <option value="ALL" class="bg-slate-900 text-slate-100">All Courses</option>
+                  <option value="EXCEL_BASIC" class="bg-slate-900 text-slate-100">EXCEL_BASIC</option>
+                  <option value="EXCEL_BIZ" class="bg-slate-900 text-slate-100">EXCEL_BIZ</option>
+                  <option value="EXCEL_AUTO" class="bg-slate-900 text-slate-100">EXCEL_AUTO</option>
+                  <option value="POWER_BI" class="bg-slate-900 text-slate-100">POWER_BI</option>
+                  <option value="SQL" class="bg-slate-900 text-slate-100">SQL</option>
+                </select>
+                <button type="button" data-efilter="all" class="efilter-btn range-btn active subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">All</button>
+                <button type="button" data-efilter="passed" class="efilter-btn subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">Passed</button>
+                <button type="button" data-efilter="failed" class="efilter-btn subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">Failed</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-700/40 muted-text text-[11px] uppercase tracking-wider">
+                    <th class="py-2.5 px-3">Date / Time</th>
+                    <th class="py-2.5 px-3">Candidate</th>
+                    <th class="py-2.5 px-3">Course</th>
+                    <th class="py-2.5 px-3 text-right">Score</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3">Certificate ID</th>
+                    <th class="py-2.5 px-3 text-right">Mins</th>
+                  </tr>
+                </thead>
+                <tbody id="examResultsTableBody" class="divide-y divide-slate-800/40"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW B: FREE QUIZZES & MOCK TESTS (TIS_Users_DB > Exam_Records) -->
+        <div id="viewFreeExams" class="hidden space-y-5">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="glass-card rounded-2xl p-4 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Total Free Attempts</div>
+              <div id="freeExamTotalAttempts" class="text-2xl font-extrabold text-sky-400">0</div>
+              <div id="freeExamTodaySub" class="text-[11px] muted-text">0 attempts today</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Pass Rate</div>
+              <div id="freeExamPassRate" class="text-2xl font-extrabold text-emerald-400">0%</div>
+              <div id="freeExamPassedSub" class="text-[11px] text-emerald-400 font-medium">0 passed</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Average Score</div>
+              <div id="freeExamAvgScore" class="text-2xl font-extrabold text-amber-400">0%</div>
+              <div class="text-[11px] muted-text">Excel Quiz &amp; PL-300 Mock</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider muted-text">Unique Free Takers</div>
+              <div id="freeExamUniqueTakers" class="text-2xl font-extrabold text-indigo-400">0</div>
+              <div class="text-[11px] muted-text">Distinct emails in Exam_Records</div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold">Free Self-Paced Quizzes &amp; Mock Tests (TIS_Users_DB &gt; Exam_Records)</h2>
+                <p class="text-[11px] muted-text">Excel Daily Quiz (Levels 1–5) &amp; PL-300 Practice Mock Test records</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                  <i data-lucide="search" class="w-3.5 h-3.5 muted-text absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="freeExamSearchInput" type="text" placeholder="Search name or email..." class="subtle-box rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-sky-400 w-52" />
+                </div>
+                <select id="freeExamTitleFilter" class="subtle-box rounded-xl px-2.5 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer">
+                  <option value="ALL" class="bg-slate-900 text-slate-100">All Quizzes</option>
+                </select>
+                <button type="button" data-ffilter="all" class="ffilter-btn range-btn active subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">All</button>
+                <button type="button" data-ffilter="passed" class="ffilter-btn subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">Pass</button>
+                <button type="button" data-ffilter="failed" class="ffilter-btn subtle-box px-2.5 py-1.5 rounded-xl text-[11px] font-semibold">Fail</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-700/40 muted-text text-[11px] uppercase tracking-wider">
+                    <th class="py-2.5 px-3">Date / Time</th>
+                    <th class="py-2.5 px-3">Candidate</th>
+                    <th class="py-2.5 px-3">Exam Title</th>
+                    <th class="py-2.5 px-3 text-center">Level / No</th>
+                    <th class="py-2.5 px-3 text-right">Score</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3 text-right">Time</th>
+                  </tr>
+                </thead>
+                <tbody id="freeExamResultsTableBody" class="divide-y divide-slate-800/40"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -676,6 +777,7 @@
 
       let DATA = null;
       let EXAM_DATA = null;
+      let EXAM_ERROR = "";
       let activeToken = "";
 
       const state = {
@@ -688,9 +790,13 @@
         learnerSearch: "",
         courseFilter: "all",
         fbFilter: "all",
+        examView: "paid",
         examCourse: "ALL",
         examStatus: "all",
         examSearch: "",
+        freeExamTitle: "ALL",
+        freeExamStatus: "all",
+        freeExamSearch: "",
         isLight: false,
         refreshSec: 0,
         countdown: 0,
@@ -795,6 +901,12 @@
           const result = mainRes.status === "fulfilled" ? mainRes.value : null;
           if (examRes.status === "fulfilled" && examRes.value && examRes.value.status === "success") {
             EXAM_DATA = examRes.value.data;
+            EXAM_ERROR = "";
+          } else {
+            EXAM_DATA = null;
+            EXAM_ERROR =
+              (examRes.status === "fulfilled" && examRes.value && examRes.value.message) ||
+              "TIS_Exam_Master_DB API ချိတ်ဆက်၍မရပါ။ Apps Script Editor တွင် authorizeExamPermissions ကို Run ပြီး New Version Deploy လုပ်ပေးပါ။";
           }
           if (result && result.status === "success" && result.data) {
             activeToken = token;
@@ -915,6 +1027,27 @@
           ? "NAME ONLY • RANK & XP"
           : "LIVE ADMIN VIEW";
         if (isLb) renderLeaderboard();
+      }
+
+      function setExamView(mode) {
+        state.examView = mode === "free" ? "free" : "paid";
+        const isFree = state.examView === "free";
+        document.getElementById("viewPaidExams").classList.toggle("hidden", isFree);
+        document.getElementById("viewFreeExams").classList.toggle("hidden", !isFree);
+
+        const btnPaid = document.getElementById("btnExamModePaid");
+        const btnFree = document.getElementById("btnExamModeFree");
+        btnPaid.classList.toggle("active", !isFree);
+        btnPaid.classList.toggle("muted-text", isFree);
+        btnFree.classList.toggle("active", isFree);
+        btnFree.classList.toggle("muted-text", !isFree);
+
+        document.getElementById("examSectionTitle").textContent = isFree
+          ? "Free Quizzes & Mock Tests"
+          : "Paid Certification Exams";
+        document.getElementById("examModeBadge").textContent = isFree
+          ? "TIS_Users_DB • Exam_Records"
+          : "TIS_Exam_Master_DB • Exam_Results";
       }
 
       function updateKPIs() {
@@ -1416,6 +1549,7 @@
       }
 
       function renderExams() {
+        // ---- A. PAID CERTIFICATION EXAMS (TIS_Exam_Master_DB) ----
         const s = (EXAM_DATA && EXAM_DATA.summary) || {
           totalAttempts: 0,
           totalPassed: 0,
@@ -1426,7 +1560,18 @@
         };
         const list = (EXAM_DATA && EXAM_DATA.results) || [];
 
-        document.getElementById("tabExamBadge").textContent = s.totalAttempts || 0;
+        const errBanner = document.getElementById("paidExamErrorBanner");
+        const errText = document.getElementById("paidExamErrorText");
+        if (errBanner && errText) {
+          if (EXAM_ERROR) {
+            errText.textContent = EXAM_ERROR;
+            errBanner.classList.remove("hidden");
+          } else {
+            errBanner.classList.add("hidden");
+          }
+        }
+
+        document.getElementById("paidExamPillCount").textContent = s.totalAttempts || 0;
         document.getElementById("examTotalAttempts").textContent = (s.totalAttempts || 0).toLocaleString();
         document.getElementById("examTodaySub").textContent = (s.todayAttempts || 0) + " attempts today";
         document.getElementById("examPassRate").textContent = (s.passRate || 0) + "%";
@@ -1452,26 +1597,96 @@
 
         const tbody = document.getElementById("examResultsTableBody");
         if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center muted-text">No exam records found.</td></tr>';
-          return;
+          tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center muted-text">No paid certification exam records found.</td></tr>';
+        } else {
+          tbody.innerHTML = filtered.map((r) => {
+            const stBadge = r.passed
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">PASSED</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-bold">FAILED</span>';
+            return (
+              '<tr class="hover:bg-sky-500/5 transition">' +
+                '<td class="py-3 px-3 font-mono text-[11px] muted-text whitespace-nowrap">' + escHtml(r.time) + '</td>' +
+                '<td class="py-3 px-3"><div class="font-semibold">' + escHtml(r.fullName) + '</div><div class="text-[11px] muted-text">' + escHtml(r.email) + '</div></td>' +
+                '<td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md subtle-box font-mono text-[11px] text-sky-400">' + escHtml(r.courseId) + '</span></td>' +
+                '<td class="py-3 px-3 text-right font-mono font-bold ' + (r.passed ? "text-emerald-400" : "text-rose-400") + '">' + r.scorePercent + '% <span class="text-[10px] muted-text">(' + r.correct + '/' + r.total + ')</span></td>' +
+                '<td class="py-3 px-3">' + stBadge + '</td>' +
+                '<td class="py-3 px-3 font-mono text-[11px] text-amber-400">' + (r.certId ? escHtml(r.certId) : "—") + '</td>' +
+                '<td class="py-3 px-3 text-right font-mono muted-text">' + r.elapsedMins + 'm</td>' +
+              '</tr>'
+            );
+          }).join("");
         }
 
-        tbody.innerHTML = filtered.map((r) => {
-          const stBadge = r.passed
-            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">PASSED</span>'
-            : '<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-bold">FAILED</span>';
-          return (
-            '<tr class="hover:bg-sky-500/5 transition">' +
-              '<td class="py-3 px-3 font-mono text-[11px] muted-text whitespace-nowrap">' + escHtml(r.time) + '</td>' +
-              '<td class="py-3 px-3"><div class="font-semibold">' + escHtml(r.fullName) + '</div><div class="text-[11px] muted-text">' + escHtml(r.email) + '</div></td>' +
-              '<td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md subtle-box font-mono text-[11px] text-sky-400">' + escHtml(r.courseId) + '</span></td>' +
-              '<td class="py-3 px-3 text-right font-mono font-bold ' + (r.passed ? "text-emerald-400" : "text-rose-400") + '">' + r.scorePercent + '% <span class="text-[10px] muted-text">(' + r.correct + '/' + r.total + ')</span></td>' +
-              '<td class="py-3 px-3">' + stBadge + '</td>' +
-              '<td class="py-3 px-3 font-mono text-[11px] text-amber-400">' + (r.certId ? escHtml(r.certId) : "—") + '</td>' +
-              '<td class="py-3 px-3 text-right font-mono muted-text">' + r.elapsedMins + 'm</td>' +
-            '</tr>'
-          );
-        }).join("");
+        // ---- B. FREE QUIZZES & MOCK TESTS (TIS_Users_DB > Exam_Records) ----
+        const fx = (DATA && DATA.free_exams) || {
+          summary: { totalAttempts: 0, totalPassed: 0, passRate: 0, avgScore: 0, todayAttempts: 0, uniqueTakers: 0 },
+          titles: [],
+          results: []
+        };
+        const fs = fx.summary || {};
+        const flist = fx.results || [];
+
+        document.getElementById("freeExamPillCount").textContent = fs.totalAttempts || 0;
+        document.getElementById("tabExamBadge").textContent = (s.totalAttempts || 0) + (fs.totalAttempts || 0);
+        document.getElementById("freeExamTotalAttempts").textContent = (fs.totalAttempts || 0).toLocaleString();
+        document.getElementById("freeExamTodaySub").textContent = (fs.todayAttempts || 0) + " attempts today";
+        document.getElementById("freeExamPassRate").textContent = (fs.passRate || 0) + "%";
+        document.getElementById("freeExamPassedSub").textContent = (fs.totalPassed || 0) + " passed";
+        document.getElementById("freeExamAvgScore").textContent = (fs.avgScore || 0) + "%";
+        document.getElementById("freeExamUniqueTakers").textContent = (fs.uniqueTakers || 0).toLocaleString();
+
+        // Populate Free Exam Title dropdown cleanly
+        const titleSel = document.getElementById("freeExamTitleFilter");
+        if (titleSel) {
+          const prevVal = state.freeExamTitle || "ALL";
+          const titles = Array.isArray(fx.titles) ? fx.titles : [];
+          titleSel.innerHTML =
+            '<option value="ALL" class="bg-slate-900 text-slate-100">All Quizzes</option>' +
+            titles.map((t) => '<option value="' + escHtml(t) + '" class="bg-slate-900 text-slate-100">' + escHtml(t) + '</option>').join("");
+          titleSel.value = titles.includes(prevVal) ? prevVal : "ALL";
+          state.freeExamTitle = titleSel.value;
+        }
+
+        const fq = state.freeExamSearch.trim().toLowerCase();
+        const fFiltered = flist.filter((r) => {
+          if (state.freeExamTitle !== "ALL" && r.examTitle !== state.freeExamTitle) return false;
+          if (state.freeExamStatus === "passed" && !r.passed) return false;
+          if (state.freeExamStatus === "failed" && r.passed) return false;
+          if (
+            fq &&
+            !String(r.fullName || "").toLowerCase().includes(fq) &&
+            !String(r.email || "").toLowerCase().includes(fq) &&
+            !String(r.examTitle || "").toLowerCase().includes(fq)
+          ) {
+            return false;
+          }
+          return true;
+        });
+
+        const fTbody = document.getElementById("freeExamResultsTableBody");
+        if (!fFiltered.length) {
+          fTbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center muted-text">No free quiz or mock test records found.</td></tr>';
+        } else {
+          fTbody.innerHTML = fFiltered.map((r) => {
+            const stBadge = r.passed
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">PASS</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-bold">FAIL</span>';
+            const titleColor = String(r.examTitle || "").toLowerCase().includes("pl-300")
+              ? "text-amber-400"
+              : "text-sky-400";
+            return (
+              '<tr class="hover:bg-sky-500/5 transition">' +
+                '<td class="py-3 px-3 font-mono text-[11px] muted-text whitespace-nowrap">' + escHtml(r.time) + '</td>' +
+                '<td class="py-3 px-3"><div class="font-semibold">' + escHtml(r.fullName) + '</div><div class="text-[11px] muted-text">' + escHtml(r.email) + '</div></td>' +
+                '<td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md subtle-box text-[11px] font-semibold ' + titleColor + '">' + escHtml(r.examTitle) + '</span></td>' +
+                '<td class="py-3 px-3 text-center font-mono text-[11px] font-bold">' + (r.examNo ? "#" + escHtml(r.examNo) : "—") + '</td>' +
+                '<td class="py-3 px-3 text-right font-mono font-bold ' + (r.passed ? "text-emerald-400" : "text-rose-400") + '">' + r.scorePercent + '% <span class="text-[10px] muted-text">(' + r.score + '/' + r.total + ')</span></td>' +
+                '<td class="py-3 px-3">' + stBadge + '</td>' +
+                '<td class="py-3 px-3 text-right font-mono muted-text">' + (r.timeTaken ? escHtml(r.timeTaken) : "—") + '</td>' +
+              '</tr>'
+            );
+          }).join("");
+        }
       }
 
       function setupAutoRefresh(sec) {
@@ -1499,16 +1714,29 @@
         let rows = [];
         let filename = "";
         if (state.activeTab === "exams") {
-          const list = (EXAM_DATA && EXAM_DATA.results) || [];
-          if (!list.length) {
-            showToast("No exam records to export", true);
-            return;
+          if (state.examView === "free") {
+            const flist = (DATA && DATA.free_exams && DATA.free_exams.results) || [];
+            if (!flist.length) {
+              showToast("No free quiz records to export", true);
+              return;
+            }
+            rows = [
+              ["Date_Time", "Full_Name", "Email", "Exam_Title", "Exam_No", "Score", "Total_Questions", "Score_Percent", "Status", "Time_Taken"],
+              ...flist.map((r) => [r.time, r.fullName, r.email, r.examTitle, r.examNo, r.score, r.total, r.scorePercent + "%", r.passed ? "Pass" : "Fail", r.timeTaken])
+            ];
+            filename = "tis_free_exam_records_" + new Date().toISOString().slice(0, 10) + ".csv";
+          } else {
+            const list = (EXAM_DATA && EXAM_DATA.results) || [];
+            if (!list.length) {
+              showToast("No paid exam records to export", true);
+              return;
+            }
+            rows = [
+              ["Date_Time", "Student_ID", "Full_Name", "Email", "Course_ID", "Score_Percent", "Correct", "Total", "Status", "Certificate_ID", "Elapsed_Mins"],
+              ...list.map((r) => [r.time, r.studentId, r.fullName, r.email, r.courseId, r.scorePercent, r.correct, r.total, r.passed ? "PASSED" : "FAILED", r.certId, r.elapsedMins])
+            ];
+            filename = "tis_paid_exam_results_" + new Date().toISOString().slice(0, 10) + ".csv";
           }
-          rows = [
-            ["Date_Time", "Student_ID", "Full_Name", "Email", "Course_ID", "Score_Percent", "Correct", "Total", "Status", "Certificate_ID", "Elapsed_Mins"],
-            ...list.map((r) => [r.time, r.studentId, r.fullName, r.email, r.courseId, r.scorePercent, r.correct, r.total, r.passed ? "PASSED" : "FAILED", r.certId, r.elapsedMins])
-          ];
-          filename = "tis_exam_results_" + new Date().toISOString().slice(0, 10) + ".csv";
         } else {
           if (!DATA || !DATA.leaderboard) return;
           rows = [
@@ -1630,6 +1858,30 @@
         });
       });
 
+      document.getElementById("btnExamModePaid").addEventListener("click", () => setExamView("paid"));
+      document.getElementById("btnExamModeFree").addEventListener("click", () => setExamView("free"));
+
+      document.getElementById("freeExamSearchInput").addEventListener("input", (e) => {
+        state.freeExamSearch = e.target.value;
+        renderExams();
+      });
+
+      document.getElementById("freeExamTitleFilter").addEventListener("change", (e) => {
+        state.freeExamTitle = e.target.value;
+        renderExams();
+      });
+
+      document.querySelectorAll(".ffilter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.freeExamStatus = btn.getAttribute("data-ffilter");
+          document.querySelectorAll(".ffilter-btn").forEach((b) => {
+            b.classList.toggle("range-btn", b === btn);
+            b.classList.toggle("active", b === btn);
+          });
+          renderExams();
+        });
+      });
+
       document.getElementById("autoRefreshSelect").addEventListener("change", (e) => {
         setupAutoRefresh(Number(e.target.value));
       });
@@ -1648,6 +1900,7 @@
         activeToken = "";
         DATA = null;
         EXAM_DATA = null;
+        EXAM_ERROR = "";
         document.getElementById("dashboardShell").classList.add("hidden");
         document.getElementById("adminLockOverlay").classList.remove("hidden");
         setGateLoading(false);
