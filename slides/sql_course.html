@@ -1187,18 +1187,6 @@
         <\/style>`;
         const acScriptTag = `<script id="tis-sql-autocomplete">\n` + TIS_SQL_AUTOCOMPLETE_JS + `\n<\/script>`;
         let out = rawHtml;
-        var localSqlJsUrl = "../assets/sql/sql-wasm.js";
-        var localSqlWasmBase = "https://arkarpro.github.io/tis/assets/sql/";
-
-        out = out.replace(
-          /https?:\/\/[^"'()\s>]*sql-wasm\.js(?:\?[^"'()\s>]*)?/gi,
-          localSqlJsUrl
-        );
-
-        out = out.replace(
-          /locateFile\s*:\s*\(?\s*([a-zA-Z0-9_]+)\s*\)?\s*=>\s*[^,}\n]+/g,
-          'locateFile: function (file) { return "' + localSqlWasmBase + '" + file; }'
-        );
         if (out.includes("cdn.tailwindcss.com")) {
           out = out.replace(/(<script[^>]*cdn\.tailwindcss\.com[^>]*><\/script>)/i, `$1\n${twConfigTag}`);
         }
@@ -1334,35 +1322,6 @@
       }
     }
   });
-  var LOCAL_SQL_JS_CANDIDATES = [
-    "../assets/sql/sql-wasm.js",
-    "/tis/assets/sql/sql-wasm.js",
-    "https://arkarpro.github.io/tis/assets/sql/sql-wasm.js"
-  ];
-  var LOCAL_SQL_WASM_BASE = "https://arkarpro.github.io/tis/assets/sql/";
-
-  function loadLocalSqlJsFallback() {
-    if (typeof window.initSqlJs === "function") return Promise.resolve(window.initSqlJs);
-    return new Promise(function (resolve, reject) {
-      function tryIdx(i) {
-        if (i >= LOCAL_SQL_JS_CANDIDATES.length) return reject(new Error("Local sql-wasm.js failed"));
-        var s = document.createElement("script");
-        s.src = LOCAL_SQL_JS_CANDIDATES[i];
-        s.async = true;
-        s.onload = function () {
-          if (typeof window.initSqlJs === "function") resolve(window.initSqlJs);
-          else tryIdx(i + 1);
-        };
-        s.onerror = function () { tryIdx(i + 1); };
-        document.head.appendChild(s);
-      }
-      tryIdx(0);
-    });
-  }
-
-  if (typeof window.initSqlJs !== "function") {
-    window.__tisEnsureSqlJs = loadLocalSqlJsFallback;
-  }
 })();
 <\/script>`;
 
