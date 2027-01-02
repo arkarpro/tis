@@ -32,7 +32,7 @@
   <script>
     tailwind.config = { darkMode: 'class' };
   </script>
-  <script src="../js/config.js?v=20261226v1"></script>
+  <script src="../js/config.js?v=20270102v2"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -734,7 +734,6 @@
               <span class="w-5 h-5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-[10px] leading-none">▶</span>
               <span data-i18n="watchWorkshopBtn">Watch Workshop Record</span>
             </button>
-          </div>
           </div>
         </div>
         <div class="md:col-span-5 flex justify-center">
@@ -2824,7 +2823,7 @@
             else if (currentView === "practice") renderPracticeView();
             else if (currentView === "profile") {
               renderProfileView();
-              if (typeof leaderboardData !== "undefined" && leaderboardData) renderLeaderboardView();
+              if (leaderboardCache) renderLeaderboardUi(leaderboardCache);
             }
           } catch (_) {}
         }

@@ -109,9 +109,24 @@
   function getAuthUserSafe() {
     try {
       const raw = localStorage.getItem("tis_auth_user") || localStorage.getItem("tis_user");
-      if (!raw) return null;
-      const u = JSON.parse(raw);
-      return u && (u.email || u.userName || u.name) ? u : null;
+      if (raw) {
+        const u = JSON.parse(raw);
+        if (u && (u.email || u.userName || u.name)) return u;
+      }
+      const directEmail = (localStorage.getItem("tis_user_email") || "").trim();
+      const directName = (localStorage.getItem("tis_user_name") || "").trim();
+      if (directEmail) return { email: directEmail, name: directName };
+
+      const jwt = localStorage.getItem("tis_google_token") || "";
+      const parts = jwt.split(".");
+      if (parts.length >= 2) {
+        const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+        const payload = JSON.parse(atob(b64));
+        if (payload && payload.email) {
+          return { email: String(payload.email).trim(), name: String(payload.name || "").trim() };
+        }
+      }
+      return null;
     } catch (e) {
       return null;
     }
@@ -443,6 +458,13 @@
           placeholder="Optional: Write a short note or question..."
           class="w-full px-3 py-2 rounded-xl bg-[#0B1220] border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#38BDF8] resize-none"
         ></textarea>
+        <input
+          id="tisPulseEmail"
+          type="email"
+          maxlength="120"
+          placeholder="Your Email (Optional — ပြန်လည်အကြောင်းကြားရန်)"
+          class="w-full px-3 py-2 rounded-xl bg-[#0B1220] border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#38BDF8]"
+        />
         <div class="flex items-center justify-between gap-2">
           <a
             id="tisPulseViberBtn"
@@ -493,6 +515,9 @@
         const viberBtn = document.getElementById("tisPulseViberBtn");
         ack.textContent = "Thanks for your feedback! Add a quick note if you'd like (optional):";
         step2.classList.remove("hidden");
+        const authU = getAuthUserSafe();
+        const emailInp = document.getElementById("tisPulseEmail");
+        if (emailInp && authU && authU.email) emailInp.value = authU.email;
 
         if (chip.showViber) {
           viberBtn.classList.remove("hidden");
@@ -520,10 +545,14 @@
 
     document.getElementById("tisPulseSendNote").addEventListener("click", async () => {
       const noteEl = document.getElementById("tisPulseNote");
+      const emailEl = document.getElementById("tisPulseEmail");
       const sendBtn = document.getElementById("tisPulseSendNote");
       const note = noteEl.value.trim();
+      const user = getAuthUserSafe();
+      const typedEmail = emailEl ? emailEl.value.trim().toLowerCase() : "";
+      const finalEmail = typedEmail || (user && user.email ? user.email : "");
 
-      if (!note) {
+      if (!note && !finalEmail) {
         card.classList.add("translate-y-4", "opacity-0");
         setTimeout(removePulseWidget, 220);
         return;
@@ -532,7 +561,6 @@
       sendBtn.disabled = true;
       sendBtn.textContent = "Saving...";
       try {
-        const user = getAuthUserSafe();
         await postFeedback({
           action: "submit_feedback",
           feedback_id: pulseCurrentVoteId,
@@ -541,7 +569,7 @@
           question: cfg.question,
           choice: pulseSelectedChip ? pulseSelectedChip.value : "",
           note: note,
-          email: user ? user.email || "" : "",
+          email: finalEmail,
           client_id: getClientId()
         });
       } catch (e) {}

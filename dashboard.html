@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>TIS Live Admin Dashboard — Course Enrollments, Activity &amp; Leaderboard</title>
-  <script src="js/config.js?v=20261230v1"></script>
+  <script src="js/config.js?v=20270102v2"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -670,7 +670,9 @@
         (window.TIS_CONFIG && window.TIS_CONFIG.GOOGLE_CLIENT_ID) ||
         "710420508887-aekrb2bugfeeaa3hnhv71o5etts76gnn.apps.googleusercontent.com";
       const ALLOWED_ADMIN_EMAIL = "arkarlinn1988@gmail.com";
-      const EXAM_API_URL = "https://script.google.com/macros/s/AKfycbyciO0J7fJyfeBGJ34O2TuJ_3u6sR-Gje24ryB_5VAV8j7R8xZvf-T0uJIJrf56RAW1/exec";
+      const EXAM_API_URL =
+        (window.TIS_CONFIG && window.TIS_CONFIG.EXAM_API_URL) ||
+        "https://script.google.com/macros/s/AKfycbyciO0J7fJyfeBGJ34O2TuJ_3u6sR-Gje24ryB_5VAV8j7R8xZvf-T0uJIJrf56RAW1/exec";
 
       let DATA = null;
       let EXAM_DATA = null;
@@ -1393,10 +1395,20 @@
         document.getElementById("feedbackFeedList").innerHTML = filtered.map((f) => {
           const isPos = f.choice === "Yes" || f.choice === "Helpful";
           const pill = isPos ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400";
+          const hasEmail = f.email && f.email !== "Guest";
+          const emailHtml = hasEmail
+            ? '<a href="mailto:' + escHtml(f.email) + '" class="ml-2 text-[11px] font-medium text-sky-400 hover:underline">' + escHtml(f.email) + '</a>'
+            : '<span class="ml-2 text-[11px] muted-text">Guest</span>';
           return (
             '<div class="subtle-box rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs">' +
-              '<div class="min-w-0"><span class="font-semibold">/' + escHtml(f.page) + '</span><span class="ml-2 text-[11px] font-mono muted-text">' + escHtml(f.time) + '</span>' +
-              (f.note ? '<div class="text-[11px] muted-text truncate mt-0.5">' + escHtml(f.note) + '</div>' : '') + '</div>' +
+              '<div class="min-w-0">' +
+                '<div class="flex flex-wrap items-center">' +
+                  '<span class="font-semibold">/' + escHtml(f.page) + '</span>' +
+                  '<span class="ml-2 text-[11px] font-mono muted-text">' + escHtml(f.time) + '</span>' +
+                  emailHtml +
+                '</div>' +
+                (f.note ? '<div class="text-[11px] muted-text truncate mt-0.5">' + escHtml(f.note) + '</div>' : '') +
+              '</div>' +
               '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ' + pill + '">' + escHtml(f.choice) + '</span>' +
             '</div>'
           );

@@ -6,7 +6,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>သင်တန်း စာရင်းသွင်းရန် | The Insights Solution (TIS)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="js/config.js?v=20261226v1"></script>
+  <script src="js/config.js?v=20270102v2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Myanmar:wght@400;500&display=swap" rel="stylesheet" />
@@ -447,7 +447,9 @@
             })
           });
           const data = await res.json();
-          if (!data || data.error) throw new Error((data && data.error) || "Submission failed");
+          if (!data || data.status === "error" || data.error) {
+            throw new Error((data && (data.message || data.error)) || "Submission failed");
+          }
 
           document.getElementById("enrollForm").classList.add("hidden");
           document.getElementById("successBox").classList.remove("hidden");
